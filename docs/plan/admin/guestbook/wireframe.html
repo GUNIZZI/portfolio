@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>방명록 관리 와이어프레임</title>
+<link rel="stylesheet" href="../../wireframe.css" />
+</head>
+<body>
+<header class="top">
+  <nav aria-label="화면 바로가기">
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 낙서 목록</a><a href="#s02">S-02 예외 상태</a><a href="#p01">P-01 삭제 확인</a><a href="#p02">P-02 토스트</a>
+  </nav>
+</header>
+<main>
+
+<div class="intro">
+  <h1>방명록 관리 (/admin/guestbook)</h1>
+  <p>방문자가 남긴 낙서를 상태로 걸러 보고, 공개하거나 숨기거나 지운다. 신규 화면의 기획이다.</p>
+  <p>화면의 배치와 순서, 상태별 동작을 보여 준다. 정책은 <span class="mono">README.md</span>에, 사용자 흐름은 <span class="mono">userflow.md</span>에 정리했다. 공통 메뉴는 대시보드 와이어프레임(<span class="mono">../dashboard/wireframe.html</span>)에 있다.</p>
+  <div class="legend">
+    <span><span class="m">1</span> 설명 번호</span>
+  </div>
+  <div class="spec-block">
+    <h4>화면 목록</h4>
+    <div class="spec-tw"><table class="spec-t">
+      <thead><tr><th>ID</th><th>화면</th><th>형태</th><th>라우트</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#s01">S-01</a></td><td>낙서 목록</td><td>페이지</td><td><code>/admin/guestbook</code></td></tr>
+        <tr><td><a href="#s02">S-02</a></td><td>예외 상태</td><td>S-01 의 상태</td><td><code>/admin/guestbook</code></td></tr>
+        <tr><td><a href="#p01">P-01</a></td><td>삭제 확인 창</td><td>확인 창</td><td>S-01</td></tr>
+        <tr><td><a href="#p02">P-02</a></td><td>토스트</td><td>토스트</td><td>S-01</td></tr>
+      </tbody>
+    </table></div>
+    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ 와 src/widgets/ 에 있는 것만 적었다. 없는 것은 (제안) 을 붙였다.</p>
+  </div>
+</div>
+
+<!-- userflow:start -->
+<!-- scripts/build-plan-index.js 가 userflow.md 에서 넣은 구간이다. 손으로 고치지 않는다 -->
+<section class="flow" id="flow">
+  <div class="screen-h"><h2>유저 플로우</h2><span class="route">userflow.md</span></div>
+  <div class="flow-body">유저 플로우를 불러오는 중이다.</div>
+</section>
+<script type="text/markdown" id="userflow-src">
+# 방명록 관리 — 유저 플로우
+
+[README.md](./README.md) 의 정책을 기준으로 관리자 동작을 흐름으로 옮겼다.
+화면 ID(`S-01` 등)는 [wireframe.html](./wireframe.html) 의 ID 와 같다.
+
+## 1. 전체 흐름
+
+```mermaid
+flowchart TD
+    IN["GNB 의 방명록"]:::step --> SS{"세션이 있는가"}:::decision
+    SS -->|"아니요"| LG(["로그인으로"]):::done
+    SS -->|"예"| LS["S-01 낙서 목록"]:::screen
+    LS -->|"탭 · 페이지"| CK["낙서 확인하기"]:::step
+    LS -->|"삭제"| DL("P-01 삭제 확인 창"):::dialog
+    CK -.-> LS
+    DL -.->|"삭제 · 취소"| LS
+    LS -->|"바꾼 내용"| PUB[/"공개 화면 캐시 지움"/]:::api
+    LS -->|"GNB 의 메뉴 · 로고"| OUT(["누른 화면으로"]):::done
+```
+
+- 세션 검사와 로그인은 [로그인의 흐름](../login/userflow.md)과 같다.
+- 낙서가 없거나 목록을 불러오지 못하면 S-02 에서 해당 상태를 표시한다.
+
+## 2. 낙서 확인하기
+
+```mermaid
+flowchart TD
+    LS["S-01 낙서 목록. 처음 탭은 보류"]:::screen --> L[/"고른 탭의 낙서 20건"/]:::api
+    L --> OK{"불러왔는가"}:::decision
+    OK -->|"아니요"| ERR["S-02 불러오지 못함"]:::warn
+    ERR -.->|"다시 시도"| L
+    OK -->|"예"| N{"낙서가 있는가"}:::decision
+    N -->|"아니요"| EMPTY["S-02 낙서가 없음"]:::screen
+    N -->|"예"| ROW["행을 읽음"]:::step
+    ROW -->|"다른 탭 · 페이지"| L
+    ROW -->|"공개 · 숨김"| SV[/"서버 액션으로 상태 바꿈"/]:::api
+    SV --> R{"바꿨는가"}:::decision
+    R -->|"예"| T("P-02 공개됨 · 숨김 토스트"):::dialog
+    R -->|"아니요"| TE("P-02 실패 토스트"):::dialog
+    TE -.-> ROW
+    T --> OUT(["행이 탭에서 빠짐"]):::done
+```
+
+- 탭과 페이지는 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다.
+- 보류와 숨김의 행에는 공개 버튼이, 공개의 행에는 숨김 버튼이 있다.
+- 공개와 숨김은 확인 창을 띄우지 않는다.
+- 숨김을 공개로 바꾸면 신고 기록을 비운다.
+- 전체 탭에서는 행이 빠지지 않고 상태 표시만 바뀐다.
+- 바꾸는 동안에는 그 행의 버튼을 누를 수 없다.
+- 세션이 만료된 뒤 버튼을 누르면 로그인 화면으로 이동한다.
+
+## 3. 낙서 삭제
+
+```mermaid
+flowchart TD
+    S["S-01 낙서 목록"]:::screen -->|"삭제"| DL("P-01 삭제 확인 창"):::dialog
+    DL -.->|"취소 · Esc"| S
+    DL -->|"삭제"| RM[/"낙서 삭제"/]:::api
+    RM --> R{"지웠는가"}:::decision
+    R -->|"예"| T("P-02 삭제됨 토스트"):::dialog
+    R -->|"아니요"| TE("P-02 실패 토스트"):::dialog
+    TE -.-> S
+    T --> LS(["S-01 낙서 목록"]):::done
+```
+
+- 삭제는 되돌릴 수 없다.
+- 어느 상태의 낙서든 지울 수 있다.
+- 한 번에 1건씩 지운다.
+</script>
+<script src="../../userflow.js"></script>
+<!-- userflow:end -->
+
+<!-- ============ S-01 낙서 목록 ============ -->
+<section class="screen" id="s01">
+  <div class="screen-h"><span class="id">S-01</span><h2>낙서 목록</h2><span class="route">/admin/guestbook</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="tabs rel"><span class="m abs">1</span><b>GUNI</b><span class="t">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t on">방명록</span><span class="sp"></span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
+      <div class="ph"><div><h4>방명록</h4><p>방문자가 남긴 낙서를 확인한다</p></div></div>
+      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">보류 <span class="cnt">2</span></span><span class="t">숨김 <span class="cnt">1</span></span><span class="t">공개 <span class="cnt">58</span></span><span class="t">전체 <span class="cnt">61</span></span></div>
+      <div class="tw rel"><span class="m abs">3</span>
+        <table>
+          <thead><tr><th>글</th><th>이름</th><th class="c">상태</th><th class="c">신고</th><th class="c">남긴 일시</th><th class="c">동작</th></tr></thead>
+          <tbody>
+            <tr class="hover"><td class="title">포트폴리오가 재미있어요. 또 올게요</td><td>옆자리 동료</td><td class="c"><span class="badge b-sch">보류</span></td><td class="c">0</td><td><div class="cell2">2026.12.01<small>(10:12)</small></div></td><td class="c"><span class="rel"><span class="m abs">4</span><span class="btn sm">공개</span></span><span class="rel"><span class="m abs">5</span><span class="btn sm ghost">삭제</span></span></td></tr>
+            <tr><td class="title">잘 보고 갑니다</td><td>김토끼</td><td class="c"><span class="badge b-sch">보류</span></td><td class="c">0</td><td><div class="cell2">2026.11.30<small>(21:40)</small></div></td><td class="c"><span class="btn sm">공개</span><span class="btn sm ghost">삭제</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pg rel"><span class="m abs">6</span><span>‹</span><span class="on">1</span><span>2</span><span>›</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>명세는 대시보드 와이어프레임(../dashboard/wireframe.html)의 「GNB」 표가 갖는다. 메뉴에 「방명록」 을 6번째로 추가하고(제안) 이 화면에서 강조한다</p></div></li>
+      <li><span class="m">2</span><div><b>상태 탭</b> (제안, 컴포넌트 없음)<p>보류 · 숨김 · 공개 · 전체. 탭마다 건수. 처음은 보류. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
+      <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>남긴 일시가 늦은 것부터 20건. 글은 줄이지 않는다. 행을 눌러도 옮겨 가는 화면이 없다. 열의 명세는 아래 표. 예시의 글과 숫자는 그림용이다</p></div></li>
+      <li><span class="m">4</span><div><b>Button</b> <code>shared/ui/button</code><p>보류 · 숨김의 행은 「공개」, 공개의 행은 「숨김」. 확인 창 없이 바로 바꾸고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 버튼이 비활성이다</p></div></li>
+      <li><span class="m">5</span><div><b>Button</b> <code>shared/ui/button</code><p>삭제 → <a href="#p01">P-01</a></p></div></li>
+      <li><span class="m">6</span><div><b>Pagination</b> <code>shared/ui/pagination</code><p>20건씩. 페이지는 주소에 남는다. 1페이지뿐이면 그리지 않는다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>열</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>열</th><th>값</th><th>동작</th></tr></thead>
+        <tbody>
+          <tr><td>글</td><td><code>message</code>. 줄이지 않는다</td><td>—</td></tr>
+          <tr><td>이름</td><td><code>name</code></td><td>—</td></tr>
+          <tr><td>상태</td><td><code>status</code>. 보류 · 숨김 · 공개를 글자로 적는다</td><td>—</td></tr>
+          <tr><td>신고</td><td><code>reporters</code> 의 개수</td><td>—</td></tr>
+          <tr><td>남긴 일시</td><td><code>createdAt</code>. <code>2026.12.01 (10:12)</code></td><td>—</td></tr>
+          <tr><td>동작</td><td>공개 또는 숨김, 삭제</td><td><a href="#p02">P-02</a> · <a href="#p01">P-01</a></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="spec-block">
+      <h4>상태마다 다른 행</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>상태</th><th>표시</th><th>버튼</th></tr></thead>
+        <tbody>
+          <tr><td>보류</td><td><span class="badge b-sch">보류</span></td><td>공개 · 삭제</td></tr>
+          <tr><td>숨김</td><td><span class="badge b-off">숨김</span></td><td>공개 · 삭제. 공개하면 신고 기록을 비운다</td></tr>
+          <tr><td>공개</td><td><span class="badge b-on">공개</span></td><td>숨김 · 삭제</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">상태를 바꾼 행은 지금 탭에서 빠진다. 전체 탭에서는 표시와 버튼만 바뀐다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-02 예외 상태 ============ -->
+<section class="screen" id="s02">
+  <div class="screen-h"><span class="id">S-02</span><h2>예외 상태</h2><span class="route">/admin/guestbook</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">고른 탭에 낙서 0건</div>
+      <div class="empty"><div class="ic"></div>낙서가 없습니다.</div>
+      <div class="help">탭과 건수는 그대로 둔다. 페이지 나누기는 그리지 않는다</div>
+    </div>
+    <div class="state">
+      <div class="lab">조회 실패</div>
+      <div class="err-page">
+        <b>낙서를 불러오지 못했습니다</b>잠시 뒤에 다시 시도해 주세요.
+        <div class="row"><span class="btn sm">다시 시도</span></div>
+      </div>
+      <div class="help">GNB 는 그대로 둔다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-01 삭제 확인 창 ============ -->
+<section class="screen" id="p01">
+  <div class="screen-h"><span class="id">P-01</span><h2>삭제 확인 창</h2><span class="route">S-01</span></div>
+  <div class="dlg-grid">
+    <div class="dlg-stage"><div class="dlg sm" role="alertdialog">
+      <div class="dh"><div><h6>P-01 · 낙서를 삭제할까요?</h6><p>이 낙서를 지웁니다. 되돌릴 수 없습니다.</p></div></div>
+      <div class="df"><span class="sp"></span><span class="btn focus">취소</span><span class="btn danger">삭제</span></div>
+    </div></div>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>동작</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>컴포넌트</td><td>AlertDialog <code>shared/ui/alertDialog</code></td></tr>
+          <tr><td>처음 포커스</td><td>취소</td></tr>
+          <tr><td>삭제</td><td>낙서를 지우고 목록에서 뺀다. <a href="#p02">P-02</a> 삭제됨</td></tr>
+          <tr><td>취소 · Esc</td><td>창을 닫고 열었던 버튼으로 포커스를 돌려준다</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-02 토스트 ============ -->
+<section class="screen" id="p02">
+  <div class="screen-h"><span class="id">P-02</span><h2>토스트</h2><span class="route">S-01</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="row rel"><span class="m abs">1</span><span class="toast">✓ 낙서를 공개했습니다</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>토스트</b> <code>shared/ui/toast</code><p><code>role="status"</code>. 모양 · 위치 · 사라지는 시간은 프로젝트 관리 와이어프레임(../wireframe.html)의 토스트와 같다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>토스트 문구 (제안)</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>상황</th><th>문구</th></tr></thead>
+        <tbody>
+          <tr><td>공개</td><td>낙서를 공개했습니다</td></tr>
+          <tr><td>숨김</td><td>낙서를 숨겼습니다</td></tr>
+          <tr><td>삭제</td><td>낙서를 삭제했습니다</td></tr>
+          <tr><td>실패</td><td>바꾸지 못했습니다. 다시 시도해 주세요</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
