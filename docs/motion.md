@@ -18,7 +18,7 @@
 3. **동작 줄이기 설정을 따른다.** OS 에서 동작 줄이기를 켠 사용자에게는 움직임 없이 최종 상태를 보여 준다.
 4. **레이아웃을 밀지 않는 속성만 움직인다.** `transform` · `opacity` 가 기본이고 `clip-path` 도 해당한다.(2026-11-16 사용자 결정)
    `width` · `top` · `margin` 을 애니메이션하면 매 프레임 레이아웃을 다시 계산한다.
-    - `clip-path` 를 쓰는 곳은 지금 없다. 버튼의 면이 넓어지는 연출에 썼으나 그 연출을 없앴다.(2026-11-20 사용자 결정, `src/shared/ui/button/button.md` 「sweep」)
+    - `clip-path` 는 방명록의 낙서가 왼쪽부터 드러나는 연출에 쓴다.(`src/features/guestbookWall/model/guestbookWall.motions.ts`) 버튼의 면이 넓어지는 연출에도 썼으나 그 연출은 없앴다.(2026-11-20 사용자 결정, `src/shared/ui/button/button.md` 「sweep」)
     - `filter` 는 페이지 전환에서 화면이 번지는 연출에 쓴다. 레이아웃을 다시 계산하지 않는다.(2026-11-18 사용자 결정, `src/style/viewTransition.css`)
     - 예외가 2곳 있다. 작업 카드의 테두리 선은 `border-color` · `box-shadow` 를 움직인다.(아래 「미정리 항목」) 소개의 경력은 회사를 여닫을 때 프로젝트 목록과 회사 요약의 높이를 움직인다.(2026-11-16 사용자 결정, `src/features/experienceTimeline/ui/ExperienceTimeline.tsx`, `docs/plan/about/README.md` 「모션」)
 
@@ -89,6 +89,7 @@ gsap.from(el, { y: 24, opacity: 0, duration: DURATION.slow, ease: 'enter' });
 
 `reducedMotion="user"` 만으로는 transform 만 멈춘다. 선 그리기(`pathLength`)와 `opacity` 는 계속 움직인다.(`src/_app/Providers.tsx`)
 `animate()` 함수와 포인터를 따라가는 값은 `MotionConfig` 를 거치지 않는다. `useReducedMotion()` 으로 직접 분기한다.(`src/features/about/ui/CountUp.tsx` · `src/features/hero/ui/HeroIntro.tsx`)
+끝없이 되풀이하는 framer-motion 애니메이션(`repeat: Infinity`)은 동작 줄이기에서 움직이지 않고 멈춘 채로 보인다. 방명록의 「더 보기」 가 그렇다.(`src/features/guestbookWall/model/guestbookWall.motions.ts` 의 `moreRockVariants`)
 
 **GSAP 코드는 모두 `gsap.matchMedia()` 안에서 만든다.**
 
@@ -130,7 +131,7 @@ e2e 는 `reduced-motion` 프로젝트로 같은 화면을 한 번 더 실행한�
 
 ## 미정리 항목
 
-- 모션 목록은 `docs/plan/home/README.md` 와 `docs/plan/about/README.md` 의 「모션」 표다. 헤더와 배경의 모션은 홈의 표에 있다.
+- 모션 목록은 `docs/plan/home/README.md` · `docs/plan/about/README.md` · `docs/plan/guestbook/README.md` 의 「모션」 표다. 방명록의 버튼 모션은 같은 문서의 「구현하면서 정한 것」 표에 있다. 헤더와 배경의 모션은 홈의 표에 있다.
 - 원칙 4 의 예외가 2곳 있다. 소개 경력의 높이 전환과 작업 카드의 테두리 선이다.
 - 원칙 1 과 2 의 예외가 1곳 더 있다. 페이지 전환이다. 칠하는 시간(900ms)과 지우는 시간(900ms)을 지속시간 토큰이 아닌 값으로 `src/style/viewTransition.css` 에 적었다.
 - 원칙 1 과 2 의 예외가 1곳 있다. 로더의 회전이다. 한 바퀴의 시간(1초 · 2초 · 4초)을 지속시간 토큰이 아닌 값으로 `src/style/tokens/motion.css` 에 적었다.

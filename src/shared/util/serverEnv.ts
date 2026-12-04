@@ -15,6 +15,12 @@ const ServerEnvSchema = z.object({
     ADMIN_UID: z.string().min(1),
     // GA4 속성의 숫자 id 다. G- 로 시작하는 측정 id 가 아니다. 없어도 다른 관리 화면은 동작하고 대시보드만 값을 받지 못한다
     GA_PROPERTY_ID: z.string().regex(/^\d+$/).optional(),
+    // 방명록이 방문자의 IP 를 해시로 바꿀 때 섞는 비밀 값. 없으면 낙서를 남기지 못하고 다른 화면은 동작한다
+    GUESTBOOK_IP_SALT: z.string().min(16).optional(),
+    // 'true' 면 방명록이 도배 한도를 보지 않는다. 시험할 때만 켠다. 배포한 곳에는 넣지 않는다
+    GUESTBOOK_SKIP_RATE_LIMIT: z.enum(['true', 'false']).optional(),
+    // 방명록의 AI 검수가 쓰는 Claude API 키. 없으면 남긴 낙서가 모두 보류된다
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
 });
 
 export type ServerEnvType = z.infer<typeof ServerEnvSchema>;

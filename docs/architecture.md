@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -86,7 +86,7 @@ flowchart TD
 ```
 
 **`entities` 끼리도 서로 import 하지 않는다.** 조합이 필요하면 상위인 `features` 에서 합친다.(Kozipsa 3절)
-**예외는 `session` 하나다.** 변경 요청을 받는 서버 액션은 세션을 다시 검사해야 하므로, entity 는 `session` 을 import 할 수 있다.(`eslint.config.mjs` 의 `boundaries/dependencies`, `src/entities/about/actions/about.actions.ts` · `src/entities/experience/actions/experience.actions.ts` · `src/entities/colophon/actions/colophon.actions.ts`)
+**예외는 `session` 하나다.** 변경 요청을 받는 서버 액션은 세션을 다시 검사해야 하므로, entity 는 `session` 을 import 할 수 있다.(`eslint.config.mjs` 의 `boundaries/dependencies`, `src/entities/about/actions/about.actions.ts` · `src/entities/experience/actions/experience.actions.ts` · `src/entities/colophon/actions/colophon.actions.ts` · `src/entities/guestbook/actions/guestbook.actions.ts`)
 
 **`features` 끼리, `widgets` 끼리도 서로 import 하지 않는다.** 슬라이스 사이의 조합은 한 단계 위에서 한다.
 
@@ -113,13 +113,13 @@ flowchart TD
 컴포넌트는 `ui/` 로 나누지 않고 위젯 폴더 바로 아래에 둔다.(`src/widgets/header/`)
 
 **헤더는 레이아웃이 그린다.**(2026-11-18 사용자 결정)
-헤더가 있는 공개 페이지(홈 · 작업 · 소개 · 제작 과정)를 `(site)` 로 묶고, 그 레이아웃이 헤더와 페이지 맨 위(`#top`)의 틀을 갖는다.(`src/app/(site)/layout.tsx`)
+헤더가 있는 공개 페이지(홈 · 작업 · 소개 · 제작 과정 · 방명록)를 `(site)` 로 묶고, 그 레이아웃이 헤더와 페이지 맨 위(`#top`)의 틀을 갖는다.(`src/app/(site)/layout.tsx`)
 페이지는 배경과 본문 · 푸터를 채운다. 페이지를 옮겨도 헤더는 다시 그려지지 않아, 지금 메뉴는 헤더가 주소에서 읽는다.(`src/widgets/header/HeaderBar.tsx`)
 관리 화면도 같은 방식이다.(4.2절)
 
 **배경은 공통과 페이지 전용으로 나눈다.**(2026-11-16 사용자 결정)
 점 무늬와 가장자리 붓 자국은 모든 페이지가 같아 `widgets/backdrop` 에 둔다.
-낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles` 다.
+낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles`, 방명록은 `features/guestbookDoodles` 다.
 `app` 의 페이지가 `<Backdrop>` 안에 그 페이지의 낙서를 넣어 조합한다. 배경은 `(site)` 레이아웃의 틀에 기대어 헤더 뒤까지 깔린다. 낙서 하나를 그리는 것은 `shared/ui/doodle` 이다.
 
 ### 3.2 공통 컴포넌트를 두는 곳
@@ -161,7 +161,7 @@ page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장
 
 **변경 요청은 `actions` 의 서버 액션으로 받는다.**(2026-11-12 사용자 결정, `docs/plan/admin/README.md` 요구사항 7)
 파일 첫 줄에 `'use server';` 를 둔다. 클라이언트 컴포넌트가 entity 에서 직접 가져올 수 있는 것은 서버 액션과 `model` 뿐이다.
-지금은 `session` · `about` · `experience` · `project` · `colophon` 에 있다.(`src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
+지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` 에 있다.(`src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
 
 ```
 폼(클라이언트) → <e>.actions.ts → <e>.services.ts → <e>.repositories.ts → 저장소
@@ -177,6 +177,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 문서가 없을 수 있는 섹션은 `repositories` 가 null 로 내고, `services` 가 코드의 처음 값으로 채운다. 저장소에 옮기는 단계 없이 화면이 열린다.(`src/entities/colophon/repositories/colophon.repositories.ts` · `src/entities/colophon/services/colophon.services.ts`)
 - 여러 건을 두는 컬렉션은 문서 1개가 1건이고, 문서의 id 는 저장소가 발급한다. 순서는 `services` 가 정한다.(`src/entities/experience/repositories/experience.repositories.ts` · `src/entities/experience/services/experience.services.ts`)
 - 빌드할 때도 저장소를 읽는다. 빌드하는 곳에 환경 변수 5개가 있어야 한다.(`src/shared/util/serverEnv.ts`)
+- 걸러서 정렬하는 조회에는 복합 색인이 있어야 한다. 지금은 공개된 낙서를 최근 것부터 읽는 조회 1곳이다. 컬렉션 `guestbook` 의 `status` 오름차순 · `createdAt` 내림차순이다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` 의 `getPublicList`)
 - 순서를 정해 두는 컬렉션은 문서에 `order` 를 두고, `services` 가 그 값으로 놓는다.(`src/entities/project/services/project.services.ts` 의 `sortProjectList`)
 - 폼이 다루지 않는 항목(순서 · 등록 시각)이 있는 문서는 통째로 바꾸지 않고 폼의 항목만 바꾼다. 비운 선택 항목은 항목째로 지운다.(`src/entities/project/repositories/project.repositories.ts` 의 `updateProject`)
 - 에디터로 받은 HTML 은 `services` 가 저장하기 전에 정제한다. 읽는 화면은 정제하지 않는다.(`src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`, `src/shared/ui/tiptapViewer/TiptapViewer.md`)
@@ -241,6 +242,26 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 받은 값은 기간마다 `cacheLife('hours')` 로 간직한다. 받지 못해 던진 것은 간직하지 않는다.(`src/entities/analytics/services/analytics.services.ts`)
 - 블록은 서버 컴포넌트가 저마다 `services` 를 불러 `<Suspense>` 안에서 그린다.(`src/features/dashboard/ui/DashboardBlock.tsx`)
 
+### 4.5 방명록
+
+방문자가 남기는 낙서는 entity `guestbook` 이 다룬다.(2026-11-30 사용자 결정, `docs/plan/guestbook/README.md` · `docs/plan/admin/guestbook/README.md`)
+
+| 하는 일                                            | 위치                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| 낙서를 읽고 쓴다. 도배 기록을 읽고 쓴다            | `src/entities/guestbook/repositories/` 의 `guestbookRepository` |
+| AI 에 판정을 받는다                                | 같은 파일의 `guestbookModerationRepository`                     |
+| 검증하고 남긴다. 한도를 판정하고 화면용으로 바꾼다 | `src/entities/guestbook/services/guestbook.services.ts`         |
+| 방문자의 IP 를 읽는다. 캐시를 지운다               | `src/entities/guestbook/actions/guestbook.actions.ts`           |
+| 낙서의 위치 · 기울기 · 색을 id 에서 고른다         | `src/features/guestbookWall/model/guestbookWall.utils.ts`       |
+
+- **낙서를 남기는 액션과 신고하는 액션은 세션을 검사하지 않는다.** 로그인 없이 누구나 부른다. 그 대신 `services` 가 형식 · 자동 입력 · 도배 한도 · 금지한 내용 · AI 검수를 차례로 본다.(`src/entities/guestbook/services/guestbook.services.ts` 의 `submitGuestbook`) 상태를 바꾸고 지우는 액션은 다른 entity 처럼 `requireSession` 을 거친다.
+- 도배 기록은 낙서와 다른 컬렉션(`guestbookUsage`)에 둔다. 거부한 낙서는 저장하지 않아, 낙서만 세면 AI 검수를 부른 횟수를 알 수 없다. 한도의 판정은 `services` 의 순수 함수가 하고, `repositories` 는 트랜잭션으로 읽고 쓰기만 한다.(`updateUsage`)
+- IP 는 저장하지 않는다. 환경 변수 `GUESTBOOK_IP_SALT` 를 섞은 해시만 저장하고 화면으로 내보내지 않는다. 이 값이 없으면 낙서를 남기지 못한다.(`toIpHash`, `src/shared/util/serverEnv.ts`)
+- 환경 변수 `GUESTBOOK_SKIP_RATE_LIMIT` 가 `true` 면 도배 한도를 보지 않는다. 시험할 때만 켜고 배포한 곳에는 넣지 않는다.(2026-12-02 사용자 결정, `submitGuestbook`)
+- AI 검수는 환경 변수 `ANTHROPIC_API_KEY` 로 부른다. 이 값이 없거나 응답이 늦으면 낙서를 보류로 저장한다. 검수 없이 공개하지 않는다. 두 환경 변수가 없어도 빌드와 다른 화면은 동작한다.
+- 토스트와 확인 창은 공개 화면 가운데 방명록만 쓴다. `(site)` 레이아웃이 아니라 그 페이지에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`)
+- 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
+
 ## 금지사항
 
 | 금지                                       | 대신                                 | 근거                                                             |
@@ -254,12 +275,12 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` 이다.
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` 이다.
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/project' },
     { label: 'About', href: '/about' },
+    { label: 'Say Hi', href: '/guestbook' },
 ] as const;
 
 /** 푸터 메뉴. 헤더 메뉴에 연락을 더한 것이다. 연락의 주소는 페이지마다 달라 푸터가 따로 받는다 */
@@ -41,4 +42,5 @@ export const ADMIN_NAV_ITEMS = [
     { label: '소개', href: '/admin/about' },
     { label: '경력', href: '/admin/experiences' },
     { label: '제작 과정', href: '/admin/colophon' },
+    { label: '방명록', href: '/admin/guestbook' },
 ] as const;

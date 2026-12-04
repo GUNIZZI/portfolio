@@ -49,6 +49,7 @@ test('메뉴로 페이지를 옮기면 그 페이지의 메뉴를 강조한다',
     for (const [name, url, heading] of [
         ['About', /\/about$/, 'ABOUT ME'],
         ['Projects', /\/project$/, 'ALL PROJECTS'],
+        ['Say Hi', /\/guestbook$/, 'SAY HI'],
     ] as const) {
         await menu.getByRole('link', { name }).click();
         await expect(page).toHaveURL(url);
@@ -266,4 +267,34 @@ test('프로젝트 상세에서 목록으로 돌아가면 목록의 맨 위로 �
 test('없는 작업의 주소로 들어오면 찾을 수 없다고 알린다', async ({ page }) => {
     await page.goto('/project/none');
     await expect(page.getByRole('heading', { level: 1, name: /Page Not Found/ })).toBeVisible();
+});
+
+test('방명록은 따라다니는 버튼으로 창을 열어 남기고, 이름과 글을 모두 적어야 남길 수 있다', async ({
+    page,
+}) => {
+    await page.goto('/guestbook');
+    await expect(page.getByRole('heading', { level: 1, name: 'SAY HI' })).toBeVisible();
+
+    // 입력 폼은 화면에 없고, 버튼을 눌러야 창 안에 나타난다
+    await expect(page.getByRole('textbox', { name: '이름' })).toBeHidden();
+    await page.getByRole('button', { name: '낙서 남기기' }).click();
+    const dialog = page.getByRole('dialog', { name: '낙서 남기기' });
+    await expect(dialog).toBeVisible();
+
+    const submit = dialog.getByRole('button', { name: '남기기' });
+    await expect(submit).toBeDisabled();
+
+    await dialog.getByRole('textbox', { name: '이름' }).fill('손님');
+    await expect(submit).toBeDisabled();
+    await dialog.getByRole('textbox', { name: '남길 말' }).fill('반가워요');
+    await expect(submit).toBeEnabled();
+    await expect(dialog.getByText('2/12')).toBeVisible();
+    await expect(dialog.getByText('4/80')).toBeVisible();
+
+    // 한도를 넘기면 입력란 아래에 스키마의 문구가 나온다
+    await dialog.getByRole('textbox', { name: '이름' }).fill('열두 글자를 넘는 긴 이름입니다');
+    await expect(dialog.getByText('이름은 12자까지 적을 수 있어요')).toBeVisible();
+
+    await dialog.getByRole('button', { name: '닫기' }).click();
+    await expect(dialog).toBeHidden();
 });
