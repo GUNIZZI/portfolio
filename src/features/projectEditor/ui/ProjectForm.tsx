@@ -280,7 +280,8 @@ function ProjectFormBody({ project }: OwnProps) {
                         />
                     </div>
                     <Separator />
-                    <fieldset className="flex flex-col gap-1">
+                    {/* fieldset 은 안의 내용보다 좁아지지 않는다. 긴 파일 이름이 좁은 화면을 밀어내지 않게 min-w-0 을 준다 */}
+                    <fieldset className="flex min-w-0 flex-col gap-1">
                         <legend className="mb-3 text-lg font-semibold">대표 이미지</legend>
                         <ThumbnailField
                             image={image}

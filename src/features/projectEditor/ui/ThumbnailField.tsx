@@ -99,7 +99,8 @@ export default function ThumbnailField({
                             sizes="160px"
                             className="aspect-[2/1] w-40 rounded-md object-cover"
                         />
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        {/* 좁은 화면에서는 미리보기 옆에 이름이 들어갈 자리가 없어 다음 줄로 내린다 */}
+                        <div className="flex min-w-0 flex-auto basis-40 flex-col gap-1">
                             <b className="truncate text-sm text-strong">{toFileName(image.src)}</b>
                             <span className="text-caption text-muted-foreground tabular-nums">
                                 {image.width}×{image.height}

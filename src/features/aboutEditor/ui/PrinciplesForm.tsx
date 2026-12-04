@@ -38,7 +38,7 @@ export default function PrinciplesForm({ data }: OwnProps) {
                         // 자리를 key 로 쓴다. 4개로 고정이고 순서를 바꾸지 않는다
                         <fieldset
                             key={index}
-                            className="flex items-center gap-4 rounded-xl bg-card p-4"
+                            className="flex min-w-0 items-center gap-4 rounded-xl bg-card p-4"
                         >
                             {/* <legend className="text-body font-semibold text-strong">{order}번째</legend> */}
                             <p className="text-caption text-muted-foreground">{order}번째</p>

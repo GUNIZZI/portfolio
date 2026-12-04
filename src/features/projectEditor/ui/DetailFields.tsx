@@ -209,7 +209,7 @@ export default function DetailFields({ formId }: OwnProps) {
 
     return (
         <div className="flex flex-col gap-8">
-            <fieldset className="flex flex-col gap-3">
+            <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="mb-3 text-lg font-semibold">
                     팀
                     <span className="ml-2 text-caption font-normal text-muted-foreground">
@@ -346,7 +346,7 @@ export default function DetailFields({ formId }: OwnProps) {
                 </div>
             </div>
 
-            <fieldset className="flex flex-col gap-3">
+            <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="mb-3 text-lg font-semibold">
                     담당 범위
                     <span className="ml-2 text-caption font-normal text-muted-foreground">
@@ -390,7 +390,7 @@ export default function DetailFields({ formId }: OwnProps) {
                 )}
             />
 
-            <fieldset className="flex flex-col gap-3">
+            <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="mb-3 text-lg font-semibold">
                     링크
                     <span className="ml-2 text-caption font-normal text-muted-foreground">

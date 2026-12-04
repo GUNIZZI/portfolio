@@ -39,7 +39,7 @@ export default function ListField({
     }
 
     return (
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex min-w-0 flex-col gap-3">
             {label && <legend className="mb-3 text-lg font-semibold">{label}</legend>}
             {items.map((item, index) => {
                 const name = `${label} ${index + 1}`;

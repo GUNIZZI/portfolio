@@ -22,7 +22,8 @@ function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
         <fieldset
             data-slot="field-set"
             className={cn(
-                'flex flex-col gap-6',
+                // fieldset 은 안의 내용보다 좁아지지 않는다. 긴 내용이 좁은 화면을 밀어내지 않게 min-w-0 을 준다
+                'flex min-w-0 flex-col gap-6',
                 'has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
                 className,
             )}

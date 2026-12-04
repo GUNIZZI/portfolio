@@ -268,7 +268,7 @@ function ExperienceFormBody({ experience, projects }: OwnProps) {
                         </div>
                     </div>
                     <Separator />
-                    <fieldset className="flex flex-col gap-3">
+                    <fieldset className="flex min-w-0 flex-col gap-3">
                         <div className="mb-5 flex flex-col md:mb-0 md:flex-row md:justify-between">
                             <legend className="mb-3 text-lg font-semibold">
                                 프로젝트 목록

@@ -80,7 +80,7 @@ export default function ChipListField({
     }
 
     return (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex min-w-0 flex-col gap-2">
             {label && <legend className="mb-3 text-lg font-semibold">{label}</legend>}
             <div
                 className={cn(
