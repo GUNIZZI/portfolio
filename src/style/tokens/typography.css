@@ -7,6 +7,8 @@
     --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
     --font-marker: var(--font-permanent-marker), cursive;
     --font-hand: var(--font-caveat), cursive;
+    /* 방명록의 낙서. 영문과 숫자는 Caveat, 한글은 East Sea Dokdo 가 그린다 */
+    --font-graffiti: var(--font-caveat), var(--font-east-sea-dokdo), cursive;
 
     /* 고정 크기. Tailwind 기본 눈금에 없는 값만 더한다 */
     --text-2xs: 11px;
@@ -33,4 +35,11 @@
     --text-bubble--line-height: 0.95;
     --text-note: clamp(18px, 2.6vw, 30px);
     --text-note--line-height: 1.05;
+    /* 방명록의 낙서. 붓글씨는 획이 가늘어 크게 적는다. 시안의 값(34~100px)은 벽에서 너무 커 4분의 3쯤으로 줄였다.(2026-12-04 사용자 결정) */
+    --text-graffiti-sm: clamp(28px, 3vw, 38px);
+    --text-graffiti-sm--line-height: 0.9;
+    --text-graffiti-md: clamp(36px, 4.2vw, 54px);
+    --text-graffiti-md--line-height: 0.9;
+    --text-graffiti-lg: clamp(46px, 6vw, 76px);
+    --text-graffiti-lg--line-height: 0.9;
 }

@@ -37,34 +37,38 @@
 | `destructive`                    | `#f87171`              | 지우기 버튼, 입력의 오류 표시(`src/shared/ui/button/button.tsx`, `src/shared/ui/input/input.tsx`). 2026-11-17 사용자 결정                                                                                      |
 | `success` · `warning`            | `#4ade80` · `#fbbf24`  | 토스트의 아이콘 · 제목 · 테두리, 확인 창의 아이콘(`src/shared/ui/toast/Toast.tsx`, `src/shared/ui/alertDialog/ConfirmDialog.tsx`). `info` · `destructive` 와 같은 밝기 단계에서 골랐다. 2026-11-18 사용자 결정 |
 | `doodle-*`                       | 4색                    | 왕관·번개·별·말풍선·배경 낙서. `doodle-indigo` 는 임시 썸네일의 그라데이션                                                                                                                                     |
+| `graffiti-*`                     | 4색                    | 방명록의 낙서 벽에 적는 글. `doodle-*` 와 같은 값이고 `graffiti-indigo` 만 밝은 값(`#818cf8`)이다. `doodle-indigo` 는 바탕 대비가 4.4 다. 2026-12-02 사용자 결정                                               |
 | `brush-sky` · `brush-violet`     | 알파 0.85              | 가장자리 붓 자국                                                                                                                                                                                               |
 
 바탕 대비는 `strong` 17.9 · `foreground` 13.3 · `muted-foreground` 7.7 · `primary` 13.1 이다. 모두 WCAG AA(4.5)를 넘는다.
 `decorative`(`#71717a`)는 4.1 이라 정보 전달에 쓰지 않는다.
 버튼 글자 대비는 `primary` 위 13.1, `brand` 위 흰 글자 5.4 다.
 `destructive` 의 바탕 대비는 7.1 이다.
+`graffiti-*` 의 바탕 대비는 하늘 9.2 · 보라 5.0 · 노랑 12.9 · 남색 6.6 이다.
 
 ### 1.1 라이트
 
 **라이트 값은 원본에 없다.** 원본은 다크 화면뿐이라 2026-11-18 에 새로 정했다.(`src/style/tokens/color.css` 의 `[data-theme='light']`)
 아래에 없는 토큰은 다크와 값이 같다.
 
-| 토큰                                  | 값                                 | 다크와 달라진 점                                                    |
-| ------------------------------------- | ---------------------------------- | ------------------------------------------------------------------- |
-| `background` · `panel` · `card`       | `#f5f5fa` · `#fafafd` · `#ffffff`  | 뒤로 갈수록 밝다                                                    |
-| `chip`                                | `#e8e8f1`                          | 바탕보다 어둡다. 흰 카드 위에서 구분된다                            |
-| `strong` · `foreground`               | `#14141f` · `#3a3a48`              | 짙은 글자                                                           |
-| `muted-foreground` · `decorative`     | `#5c5c6e` · `#7a7a8c`              |                                                                     |
-| `primary` · `primary-foreground`      | `#80bf1c` · `#ffffff`              | 형광 연두는 밝은 바탕에서 읽히지 않아 짙은 연두로 바꿨다            |
-| `brand-soft` · `info` · `destructive` | `#7e22ce` · `#2563eb` · `#b91c1c`  | 글자로 쓰여 짙게 바꿨다                                             |
-| `success` · `warning`                 | `#15803d` · `#b45309`              | 글자로 쓰여 짙게 바꿨다. 카드 위 대비는 둘 다 5.0 이다              |
-| `badge`                               | `#ede9fe`                          | 짙은 보라 면이 옅은 보라 면이 됐다. 그 위 글자는 `strong` 이다      |
-| `doodle-sky` · `doodle-yellow`        | `#0ea5e9` · `#eab308`              | 한 단계 짙다                                                        |
-| `glow` · `glow-sky` · `brush-*`       | 알파 0.35 · 0.6                    | 밝은 바탕에서 번짐이 탁해 보여 알파를 낮췄다                        |
-| `state-hover` · `state-selected`      | 남색(`#001734`)에 알파 0.04 · 0.08 | 밝은 바탕에서는 어두운 색을 얹어야 보인다. Kozipsa 의 라이트 값이다 |
+| 토큰                                                                       | 값                                            | 다크와 달라진 점                                                                                                                         |
+| -------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `background` · `panel` · `card`                                            | `#f5f5fa` · `#fafafd` · `#ffffff`             | 뒤로 갈수록 밝다                                                                                                                         |
+| `chip`                                                                     | `#e8e8f1`                                     | 바탕보다 어둡다. 흰 카드 위에서 구분된다                                                                                                 |
+| `strong` · `foreground`                                                    | `#14141f` · `#3a3a48`                         | 짙은 글자                                                                                                                                |
+| `muted-foreground` · `decorative`                                          | `#5c5c6e` · `#7a7a8c`                         |                                                                                                                                          |
+| `primary` · `primary-foreground`                                           | `#80bf1c` · `#ffffff`                         | 형광 연두는 밝은 바탕에서 읽히지 않아 짙은 연두로 바꿨다                                                                                 |
+| `brand-soft` · `info` · `destructive`                                      | `#7e22ce` · `#2563eb` · `#b91c1c`             | 글자로 쓰여 짙게 바꿨다                                                                                                                  |
+| `success` · `warning`                                                      | `#15803d` · `#b45309`                         | 글자로 쓰여 짙게 바꿨다. 카드 위 대비는 둘 다 5.0 이다                                                                                   |
+| `badge`                                                                    | `#ede9fe`                                     | 짙은 보라 면이 옅은 보라 면이 됐다. 그 위 글자는 `strong` 이다                                                                           |
+| `doodle-sky` · `doodle-yellow`                                             | `#0ea5e9` · `#eab308`                         | 한 단계 짙다                                                                                                                             |
+| `graffiti-sky` · `graffiti-violet` · `graffiti-yellow` · `graffiti-indigo` | `#0369a1` · `#7e22ce` · `#a16207` · `#4f46e5` | 글자로 쓰여 같은 색조의 짙은 값으로 정했다. `doodle-*` 는 라이트에서 2.6 · 3.6 · 1.8 · 4.1 이라 글에 쓰지 못한다. 2026-12-02 사용자 결정 |
+| `glow` · `glow-sky` · `brush-*`                                            | 알파 0.35 · 0.6                               | 밝은 바탕에서 번짐이 탁해 보여 알파를 낮췄다                                                                                             |
+| `state-hover` · `state-selected`                                           | 남색(`#001734`)에 알파 0.04 · 0.08            | 밝은 바탕에서는 어두운 색을 얹어야 보인다. Kozipsa 의 라이트 값이다                                                                      |
 
 바탕 대비는 `strong` 16.8 · `foreground` 10.3 · `muted-foreground` 6.0 · `destructive` 6.0 이다. 모두 WCAG AA(4.5)를 넘는다.
 `primary` 는 2.1 로 AA 에 못 미친다.(2026-11-18 사용자 결정)
+`graffiti-*` 의 바탕 대비는 하늘 5.5 · 보라 6.4 · 노랑 4.5 · 남색 5.8 이다.
 `decorative` 는 3.9 라 정보 전달에 쓰지 않는다.
 버튼 글자 대비는 `primary` 위 흰 글자 2.2, `brand` 위 흰 글자 5.4 다. `primary` 위는 AA 에 못 미친다.
 
@@ -79,13 +83,18 @@
 
 토큰 파일: `src/style/tokens/typography.css`
 
-| 폰트             | 토큰          | 쓰는 곳                  | 라이선스                  |
-| ---------------- | ------------- | ------------------------ | ------------------------- |
-| Permanent Marker | `font-marker` | 이름, 직함, 섹션 제목    | Apache License 2.0        |
-| Caveat           | `font-hand`   | Hey, 말풍선, 손글씨 메모 | SIL Open Font License 1.1 |
-| Noto Sans KR     | `font-sans`   | 그 밖 전부               | SIL Open Font License 1.1 |
+| 폰트             | 토큰            | 쓰는 곳                                                                   | 라이선스                  |
+| ---------------- | --------------- | ------------------------------------------------------------------------- | ------------------------- |
+| Permanent Marker | `font-marker`   | 이름, 직함, 섹션 제목                                                     | Apache License 2.0        |
+| Caveat           | `font-hand`     | Hey, 말풍선, 손글씨 메모                                                  | SIL Open Font License 1.1 |
+| Noto Sans KR     | `font-sans`     | 그 밖 전부                                                                | SIL Open Font License 1.1 |
+| East Sea Dokdo   | `font-graffiti` | 방명록의 낙서 벽에 적는 글. 한글을 그리고, 영문과 숫자는 Caveat 가 그린다 | SIL Open Font License 1.1 |
 
 라이선스는 `google/fonts` 저장소의 폰트마다의 `METADATA.pb` 와 라이선스 파일에서 확인했다.(2026-11-26, `apache/permanentmarker` · `ofl/caveat` · `ofl/notosanskr`)
+East Sea Dokdo 는 2026-12-02 에 같은 방법으로 확인했다.(`ofl/eastseadokdo`)
+East Sea Dokdo 는 원본에 없다. 방명록의 그라피티 시안 4종을 비교해 붓글씨로 골랐다.(2026-12-01 사용자 결정, `docs/plan/guestbook/README.md` 요구사항 12)
+획이 가늘어 크게 적는다. 크기는 `text-graffiti-sm` · `text-graffiti-md` · `text-graffiti-lg` 3단계다. 값은 28~38px · 36~54px · 46~76px 이다. 시안의 값(34~100px)은 벽에서 너무 커 4분의 3쯤으로 줄였다.(2026-12-04 사용자 결정)
+한글 글꼴이라 미리 받지 않는다. 낙서를 그리는 페이지에서 필요한 글자 묶음만 받는다.(`src/_app/fonts.ts` 의 `preload: false`)
 
 원본 파일에는 Noto Sans KR 이 들어 있지 않아 macOS 에서는 시스템 폰트로 보인다.
 구현은 원본이 지정한 Noto Sans KR 을 실제로 불러온다. 한글 굵기가 원본 화면과 조금 다른 이유다.
@@ -96,7 +105,7 @@
 ## 3. 배치
 
 ```
-헤더      로고 · 메뉴 3개 · Contact 버튼 · 테마 버튼 · 관리 버튼
+헤더      로고 · 메뉴 4개 · Contact 버튼 · 테마 버튼 · 관리 버튼
 히어로    Hey, I'm / GUNI / Web Frontend Developer / 태그 / 버튼 1개   ←→ 캐릭터와 낙서
 패널      FEATURED PROJECTS(카드 격자) + MY SKILLS(타일 격자)
 소개      캐릭터 · ABOUT ME · 숫자 3개

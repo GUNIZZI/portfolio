@@ -13,6 +13,8 @@
 
     /* 선 바깥으로 번지는 빛. 카드 사이 간격(16px)보다 좁아야 옆 카드를 덮지 않는다 */
     --shadow-glow: 0 0 16px var(--glow);
+    /* 낙서 벽의 글에서 번지는 빛. 글의 색으로 번진다.(2026-12-04 사용자 결정) 그림자를 2겹으로 적으면 Tailwind 가 틀린 filter 를 만들어 1겹으로 둔다 */
+    --drop-shadow-graffiti-glow: 0 0 12px currentColor;
 }
 
 /*

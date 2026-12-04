@@ -10,6 +10,7 @@
 2. **글자색은 `strong` › `foreground` › `muted-foreground` › `decorative` 4계층 안에서 고른다.**
     - 앞의 3개만 본문 대비 기준(WCAG AA)을 넘도록 값을 정한다. `decorative` 는 읽지 못해도 되는 글자에만 쓴다.
     - 계층이 더 필요하면 색을 늘리지 않고 크기·굵기로 구분한다.
+    - 예외가 1곳 있다. 방명록이다. 낙서 벽에 적는 글과 낙서 상세의 이름 · 테두리에 쓴다.(1.3절)
 3. **토큰에 없는 값을 적지 않는다.** `z-50` `duration-300` `opacity-50` `rounded-[4px]` 는 값을 정한 근거가 남지 않는다.
 4. **`dark:` 로 색을 나누지 않는다.** 색 값은 토큰에서만 정한다.
     - 다크와 라이트의 차이도 토큰 값으로만 만든다. 화면 코드는 테마를 알지 못한다.(1.2절)
@@ -20,31 +21,32 @@
 토큰 파일: `src/style/tokens/color.css`
 표의 알파 값은 다크 값이다. 라이트 값은 [design.md](./design.md) 1.1절에 있다.
 
-| 유틸리티                                                           | 용도                                                                       |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `background`                                                       | 페이지 바탕                                                                |
-| `panel` · `card` · `chip`                                          | 면. 뒤로 갈수록 한 단계씩 밝다. 라이트에서는 `chip` 만 바탕보다 어둡다     |
-| `panel-glass`                                                      | 뒤의 배경이 비치는 패널(`panel` 에 알파 0.5)                               |
-| `glass`                                                            | 고정 헤더의 반투명 바탕(알파 0.8)                                          |
-| `glow`                                                             | 작업 카드의 테두리 선에서 번지는 빛(`brand` 에 알파 0.65)                  |
-| `glow-sky`                                                         | 테두리 선이 하늘색일 때 번지는 빛(`doodle-sky` 에 알파 0.65)               |
-| `state-hover` · `state-selected`                                   | 표의 행에 얹는 면. hover 와 선택된 행이다. 반투명이라 뒤의 패널이 비친다   |
-| `border` · `border-card`                                           | 패널과 카드의 테두리                                                       |
-| `line` · `divider`                                                 | 구분선. `divider` 는 바랜 배경 낙서에도 쓴다                               |
-| `strong`                                                           | 제목, 링크                                                                 |
-| `foreground`                                                       | 본문                                                                       |
-| `muted-foreground`                                                 | 보조 설명                                                                  |
-| `decorative`                                                       | 읽지 못해도 되는 글자                                                      |
-| `primary` · `primary-foreground`                                   | 주 강조(연두)와 그 위 글자                                                 |
-| `brand` · `brand-soft` · `brand-foreground`                        | 보조 강조, 연한 보조 강조, 그 위 글자                                      |
-| `badge`                                                            | 작업 분류 표시                                                             |
-| `info`                                                             | 히어로 태그의 파란 기호                                                    |
-| `destructive`                                                      | 지우기처럼 되돌릴 수 없는 동작                                             |
-| `success` · `warning`                                              | 결과와 확인을 알리는 색. 토스트의 아이콘 · 제목 · 테두리, 확인 창의 아이콘 |
-| `doodle-sky` · `doodle-violet` · `doodle-yellow` · `doodle-indigo` | 낙서. `doodle-indigo` 는 임시 썸네일의 그라데이션                          |
-| `brush-sky` · `brush-violet`                                       | 가장자리 붓 자국(알파 0.85)                                                |
-| `dot`                                                              | 배경 점 무늬                                                               |
-| `ring`                                                             | 포커스 표시                                                                |
+| 유틸리티                                                                   | 용도                                                                       |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `background`                                                               | 페이지 바탕                                                                |
+| `panel` · `card` · `chip`                                                  | 면. 뒤로 갈수록 한 단계씩 밝다. 라이트에서는 `chip` 만 바탕보다 어둡다     |
+| `panel-glass`                                                              | 뒤의 배경이 비치는 패널(`panel` 에 알파 0.5)                               |
+| `glass`                                                                    | 고정 헤더의 반투명 바탕(알파 0.8)                                          |
+| `glow`                                                                     | 작업 카드의 테두리 선에서 번지는 빛(`brand` 에 알파 0.65)                  |
+| `glow-sky`                                                                 | 테두리 선이 하늘색일 때 번지는 빛(`doodle-sky` 에 알파 0.65)               |
+| `state-hover` · `state-selected`                                           | 표의 행에 얹는 면. hover 와 선택된 행이다. 반투명이라 뒤의 패널이 비친다   |
+| `border` · `border-card`                                                   | 패널과 카드의 테두리                                                       |
+| `line` · `divider`                                                         | 구분선. `divider` 는 바랜 배경 낙서에도 쓴다                               |
+| `strong`                                                                   | 제목, 링크                                                                 |
+| `foreground`                                                               | 본문                                                                       |
+| `muted-foreground`                                                         | 보조 설명                                                                  |
+| `decorative`                                                               | 읽지 못해도 되는 글자                                                      |
+| `primary` · `primary-foreground`                                           | 주 강조(연두)와 그 위 글자                                                 |
+| `brand` · `brand-soft` · `brand-foreground`                                | 보조 강조, 연한 보조 강조, 그 위 글자                                      |
+| `badge`                                                                    | 작업 분류 표시                                                             |
+| `info`                                                                     | 히어로 태그의 파란 기호                                                    |
+| `destructive`                                                              | 지우기처럼 되돌릴 수 없는 동작                                             |
+| `success` · `warning`                                                      | 결과와 확인을 알리는 색. 토스트의 아이콘 · 제목 · 테두리, 확인 창의 아이콘 |
+| `doodle-sky` · `doodle-violet` · `doodle-yellow` · `doodle-indigo`         | 낙서. `doodle-indigo` 는 임시 썸네일의 그라데이션                          |
+| `graffiti-sky` · `graffiti-violet` · `graffiti-yellow` · `graffiti-indigo` | 방명록의 낙서 벽에 적는 글. 글자색 4계층의 예외다(1.3절)                   |
+| `brush-sky` · `brush-violet`                                               | 가장자리 붓 자국(알파 0.85)                                                |
+| `dot`                                                                      | 배경 점 무늬                                                               |
+| `ring`                                                                     | 포커스 표시                                                                |
 
 ### 1.1 shadcn 이름
 
@@ -82,21 +84,30 @@
 둘 다 그려 두고 하나를 숨긴다. 지금은 로고(`src/shared/ui/logo/Logo.tsx`)와 연락의 브이 그림(`src/widgets/contact/Contact.tsx`)이 그렇다.
 `theme-light:` 로 색을 나누면 원칙 4 를 어긴다.
 
+### 1.3 낙서 벽의 글
+
+**방명록의 낙서 벽에 적는 글은 글자색 4계층 밖의 색을 쓴다.**(2026-12-01 사용자 결정, `docs/plan/guestbook/README.md` 요구사항 12)
+그라피티 느낌을 내려고 낙서마다 색을 달리한다. `graffiti-*` 4색과 `strong` 가운데 하나를 낙서의 id 로 고른다.(`src/features/guestbookWall/model/guestbookWall.utils.ts`)
+
+- 예외는 낙서 벽의 글과 낙서 상세의 이름 · 테두리에만 둔다. 낙서 상세는 그 낙서의 색으로 테두리를 두르고 이름을 적어, 어느 낙서의 것인지 보인다.(2026-12-04 사용자 결정) 낙서 상세의 글 · 날짜와 입력 폼의 글자색은 4계층 안에서 고른다.(`src/features/guestbookWall/ui/GuestbookNote.tsx`)
+- `doodle-*` 를 글자색으로 쓰지 않는다. 라이트에서 바탕 대비가 4.5 에 못 미친다. 글에는 값을 따로 정한 `graffiti-*` 를 쓴다.(2026-12-02 사용자 결정, [design.md](./design.md) 1.1절)
+
 ## 2. 모서리와 배치
 
 토큰 파일: `src/style/tokens/layout.css`
 
-| 유틸리티             | 값                                                    |
-| -------------------- | ----------------------------------------------------- |
-| `max-w-page`         | 1240px                                                |
-| `min-w-page-min`     | 320px. `body` 에 준다. 더 좁으면 가로 스크롤          |
-| `px-gutter`          | 16–40px, 화면 폭에 따라                               |
-| `scroll-mt-header`   | 붙은 헤더의 높이 + 24px. 메뉴로 갈 섹션에 준다        |
-| `h-below-header`     | 화면 높이 − 붙은 헤더의 높이. 모바일 메뉴 패널에 준다 |
-| `min-h-below-header` | 같은 값을 최소 높이로. 404 화면의 첫 화면에 준다      |
-| `shadow-glow`        | 선 바깥으로 번지는 빛. 16px, 색은 `glow`              |
-| `rounded-card`       | 14px                                                  |
-| `rounded-blob`       | 손으로 그린 말풍선의 고르지 않은 모서리               |
+| 유틸리티                    | 값                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `max-w-page`                | 1240px                                                                                                                   |
+| `min-w-page-min`            | 320px. `body` 에 준다. 더 좁으면 가로 스크롤                                                                             |
+| `px-gutter`                 | 16–40px, 화면 폭에 따라                                                                                                  |
+| `scroll-mt-header`          | 붙은 헤더의 높이 + 24px. 메뉴로 갈 섹션에 준다                                                                           |
+| `h-below-header`            | 화면 높이 − 붙은 헤더의 높이. 모바일 메뉴 패널에 준다                                                                    |
+| `min-h-below-header`        | 같은 값을 최소 높이로. 404 화면의 첫 화면에 준다                                                                         |
+| `shadow-glow`               | 선 바깥으로 번지는 빛. 16px, 색은 `glow`                                                                                 |
+| `drop-shadow-graffiti-glow` | 낙서 벽의 글에서 번지는 빛. 12px, 색은 글의 색. 마우스를 올리거나 누르거나 초점을 준 낙서에 준다(2026-12-04 사용자 결정) |
+| `rounded-card`              | 14px                                                                                                                     |
+| `rounded-blob`              | 손으로 그린 말풍선의 고르지 않은 모서리                                                                                  |
 
 토큰으로 더한 글자 크기와 모서리 이름은 `src/shared/util/cn.ts` 에도 등록한다.
 등록하지 않으면 `tailwind-merge` 가 `text-body` 를 색으로 읽어 다른 글자색과 함께 쓸 때 지운다.
@@ -105,6 +116,8 @@
 ## 3. 층
 
 토큰 파일: `src/style/tokens/layer.css`. 숫자 z-index 대신 역할로 고른다.
+낙서 벽의 낙서는 최근 것이 앞에 오게 순서로 층을 준다. 열린 낙서의 상세가 다른 낙서의 앞에 오게 하려는 것이다. 건수만큼 값이 있어 토큰으로 적지 못하고 인라인 `z-index` 로 적는다. 벽을 `isolate` 로 묶어 값이 벽 밖의 층과 섞이지 않는다.(`src/features/guestbookWall/ui/GuestbookNote.tsx` · `GuestbookWall.tsx`)
+벽 안의 가로 · 세로 자리와 벽의 높이도 낙서의 크기를 재서 계산한 값이다. 값만 인라인 CSS 변수로 넘기고, 그 값을 쓰는 곳은 클래스에 둔다.(2026-12-03 사용자 결정, `src/features/guestbookWall/model/guestbookWall.utils.ts` 의 `toWallLayout`)
 
 | 유틸리티    | 용도                       |
 | ----------- | -------------------------- |

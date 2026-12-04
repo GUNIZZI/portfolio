@@ -55,6 +55,14 @@
     --doodle-violet: #a855f7;
     --doodle-yellow: #facc15;
     --doodle-indigo: #6366f1;
+    /*
+     * 방명록의 낙서 벽에 적는 글. 글자색 4계층의 예외다 (docs/theme.md 1.3절).
+     * 글자라 바탕 대비 4.5 를 넘는 값으로 정한다. 값의 근거는 docs/design.md 1절 · 1.1절
+     */
+    --graffiti-sky: #38bdf8;
+    --graffiti-violet: #a855f7;
+    --graffiti-yellow: #facc15;
+    --graffiti-indigo: #818cf8;
     --brush-sky: #38bdf8d9;
     --brush-violet: #a855f7d9;
     --dot: #2a2a4459;
@@ -123,6 +131,10 @@
     /* 낙서 */
     --doodle-sky: #0ea5e9;
     --doodle-yellow: #eab308;
+    --graffiti-sky: #0369a1;
+    --graffiti-violet: #7e22ce;
+    --graffiti-yellow: #a16207;
+    --graffiti-indigo: #4f46e5;
     --brush-sky: #0ea5e999;
     --brush-violet: #a855f799;
     --dot: #a0a0be66;
@@ -167,6 +179,10 @@
     --color-doodle-violet: var(--doodle-violet);
     --color-doodle-yellow: var(--doodle-yellow);
     --color-doodle-indigo: var(--doodle-indigo);
+    --color-graffiti-sky: var(--graffiti-sky);
+    --color-graffiti-violet: var(--graffiti-violet);
+    --color-graffiti-yellow: var(--graffiti-yellow);
+    --color-graffiti-indigo: var(--graffiti-indigo);
     --color-brush-sky: var(--brush-sky);
     --color-brush-violet: var(--brush-violet);
     --color-dot: var(--dot);

@@ -28,6 +28,7 @@
 
 - **색은 semantic 유틸리티로만 쓴다.** hex 와 `bg-white` · `text-gray-*` 를 쓰지 않는다.
 - **글자색은 `strong` › `foreground` › `muted-foreground` › `decorative` 4계층 안에서 고른다.**
+  방명록의 낙서 벽에 적는 글과 낙서 상세의 이름 · 테두리만 예외다. `text-graffiti-*` 를 쓴다.(2026-12-01 · 2026-12-04 사용자 결정, `docs/theme.md` 1.3절)
 - **토큰에 없는 값을 적지 않는다.** `z-50` `duration-300` `opacity-50` `rounded-[4px]` 대신 이름 있는 토큰.
 - **`dark:` 로 색을 나누지 않는다.** 색 값은 토큰에서만 정한다.
 - **토큰은 `src/style/tokens/` 에만 정의한다.**
