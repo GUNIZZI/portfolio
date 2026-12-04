@@ -20,6 +20,7 @@
         "plan-publish": "node scripts/publish-plan-viewer.mjs"
     },
     "dependencies": {
+        "@anthropic-ai/sdk": "^1.16.0",
         "@google-analytics/data": "^7.3.0",
         "@gsap/react": "^2.1.2",
         "@hookform/resolvers": "^7.0.7",
