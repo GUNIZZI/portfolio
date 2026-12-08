@@ -71,12 +71,12 @@
 - **코드에 남기는 것은 아래와 같다.**(요구사항 3, `src/features/colophon/model/colophon.constants.ts`)
     - 섹션의 영문 제목과 그 아래 한 줄
     - 역할 3개(나 · GPT · Claude)와 역할마다의 점 색
-    - 견본 글꼴 3개와 글꼴을 그리는 클래스
+    - 견본 글꼴 4개와 글꼴을 그리는 클래스
     - 디자인 단락마다의 역할. 단락의 자리로 정한다
     - 계층 그림
     - 저장소 주소(`src/config/site.ts`)
 - **디자인의 단락마다 역할을 고른다.**(`제안`) 단락의 개수와 순서가 바뀌므로 코드가 자리로 정할 수 없다. 과정의 단계와 같은 선택 상자다.
-- **폰트마다 이름을 적고 견본 글꼴을 고른다.**(`제안`) 페이지는 폰트의 이름을 견본 글꼴로 적는다. 견본 글꼴은 이 사이트가 불러오는 Permanent Marker · Caveat · Noto Sans KR 가운데 고른다. 사이트가 불러오지 않는 폰트는 그 모양으로 보여 줄 수 없다.(`src/entities/colophon/model/colophon.constants.ts` 의 `COLOPHON_FONT_FACE`)
+- **폰트마다 이름을 적고 견본 글꼴을 고른다.**(`제안`) 페이지는 폰트의 이름을 견본 글꼴로 적는다. 견본 글꼴은 이 사이트가 불러오는 Permanent Marker · Caveat · Noto Sans KR · East Sea Dokdo 가운데 고른다. East Sea Dokdo 는 한글만 그리고 영문과 숫자는 Caveat 가 그린다.(`docs/design.md` 2절) 사이트가 불러오지 않는 폰트는 그 모양으로 보여 줄 수 없다.(`src/entities/colophon/model/colophon.constants.ts` 의 `COLOPHON_FONT_FACE`)
 - **숫자의 값은 글로 받는다.** `113개` · `2026.11.12` 처럼 단위와 날짜가 섞여 있다. 집계 기준일도 글로 받는다.(`제안`)
 - 필수 항목이 비었으면 그 섹션의 저장 버튼을 누를 수 없고, 항목마다 오류 문구를 보여 준다.
 - 저장하면 화면에 머물고 [P-01 토스트](./wireframe.html#p01)를 띄운다.

@@ -70,4 +70,5 @@ export const COLOPHON_FONT_FACE_CLASS: Record<ColophonFontFace, string> = {
     MARKER: 'font-marker',
     HAND: 'font-hand',
     SANS: 'font-sans',
+    GRAFFITI: 'font-graffiti',
 };

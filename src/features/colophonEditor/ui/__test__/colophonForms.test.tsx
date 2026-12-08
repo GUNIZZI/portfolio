@@ -191,25 +191,26 @@ describe('제작 과정 폼의 검증', () => {
         render(<StackForm data={STACK} />);
 
         await userEvent.click(screen.getByRole('button', { name: '폰트 추가' }));
-        await userEvent.type(getInput('fonts.3.name'), 'Pretendard');
-        await userEvent.type(getInput('fonts.3.usage'), '관리 화면');
-        await userEvent.type(getInput('fonts.3.license'), 'SIL Open Font License 1.1');
-        await userEvent.click(screen.getByRole('button', { name: '폰트 4 위로' }));
+        await userEvent.type(getInput('fonts.4.name'), 'Pretendard');
+        await userEvent.type(getInput('fonts.4.usage'), '관리 화면');
+        await userEvent.type(getInput('fonts.4.license'), 'SIL Open Font License 1.1');
+        await userEvent.click(screen.getByRole('button', { name: '폰트 5 위로' }));
         await userEvent.click(screen.getByRole('button', { name: '기술과 폰트 저장' }));
 
-        const [marker, hand, sans] = COLOPHON_DEFAULT_CONTENT.stack.fonts;
+        const [marker, hand, sans, graffiti] = COLOPHON_DEFAULT_CONTENT.stack.fonts;
         expect(saveColophonSectionAction).toHaveBeenCalledExactlyOnceWith('stack', {
             techs: COLOPHON_DEFAULT_CONTENT.stack.techs,
             fonts: [
                 marker,
                 hand,
+                sans,
                 {
                     name: 'Pretendard',
                     face: 'SANS',
                     usage: '관리 화면',
                     license: 'SIL Open Font License 1.1',
                 },
-                sans,
+                graffiti,
             ],
         });
     });

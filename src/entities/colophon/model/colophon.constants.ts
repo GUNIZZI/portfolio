@@ -44,10 +44,16 @@ export const COLOPHON_STEP_TARGETS = [
 export type ColophonStepTarget = (typeof COLOPHON_STEP_TARGETS)[number];
 
 /**
- * 폰트 표의 줄이 견본으로 쓰는 글꼴. 이 사이트가 불러오는 글꼴 3개다.
- * 줄의 이름을 이 글꼴로 적는다. 글꼴을 그리는 클래스는 features/colophon 이 갖는다
+ * 폰트 표의 줄이 견본으로 쓰는 글꼴. 이 사이트가 불러오는 글꼴 4개다.
+ * 줄의 이름을 이 글꼴로 적는다. 글꼴을 그리는 클래스는 features/colophon 이 갖는다.
+ * GRAFFITI 는 한글만 East Sea Dokdo 로 그린다. 영문과 숫자는 Caveat 다.(docs/design.md 2절)
  */
-export const COLOPHON_FONT_FACE = { MARKER: 'MARKER', HAND: 'HAND', SANS: 'SANS' } as const;
+export const COLOPHON_FONT_FACE = {
+    MARKER: 'MARKER',
+    HAND: 'HAND',
+    SANS: 'SANS',
+    GRAFFITI: 'GRAFFITI',
+} as const;
 export type ColophonFontFace = (typeof COLOPHON_FONT_FACE)[keyof typeof COLOPHON_FONT_FACE];
 
 /** 글꼴의 이름. 관리 화면의 선택 상자가 쓴다 */
@@ -55,6 +61,7 @@ export const COLOPHON_FONT_FACE_NAME = {
     MARKER: 'Permanent Marker',
     HAND: 'Caveat',
     SANS: 'Noto Sans KR',
+    GRAFFITI: 'East Sea Dokdo',
 } as const satisfies Record<ColophonFontFace, string>;
 
 /**
@@ -106,10 +113,10 @@ export const COLOPHON_DEFAULT_CONTENT = {
         summary: '사이트의 콘셉트는 제가 정했고, GPT가 디자인을, Claude가 개발을 맡았습니다.',
         stats: [
             { label: '시작한 날', value: '2026.11.12' },
-            { label: '커밋', value: '113개' },
-            { label: '테스트', value: '289개' },
+            { label: '커밋', value: '126개' },
+            { label: '테스트', value: '398개' },
         ],
-        statsDate: '2026.11.26',
+        statsDate: '2026.12.08',
     },
     process: {
         items: [
@@ -264,10 +271,11 @@ export const COLOPHON_DEFAULT_CONTENT = {
             'framer-motion',
             'GSAP',
             'Firebase',
+            'Claude SDK',
             'Vitest',
             'Playwright',
         ],
-        // 라이선스는 google/fonts 저장소에서 확인했다(2026-11-26)
+        // 라이선스는 google/fonts 저장소에서 확인했다(2026-11-26). East Sea Dokdo 는 2026-12-02 에 확인했다
         fonts: [
             {
                 name: 'Permanent Marker',
@@ -285,6 +293,13 @@ export const COLOPHON_DEFAULT_CONTENT = {
                 name: 'Noto Sans KR',
                 face: COLOPHON_FONT_FACE.SANS,
                 usage: '본문과 기타 텍스트',
+                license: 'SIL Open Font License 1.1',
+            },
+            {
+                // 견본이 한글만 이 글꼴로 그려져, 이름 뒤에 한글 견본을 붙인다
+                name: 'East Sea Dokdo 가나다',
+                face: COLOPHON_FONT_FACE.GRAFFITI,
+                usage: '방명록의 낙서',
                 license: 'SIL Open Font License 1.1',
             },
         ],
