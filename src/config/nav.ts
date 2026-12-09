@@ -36,7 +36,7 @@ export function findNavHref(pathname: string): NavHref | null {
  */
 export const PLAN_VIEWER_HREF = '/plan/index.html';
 
-/** 관리 화면의 메뉴. 순서와 주소는 docs/plan/admin/dashboard/README.md 「GNB」 */
+/** 관리 화면의 메뉴. 순서와 주소는 docs/plan/admin/dashboard/README.md 「GNB」. 「블로그」 는 docs/plan/admin/posts/README.md 「GNB」 */
 export const ADMIN_NAV_ITEMS = [
     { label: '대시보드', href: '/admin/dashboard' },
     { label: '프로젝트', href: '/admin/projects' },
@@ -44,4 +44,5 @@ export const ADMIN_NAV_ITEMS = [
     { label: '경력', href: '/admin/experiences' },
     { label: '제작 과정', href: '/admin/colophon' },
     { label: '방명록', href: '/admin/guestbook' },
+    { label: '블로그', href: '/admin/posts' },
 ] as const;
