@@ -4,11 +4,13 @@ import { useState } from 'react';
 
 import { upload } from '@vercel/blob/client';
 
-import { PROJECT_FIELD_ERROR } from '@/entities/project/model/project.constants';
-
-import { IMAGE_UPLOAD_URL } from './projectEditor.constants';
-import type { UploadedImage } from './projectEditor.types';
-import { toImageFileError, toImagePathname, toResizedSize } from './projectEditor.utils';
+import {
+    IMAGE_ERROR,
+    toImageFileError,
+    toImagePathname,
+    toResizedSize,
+    type UploadedImage,
+} from './image';
 
 interface ResizedImage {
     blob: Blob;
@@ -60,11 +62,19 @@ interface ImageUpload {
     clearError: () => void;
 }
 
+interface ImageUploadTarget {
+    /** 올릴 권한을 받는 주소. `/admin/api/project-images` */
+    uploadUrl: string;
+    /** 저장소에서 파일을 두는 폴더. `projects` */
+    folder: string;
+}
+
 /**
- * 썸네일 1장을 이미지 저장소에 올린다. 브라우저가 저장소에 바로 올리고, 서버는 올릴 권한만 내준다.
+ * 이미지 1장을 이미지 저장소에 올린다. 브라우저가 저장소에 바로 올리고, 서버는 올릴 권한만 내준다.
  * 올리기 전에 크기를 줄인다. 저장하는 가로 · 세로는 줄인 뒤의 값이다.(docs/plan/admin/README.md 「등록 · 수정」)
+ * 썸네일과 에디터의 본문 이미지가 함께 쓴다. 올릴 곳은 쓰는 화면이 정한다
  */
-export function useImageUpload(): ImageUpload {
+export function useImageUpload({ uploadUrl, folder }: ImageUploadTarget): ImageUpload {
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -80,18 +90,18 @@ export function useImageUpload(): ImageUpload {
         try {
             const resized = await resizeImage(file);
             const uploaded = await upload(
-                toImagePathname(file.name, resized.blob.type),
+                toImagePathname(folder, file.name, resized.blob.type),
                 resized.blob,
                 {
                     access: 'public',
-                    handleUploadUrl: IMAGE_UPLOAD_URL,
+                    handleUploadUrl: uploadUrl,
                     contentType: resized.blob.type,
                 },
             );
             return { src: uploaded.url, width: resized.width, height: resized.height };
         } catch (uploadError) {
             console.error(uploadError);
-            setError(PROJECT_FIELD_ERROR.IMAGE_UPLOAD);
+            setError(IMAGE_ERROR.UPLOAD);
             return null;
         } finally {
             setIsUploading(false);

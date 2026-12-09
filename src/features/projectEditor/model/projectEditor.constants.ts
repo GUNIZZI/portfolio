@@ -1,3 +1,5 @@
+import { PROJECT_IMAGE_FOLDER } from '@/entities/project/model/project.constants';
+
 /** 프로젝트 관리 화면의 주소 */
 export const PROJECT_ROUTE = {
     LIST: '/admin/projects',
@@ -9,8 +11,11 @@ export function toEditHref(id: string): string {
     return `${PROJECT_ROUTE.LIST}/${id}`;
 }
 
-/** 썸네일을 올릴 권한을 받는 주소.(src/app/admin/api/project-images/route.ts) */
-export const IMAGE_UPLOAD_URL = '/admin/api/project-images';
+/** 썸네일과 본문 이미지를 올릴 곳. 권한을 받는 주소와 저장소의 폴더다.(src/app/admin/api/project-images/route.ts) */
+export const IMAGE_UPLOAD_TARGET = {
+    uploadUrl: '/admin/api/project-images',
+    folder: PROJECT_IMAGE_FOLDER,
+} as const;
 
 /**
  * 새 프로젝트의 본문에 넣어 두는 템플릿. 절 제목 5개다.(docs/plan/admin/README.md 요구사항 32)

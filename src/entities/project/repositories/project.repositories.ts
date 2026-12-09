@@ -5,8 +5,9 @@ import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 import { getFirestoreDb } from '@/shared/util/firebaseAdmin';
+import { IMAGE_RULE } from '@/shared/util/image';
 
-import { PROJECT_COLLECTION, PROJECT_IMAGE } from '../model/project.constants';
+import { PROJECT_COLLECTION } from '../model/project.constants';
 import { type ProjectContentType, ProjectSchema } from '../model/project.schemas';
 import type { ProjectResponse } from '../model/project.types';
 
@@ -162,8 +163,8 @@ export const projectRepository: ProjectRepository = {
             body: body as HandleUploadBody,
             onBeforeGenerateToken: () =>
                 Promise.resolve({
-                    allowedContentTypes: [...PROJECT_IMAGE.CONTENT_TYPES],
-                    maximumSizeInBytes: PROJECT_IMAGE.MAX_BYTES,
+                    allowedContentTypes: [...IMAGE_RULE.CONTENT_TYPES],
+                    maximumSizeInBytes: IMAGE_RULE.MAX_BYTES,
                     // 같은 이름의 파일을 올려도 앞의 파일을 덮지 않는다
                     addRandomSuffix: true,
                 }),

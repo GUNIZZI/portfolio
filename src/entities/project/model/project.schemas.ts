@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-import {
-    PROJECT_CATEGORIES,
-    PROJECT_FIELD_ERROR,
-    PROJECT_IMAGE_HOST_SUFFIX,
-} from './project.constants';
+import { IMAGE_HOST_SUFFIX } from '@/shared/util/image';
+
+import { PROJECT_CATEGORIES, PROJECT_FIELD_ERROR } from './project.constants';
 
 /*
  * 규칙과 오류 문구를 함께 둔다. 폼은 따로 검사하지 않고 이 스키마가 낸 문구를 그린다.
@@ -12,7 +10,7 @@ import {
  */
 
 /** 이미지 저장소의 공개 주소만 받는다. 다른 곳의 주소를 썸네일로 저장하지 못하게 한다 */
-const IMAGE_HOST_PATTERN = new RegExp(`${PROJECT_IMAGE_HOST_SUFFIX.replaceAll('.', '\\.')}$`);
+const IMAGE_HOST_PATTERN = new RegExp(`${IMAGE_HOST_SUFFIX.replaceAll('.', '\\.')}$`);
 
 export const ProjectImageSchema = z.object({
     /** 이미지 저장소의 주소 */

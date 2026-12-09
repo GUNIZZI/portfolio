@@ -5,12 +5,10 @@ import Image from 'next/image';
 
 import { ImageUp, Trash2 } from 'lucide-react';
 
-import { PROJECT_IMAGE } from '@/entities/project/model/project.constants';
 import { Button } from '@/shared/ui/button/button';
 import { FieldError } from '@/shared/ui/field/field';
 import { cn } from '@/shared/util/cn';
-
-import type { UploadedImage } from '../model/projectEditor.types';
+import { IMAGE_ACCEPT, type UploadedImage } from '@/shared/util/image';
 
 interface OwnProps {
     /** 지금 썸네일. 없으면 null */
@@ -69,13 +67,7 @@ export default function ThumbnailField({
 
     return (
         <div className="flex flex-col gap-2">
-            <input
-                ref={inputRef}
-                type="file"
-                accept={PROJECT_IMAGE.CONTENT_TYPES.join(',')}
-                hidden
-                onChange={hndlChange}
-            />
+            <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={hndlChange} />
             <div
                 onDragOver={hndlDragOver}
                 onDragLeave={() => {

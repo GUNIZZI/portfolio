@@ -156,7 +156,7 @@
 - **본문의 서식은 제목(`h2` · `h3`) · 굵게 · 취소선 · 목록 · 인용 · 코드 · 구분선 · 링크 · 이미지 · 표다.**(이미지와 표는 요구사항 35) 읽는 화면의 서식과 같은 CSS 를 써서, 쓰면서 보던 모습 그대로 읽힌다.(`src/shared/ui/tiptapViewer/TiptapViewer.md`)
 - **새 프로젝트의 본문에는 절 제목 5개(개요 · 문제 · 해결 · 결과 · 회고)를 템플릿으로 넣어 둔다.**(요구사항 32) 절의 순서는 [작업 기획](../work/README.md) 「상세」 가 정했다. 수정 화면은 저장된 본문을 그대로 연다.
 - 본문은 저장할 때 서버에서 정제한다. 에디터가 내는 서식의 태그만 남긴다. 읽는 화면은 정제하지 않는다.(제안, `src/shared/ui/tiptapViewer/TiptapViewer.md` 「자주 하는 실수」)
-- **본문의 이미지는 썸네일과 같은 방식으로 올린다.** 형식 · 크기의 제한과 줄이는 크기가 같고, 이미지 저장소의 주소만 저장한다.(`src/features/projectEditor/model/useImageUpload.ts`, `src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`)
+- **본문의 이미지는 썸네일과 같은 방식으로 올린다.** 형식 · 크기의 제한과 줄이는 크기가 같고, 이미지 저장소의 주소만 저장한다.(`src/shared/util/useImageUpload.ts`, `src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`)
     - 본문에서 뺀 이미지의 파일은 저장할 때 지우고, 프로젝트를 지우면 본문 이미지의 파일도 함께 지운다.(`src/entities/project/services/project.services.ts` 의 `updateProject` · `deleteProject`)
     - 이미지를 고르면 도구 줄 아래에 대체 텍스트 입력이 나온다.(`src/shared/ui/tiptapEditor/TiptapEditor.tsx`)
 

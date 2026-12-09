@@ -27,20 +27,8 @@ export const PROJECT_CATEGORIES = [
     'Interactive',
 ] as const;
 
-/** 썸네일의 제한.(docs/plan/admin/README.md 「등록 · 수정」) */
-export const PROJECT_IMAGE = {
-    /** 올릴 수 있는 형식. PNG · JPG · WebP */
-    CONTENT_TYPES: ['image/png', 'image/jpeg', 'image/webp'],
-    /** 올릴 수 있는 크기. 5MB */
-    MAX_BYTES: 5 * 1024 * 1024,
-    /** 올릴 때 줄이는 크기. 긴 변이 이 값(px)을 넘으면 이 값에 맞춰 줄인다.(docs/plan/admin/README.md 요구사항 31) */
-    MAX_SIDE: 1000,
-    /** 이미지 저장소에서 썸네일을 두는 폴더 */
-    FOLDER: 'projects',
-} as const;
-
-/** 이미지 저장소(Vercel Blob)의 공개 주소가 끝나는 호스트. 앞에 저장소의 id 가 붙는다 */
-export const PROJECT_IMAGE_HOST_SUFFIX = '.public.blob.vercel-storage.com';
+/** 이미지 저장소에서 프로젝트의 썸네일과 본문 이미지를 두는 폴더 */
+export const PROJECT_IMAGE_FOLDER = 'projects';
 
 /**
  * 항목이 규칙에 맞지 않을 때의 오류 문구. ProjectContentSchema 가 낸다. 폼은 이 문구를 그대로 그린다.
@@ -51,9 +39,6 @@ export const PROJECT_FIELD_ERROR = {
     CATEGORY: '분류를 선택해 주세요.',
     SUMMARY: '요약을 입력해 주세요.',
     IMAGE_ALT: '대체 텍스트를 입력해 주세요.',
-    IMAGE_TYPE: 'PNG · JPG · WebP 파일만 올릴 수 있습니다.',
-    IMAGE_SIZE: '5MB 이하의 파일만 올릴 수 있습니다.',
-    IMAGE_UPLOAD: '파일을 올리지 못했습니다. 다시 시도해 주세요.',
     TEAM_PART: '역할을 입력해 주세요.',
     TEAM_COUNT: '1 이상의 숫자를 입력해 주세요.',
     PERIOD_START: '시작일을 입력해 주세요.',

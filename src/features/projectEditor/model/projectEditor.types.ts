@@ -48,9 +48,6 @@ export interface ProjectFormValue {
     body: string;
 }
 
-/** 올린 썸네일 파일. 대체 텍스트는 폼이 따로 입력받는다 */
-export type UploadedImage = Omit<ProjectImageType, 'alt'>;
-
 /** 목록 위에 적는 건수 */
 export interface ProjectCounts {
     total: number;

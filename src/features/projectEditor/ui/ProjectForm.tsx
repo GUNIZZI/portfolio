@@ -13,7 +13,7 @@ import {
     discardProjectImageAction,
     updateProjectAction,
 } from '@/entities/project/actions/project.actions';
-import { PROJECT_CATEGORIES, PROJECT_IMAGE } from '@/entities/project/model/project.constants';
+import { PROJECT_CATEGORIES } from '@/entities/project/model/project.constants';
 import type { ProjectContentType } from '@/entities/project/model/project.schemas';
 import {
     PROJECT_SAVE_STATUS,
@@ -28,12 +28,17 @@ import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import TiptapEditor from '@/shared/ui/tiptapEditor/TiptapEditor';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { IMAGE_ACCEPT } from '@/shared/util/image';
+import { useImageUpload } from '@/shared/util/useImageUpload';
 
-import { EDITOR_MESSAGE, PROJECT_ROUTE } from '../model/projectEditor.constants';
+import {
+    EDITOR_MESSAGE,
+    IMAGE_UPLOAD_TARGET,
+    PROJECT_ROUTE,
+} from '../model/projectEditor.constants';
 import { ProjectFormSchema } from '../model/projectEditor.schemas';
 import type { ProjectFormValue } from '../model/projectEditor.types';
 import { toFormValue } from '../model/projectEditor.utils';
-import { useImageUpload } from '../model/useImageUpload';
 import DetailFields from './DetailFields';
 import ProjectDeleteButton from './ProjectDeleteButton';
 import ThumbnailField from './ThumbnailField';
@@ -81,9 +86,14 @@ function ProjectFormBody({ project }: OwnProps) {
     } = form;
     const image = useWatch({ control, name: 'image' });
     const isPublished = useWatch({ control, name: 'published' });
-    const { isUploading, error: uploadError, uploadImage, clearError } = useImageUpload();
+    const {
+        isUploading,
+        error: uploadError,
+        uploadImage,
+        clearError,
+    } = useImageUpload(IMAGE_UPLOAD_TARGET);
     /** 본문에 넣는 이미지. 썸네일과 따로 올리고 오류도 따로 보여 준다 */
-    const bodyUpload = useImageUpload();
+    const bodyUpload = useImageUpload(IMAGE_UPLOAD_TARGET);
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
     const toast = useToast();
@@ -321,7 +331,7 @@ function ProjectFormBody({ project }: OwnProps) {
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
                                     onImageUpload={bodyUpload.uploadImage}
-                                    imageAccept={PROJECT_IMAGE.CONTENT_TYPES.join(',')}
+                                    imageAccept={IMAGE_ACCEPT}
                                     className="h-100 md:h-150"
                                 />
                             )}

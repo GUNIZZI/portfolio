@@ -1,4 +1,3 @@
-import { PROJECT_FIELD_ERROR, PROJECT_IMAGE } from '@/entities/project/model/project.constants';
 import {
     PROJECT_SCOPE_AREA,
     type ProjectCategory,
@@ -163,51 +162,4 @@ export function withFeatured(
     return rows.map((row) =>
         row.id === id ? { ...row, isFeatured: row.isPublished && isFeatured } : row,
     );
-}
-
-/**
- * 고른 파일이 썸네일의 제한에 맞는지 본다
- * @returns 맞지 않으면 보여 줄 오류 문구, 맞으면 null
- */
-export function toImageFileError(file: Pick<File, 'type' | 'size'>): string | null {
-    const types: readonly string[] = PROJECT_IMAGE.CONTENT_TYPES;
-    if (!types.includes(file.type)) {
-        return PROJECT_FIELD_ERROR.IMAGE_TYPE;
-    }
-    if (file.size > PROJECT_IMAGE.MAX_BYTES) {
-        return PROJECT_FIELD_ERROR.IMAGE_SIZE;
-    }
-    return null;
-}
-
-/**
- * 긴 변이 제한을 넘지 않게 줄인 크기를 낸다. 비율은 그대로다.(docs/plan/admin/README.md 요구사항 31)
- * @returns 줄인 가로 · 세로. 제한보다 작으면 원래 크기 그대로다
- */
-export function toResizedSize(width: number, height: number): { width: number; height: number } {
-    const scale = Math.min(1, PROJECT_IMAGE.MAX_SIDE / Math.max(width, height));
-    return {
-        width: Math.max(1, Math.round(width * scale)),
-        height: Math.max(1, Math.round(height * scale)),
-    };
-}
-
-/** 이미지 형식에 맞는 확장자 */
-const IMAGE_EXTENSION: Record<string, string> = {
-    'image/webp': 'webp',
-    'image/png': 'png',
-    'image/jpeg': 'jpg',
-};
-
-/**
- * 이미지 저장소에 올릴 경로를 만든다. 영문 · 숫자 · 줄표 · 밑줄이 아닌 글자는 줄표로 바꾼다.
- * 확장자는 올리는 형식을 따른다. 크기를 줄이면서 형식이 바뀌기 때문이다.
- * 같은 이름이 겹치지 않게 하는 것은 저장소가 한다.(entities/project 의 createImageUploadToken)
- * @param fileName - 고른 파일의 이름
- * @param contentType - 올리는 파일의 형식
- */
-export function toImagePathname(fileName: string, contentType: string): string {
-    const baseName = fileName.replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9_-]+/g, '-');
-    const extension = IMAGE_EXTENSION[contentType] ?? 'png';
-    return `${PROJECT_IMAGE.FOLDER}/${baseName}.${extension}`;
 }
