@@ -279,7 +279,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 글 1건을 받는다                             | `src/app/api/posts/route.ts`                            |
 | 출처와 태그로 거른다                        | `src/features/postExplorer/model/postExplorer.utils.ts` |
 
-- **글은 관리 화면에서 등록하지 않는다.** 작성 스킬(`/blog-write`)이 등록 API 로 보낸다. 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
+- **글은 2가지 길로 등록한다.** 작성 스킬(`/blog-write`)이 등록 API 로 보내거나, 관리 화면의 글 등록 폼에서 직접 쓴다.(2026-12-09 사용자 결정, `createPostFromForm`) 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
 - **등록한 글은 언제나 숨김이다.** `repositories` 가 `published` 를 거짓으로 적는다. 요청은 공개 여부를 정할 수 없다.(`createPost`)
 - 본문은 저장하기 전에 정제한다. 프로젝트 본문의 태그에서 이미지를 뺀 것만 남긴다.(`sanitizePostBody`)

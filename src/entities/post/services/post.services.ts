@@ -309,7 +309,26 @@ export async function createPost(draft: unknown): Promise<PostCreateResult> {
         return { status: POST_SAVE_STATUS.INVALID, message: POST_FIELD_ERROR.BODY };
     }
     const content: PostDraftType = { ...parsed.data, body };
-    return { status: POST_SAVE_STATUS.SAVED, id: await postRepository.createPost(content) };
+    // 요청은 공개 여부를 정할 수 없다. 언제나 숨김으로 등록한다
+    return { status: POST_SAVE_STATUS.SAVED, id: await postRepository.createPost(content, false) };
+}
+
+/**
+ * 관리 화면의 등록 폼이 보낸 글 1건을 검증하고 등록한다. 공개 여부는 폼에서 고른 대로다
+ * @param content - 폼이 보낸 내용
+ */
+export async function createPostFromForm(content: unknown): Promise<PostSaveStatus> {
+    const parsed = PostContentSchema.safeParse(content);
+    if (!parsed.success) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const body = sanitizePostBody(parsed.data.body);
+    if (body === null) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const { published, ...draft } = parsed.data;
+    await postRepository.createPost({ ...draft, body }, published);
+    return POST_SAVE_STATUS.SAVED;
 }
 
 /**

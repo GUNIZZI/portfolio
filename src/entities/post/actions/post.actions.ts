@@ -6,7 +6,12 @@ import { requireSession } from '@/entities/session/services/session.services';
 
 import { POST_CACHE_TAG } from '../model/post.constants';
 import { POST_SAVE_STATUS, type PostSaveStatus } from '../model/post.types';
-import { deletePost, setPostPublished, updatePost } from '../services/post.services';
+import {
+    createPostFromForm,
+    deletePost,
+    setPostPublished,
+    updatePost,
+} from '../services/post.services';
 
 /**
  * 세션을 다시 검사하고 변경 1건을 실행한다. 저장소가 바뀌었으면 블로그의 캐시를 지운다
@@ -26,6 +31,14 @@ async function runChange(change: () => Promise<PostSaveStatus>): Promise<PostSav
         updateTag(POST_CACHE_TAG);
     }
     return status;
+}
+
+/**
+ * 글 1건을 등록한다
+ * @param content - 폼이 보낸 내용. 서버에서 다시 검증하므로 타입을 믿지 않는다
+ */
+export async function createPostAction(content: unknown): Promise<PostSaveStatus> {
+    return runChange(() => createPostFromForm(content));
 }
 
 /**

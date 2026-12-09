@@ -18,11 +18,12 @@ export interface PostRepository {
     getPostList(): Promise<PostResponse[]>;
 
     /**
-     * 글 1건을 등록한다. id 는 저장소가 발급하고, 등록 · 저장 시각은 서버가 기록한다. 숨김으로 저장한다
+     * 글 1건을 등록한다. id 는 저장소가 발급하고, 등록 · 저장 시각은 서버가 기록한다
      * @param draft - 스키마로 검증하고 본문을 정제한 내용
+     * @param isPublished - 공개 화면에 보일 것인가. 등록 API 는 언제나 거짓을 넘긴다
      * @returns 발급한 id
      */
-    createPost(draft: PostDraftType): Promise<string>;
+    createPost(draft: PostDraftType, isPublished: boolean): Promise<string>;
 
     /**
      * 글 1건의 내용을 바꾼다. 등록 시각은 남긴다
@@ -88,11 +89,11 @@ export const postRepository: PostRepository = {
         return snapshot.docs.map((doc) => toPostResponse(doc.id, doc.data()));
     },
 
-    async createPost(draft) {
+    async createPost(draft, isPublished) {
         const now = FieldValue.serverTimestamp();
         const doc = await getCollection().add({
             ...draft,
-            published: false,
+            published: isPublished,
             createdAt: now,
             updatedAt: now,
         });

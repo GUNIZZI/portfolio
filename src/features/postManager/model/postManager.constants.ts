@@ -3,6 +3,9 @@ import { POST_STATUS_FILTER, type PostStatusFilter } from '@/entities/post/model
 /** 블로그 관리 화면의 주소 */
 export const POST_MANAGER_ROUTE = '/admin/posts';
 
+/** 글 등록 화면의 주소 */
+export const POST_NEW_ROUTE = `${POST_MANAGER_ROUTE}/new`;
+
 /** 글 수정 화면의 주소 */
 export function toEditHref(id: string): string {
     return `${POST_MANAGER_ROUTE}/${id}`;
@@ -40,6 +43,7 @@ export function toListHref(filter: PostStatusFilter, page = 1): string {
 export const MANAGER_MESSAGE = {
     PUBLISHED: '글을 공개했습니다',
     HIDDEN: '글을 숨겼습니다',
+    CREATED: '글을 등록했습니다',
     SAVED: '글을 저장했습니다',
     DELETED: '글을 삭제했습니다',
     FAILED: '바꾸지 못했습니다. 다시 시도해 주세요',

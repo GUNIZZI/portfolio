@@ -92,7 +92,7 @@ export const PLAN_DOCS = [
         /** 기획 폴더의 경로. 뷰어의 주소 해시이고, 조회를 모으는 주소의 끝부분이다 */
         key: 'admin/posts',
         name: '관리 > 블로그',
-        route: '/admin/posts · /admin/posts/[id]',
+        route: '/admin/posts · /admin/posts/new · /admin/posts/[id]',
     },
 ] as const;
 

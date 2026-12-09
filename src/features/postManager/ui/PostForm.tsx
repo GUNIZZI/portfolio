@@ -9,7 +9,7 @@ import { Save } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-import { updatePostAction } from '@/entities/post/actions/post.actions';
+import { createPostAction, updatePostAction } from '@/entities/post/actions/post.actions';
 import { PostContentSchema, type PostContentType } from '@/entities/post/model/post.schemas';
 import { POST_SAVE_STATUS, type PostEditorData } from '@/entities/post/model/post.types';
 import { Button } from '@/shared/ui/button/button';
@@ -29,12 +29,22 @@ import PostDeleteButton from './PostDeleteButton';
 type PostFormValue = z.input<typeof PostContentSchema>;
 
 interface OwnProps {
-    /** 고칠 글. 페이지가 읽어 넘긴다 */
-    post: PostEditorData;
+    /** 고칠 글. 페이지가 읽어 넘긴다. 등록 화면에서는 null 이다 */
+    post: PostEditorData | null;
 }
 
+/** 등록 화면의 처음 값. 새 글은 숨김으로 시작한다 */
+const EMPTY_CONTENT: PostFormValue = {
+    title: '',
+    summary: '',
+    body: '',
+    source: '',
+    tags: [],
+    published: false,
+};
+
 /**
- * 글 수정(S-03) 폼. 저장된 내용이 바뀌면 폼을 새로 만든다.
+ * 글 등록(S-04) · 수정(S-03) 폼. 저장된 내용이 바뀌면 폼을 새로 만든다.
  * 저장하고 돌아왔을 때 저장하기 전의 값을 기준으로 삼지 않게 한다.
  */
 export default function PostForm({ post }: OwnProps) {
@@ -45,9 +55,10 @@ export default function PostForm({ post }: OwnProps) {
  * 폼의 본체. react-hook-form 으로 값을 갖고, 검증과 오류 문구는 zod 스키마가 낸다.(docs/architecture.md 4.3절)
  * 규칙에 맞고 고친 내용이 있을 때만 저장할 수 있다.
  * 저장하면 글 목록으로 돌아가 토스트를 띄운다. 취소하거나 나가도 묻지 않고, 고친 내용은 남기지 않는다.
+ * 고칠 글이 없으면 등록 폼이다. 빈 값으로 시작하고 삭제 버튼을 두지 않는다.
  */
 function PostFormBody({ post }: OwnProps) {
-    const [initial] = useState<PostFormValue>(() => post.content);
+    const [initial] = useState<PostFormValue>(() => post?.content ?? EMPTY_CONTENT);
     const {
         control,
         register,
@@ -81,9 +92,11 @@ function PostFormBody({ post }: OwnProps) {
         if (isBlocked || isPending) return;
 
         startTransition(async () => {
-            const status = await updatePostAction(post.id, content);
+            const status = post
+                ? await updatePostAction(post.id, content)
+                : await createPostAction(content);
             if (status === POST_SAVE_STATUS.SAVED) {
-                toast.success(MANAGER_MESSAGE.SAVED);
+                toast.success(post ? MANAGER_MESSAGE.SAVED : MANAGER_MESSAGE.CREATED);
                 router.push(POST_MANAGER_ROUTE);
                 return;
             }
@@ -98,7 +111,7 @@ function PostFormBody({ post }: OwnProps) {
     return (
         <Panel className="p-6">
             <form
-                aria-label="글 수정"
+                aria-label={post ? '글 수정' : '글 등록'}
                 onSubmit={(event) => {
                     void handleSubmit(hndlValid)(event);
                 }}
@@ -107,7 +120,7 @@ function PostFormBody({ post }: OwnProps) {
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-2 pb-3">
                         <h2 className="text-2xl font-bold text-strong">글</h2>
-                        {post.createdAtText ? (
+                        {post?.createdAtText ? (
                             <span className="text-xs text-muted-foreground">
                                 작성일 {post.createdAtText}
                             </span>
@@ -189,14 +202,16 @@ function PostFormBody({ post }: OwnProps) {
                     <FieldError>{errors.body?.message}</FieldError>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 py-5">
-                    <div className="mr-auto">
-                        <PostDeleteButton
-                            id={post.id}
-                            title={post.content.title}
-                            size="lg"
-                            isLeaving
-                        />
-                    </div>
+                    {post ? (
+                        <div className="mr-auto">
+                            <PostDeleteButton
+                                id={post.id}
+                                title={post.content.title}
+                                size="lg"
+                                isLeaving
+                            />
+                        </div>
+                    ) : null}
                     <Button asChild variant="ghost" size="lg">
                         <Link href={POST_MANAGER_ROUTE} className="items-center">
                             취소
@@ -210,7 +225,7 @@ function PostFormBody({ post }: OwnProps) {
                         className="items-center px-10"
                     >
                         <Save className="size-4.5" aria-hidden="true" />
-                        저장
+                        {post ? '저장' : '등록'}
                     </Button>
                 </div>
             </form>

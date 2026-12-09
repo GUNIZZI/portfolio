@@ -35,7 +35,7 @@ async function PostEditContent({ params }: Pick<PageProps<'/admin/posts/[id]'>, 
             <div>
                 <h1 className="text-section font-bold text-strong">글 수정</h1>
                 <p className="mt-1 text-body text-muted-foreground">
-                    Claude 가 등록한 글을 고치고 공개 여부를 정한다
+                    글을 고치고 공개 여부를 정한다
                 </p>
             </div>
             {post === LOAD_FAILED ? (

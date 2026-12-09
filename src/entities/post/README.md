@@ -10,12 +10,12 @@
 | `model/post.types.ts`               | `PostResponse`(원문) · 화면용 `~Data` · 관리 화면의 탭 · 저장 결과(`POST_SAVE_STATUS`)           |
 | `repositories/post.repositories.ts` | 문서를 읽고 검증한다. 등록 · 수정 · 공개 여부 · 삭제                                             |
 | `services/post.services.ts`         | 최근 것부터 놓고 캐시한다. 공개로 거르고, 화면용으로 바꾸고, 정제해 저장한다. 등록 토큰을 견준다 |
-| `actions/post.actions.ts`           | 수정 · 공개 여부 · 삭제 서버 액션. 세션을 검사하고 캐시를 지운다                                 |
+| `actions/post.actions.ts`           | 등록 · 수정 · 공개 여부 · 삭제 서버 액션. 세션을 검사하고 캐시를 지운다                          |
 
 서버에서만 실행한다. 클라이언트 컴포넌트는 `actions` 의 서버 액션과 `model` 만 가져온다.(`docs/architecture.md` 4절)
 
-- 글은 관리 화면에서 등록하지 않는다. 작성 스킬(`/blog-write`)이 등록 API(`src/app/api/posts/route.ts`)로 보낸다.(`docs/plan/admin/posts/README.md` 요구사항 1 · 3)
-- 등록한 글은 언제나 숨김이다. 요청이 공개 여부를 정할 수 없다. 공개는 관리 화면에서 바꾼다.(`repositories/post.repositories.ts` 의 `createPost`, 요구사항 4)
+- 글은 2가지 길로 등록한다. 작성 스킬(`/blog-write`)이 등록 API(`src/app/api/posts/route.ts`)로 보내거나, 관리 화면의 등록 폼에서 직접 쓴다.(`docs/plan/admin/posts/README.md` 요구사항 3 · 8, `services/post.services.ts` 의 `createPost` · `createPostFromForm`)
+- 등록 API 로 받은 글은 언제나 숨김이다. 요청이 공개 여부를 정할 수 없다. 공개는 관리 화면에서 바꾼다. 관리 화면의 등록 폼은 고른 공개 여부로 저장하고, 처음 값은 숨김이다.(`services/post.services.ts` 의 `createPost` · `createPostFromForm`, 요구사항 4 · 8)
 - 등록 API 는 세션이 아니라 등록 토큰을 검사한다. 환경 변수 `POST_API_TOKEN` 이 없으면 모든 요청을 거절한다.(`services/post.services.ts` 의 `isPostApiToken`)
 - 글은 저장소가 발급한 `id` 로 구분한다. 상세 주소도 `id` 를 쓴다(`/blog/<id>`).(`docs/plan/blog/README.md` 「상세」)
 - 공개 화면은 공개한 글만 그린다. 숨긴 글의 `id` 로 들어오면 없는 글과 같이 다룬다.(`services/post.services.ts` 의 `getPost`)

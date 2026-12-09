@@ -3,6 +3,7 @@ import { POST_SAVE_STATUS, type PostResponse } from '../../model/post.types';
 import type { PostRepository } from '../../repositories/post.repositories';
 import {
     createPost,
+    createPostFromForm,
     deletePost,
     getPost,
     getPostAdminPage,
@@ -227,20 +228,26 @@ describe('createPost', () => {
         const result = await createPost({ ...DRAFT, published: true });
         expect(result).toEqual({ status: POST_SAVE_STATUS.SAVED, id: 'new-id' });
         // 요청이 공개 여부를 정할 수 없다. 저장소에는 넘기지 않는다
-        expect(repository.createPost).toHaveBeenCalledWith({
-            title: '제목',
-            summary: '요약',
-            body: DRAFT.body,
-            source: 'Kozipsa',
-            tags: ['React', 'Next.js'],
-        });
+        expect(repository.createPost).toHaveBeenCalledWith(
+            {
+                title: '제목',
+                summary: '요약',
+                body: DRAFT.body,
+                source: 'Kozipsa',
+                tags: ['React', 'Next.js'],
+            },
+            false,
+        );
     });
 
     it('태그가 없으면 빈 목록으로 등록한다', async () => {
         repository.createPost.mockResolvedValue('new-id');
         const { tags: _tags, ...rest } = DRAFT;
         await createPost(rest);
-        expect(repository.createPost).toHaveBeenCalledWith(expect.objectContaining({ tags: [] }));
+        expect(repository.createPost).toHaveBeenCalledWith(
+            expect.objectContaining({ tags: [] }),
+            false,
+        );
     });
 
     it('본문을 정제해 등록한다', async () => {
@@ -248,6 +255,7 @@ describe('createPost', () => {
         await createPost({ ...DRAFT, body: '<p>글</p><script>alert(1)</script>' });
         expect(repository.createPost).toHaveBeenCalledWith(
             expect.objectContaining({ body: '<p>글</p>' }),
+            false,
         );
     });
 
@@ -269,6 +277,53 @@ describe('createPost', () => {
             message: POST_FIELD_ERROR.BODY,
         });
         expect(await createPost('글')).toMatchObject({ status: POST_SAVE_STATUS.INVALID });
+        expect(repository.createPost).not.toHaveBeenCalled();
+    });
+});
+
+describe('관리 화면에서 글 등록', () => {
+    it('폼에서 고른 공개 여부로 등록한다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        expect(await createPostFromForm({ ...DRAFT, published: true })).toBe(
+            POST_SAVE_STATUS.SAVED,
+        );
+        expect(repository.createPost).toHaveBeenLastCalledWith(
+            {
+                title: '제목',
+                summary: '요약',
+                body: DRAFT.body,
+                source: 'Kozipsa',
+                tags: ['React', 'Next.js'],
+            },
+            true,
+        );
+
+        await createPostFromForm({ ...DRAFT, published: false });
+        expect(repository.createPost).toHaveBeenLastCalledWith(expect.anything(), false);
+    });
+
+    it('본문을 정제해 등록한다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        await createPostFromForm({
+            ...DRAFT,
+            published: false,
+            body: '<p>글</p><script>alert(1)</script>',
+        });
+        expect(repository.createPost).toHaveBeenCalledWith(
+            expect.objectContaining({ body: '<p>글</p>' }),
+            false,
+        );
+    });
+
+    it('규칙에 맞지 않으면 등록하지 않는다', async () => {
+        // 공개 여부가 없다
+        expect(await createPostFromForm(DRAFT)).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await createPostFromForm({ ...DRAFT, published: false, title: ' ' })).toBe(
+            POST_SAVE_STATUS.INVALID,
+        );
+        expect(
+            await createPostFromForm({ ...DRAFT, published: false, body: '<script>x()</script>' }),
+        ).toBe(POST_SAVE_STATUS.INVALID);
         expect(repository.createPost).not.toHaveBeenCalled();
     });
 });

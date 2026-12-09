@@ -9,14 +9,14 @@
 <body>
 <header class="top">
   <nav aria-label="화면 바로가기">
-    <a href="#flow">유저 플로우</a><a href="#s01">S-01 글 목록</a><a href="#s02">S-02 예외 상태</a><a href="#s03">S-03 글 수정</a><a href="#p01">P-01 삭제 확인</a><a href="#p02">P-02 토스트</a>
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 글 목록</a><a href="#s02">S-02 예외 상태</a><a href="#s03">S-03 글 수정</a><a href="#s04">S-04 글 등록</a><a href="#p01">P-01 삭제 확인</a><a href="#p02">P-02 토스트</a>
   </nav>
 </header>
 <main>
 
 <div class="intro">
   <h1>블로그 관리 (/admin/posts)</h1>
-  <p>Claude 가 등록한 블로그의 글을 상태로 걸러 보고, 공개하거나 숨기거나 고치거나 지운다. 구현된 화면이다.</p>
+  <p>블로그의 글을 상태로 걸러 보고, 공개하거나 숨기거나 고치거나 지운다. 구현된 화면이다.</p>
   <p>화면의 배치와 순서, 상태별 동작을 보여 준다. 정책과 등록 API 는 <span class="mono">README.md</span>에, 사용자 흐름은 <span class="mono">userflow.md</span>에 정리했다. 공통 메뉴는 대시보드 와이어프레임(<span class="mono">../dashboard/wireframe.html</span>)에 있다.</p>
   <div class="legend">
     <span><span class="m">1</span> 설명 번호</span>
@@ -29,8 +29,9 @@
         <tr><td><a href="#s01">S-01</a></td><td>글 목록</td><td>페이지</td><td><code>/admin/posts?status=&amp;page=</code></td></tr>
         <tr><td><a href="#s02">S-02</a></td><td>예외 상태</td><td>S-01 · S-03 의 상태</td><td><code>/admin/posts</code></td></tr>
         <tr><td><a href="#s03">S-03</a></td><td>글 수정</td><td>페이지</td><td><code>/admin/posts/[id]</code></td></tr>
+        <tr><td><a href="#s04">S-04</a></td><td>글 등록</td><td>페이지</td><td><code>/admin/posts/new</code></td></tr>
         <tr><td><a href="#p01">P-01</a></td><td>삭제 확인 창</td><td>확인 창</td><td>S-01 · S-03</td></tr>
-        <tr><td><a href="#p02">P-02</a></td><td>토스트</td><td>토스트</td><td>S-01 · S-03</td></tr>
+        <tr><td><a href="#p02">P-02</a></td><td>토스트</td><td>토스트</td><td>S-01 · S-03 · S-04</td></tr>
       </tbody>
     </table></div>
     <p class="spec-note">등록 API(F-06)는 화면이 없다. 명세는 README 「등록 API」 가 갖는다.</p>
@@ -59,6 +60,8 @@ flowchart TD
     SS -->|"아니요"| LG(["로그인으로"]):::done
     SS -->|"예"| LS["S-01 글 목록"]:::screen
     LS -->|"제목"| ED["S-03 글 수정"]:::screen
+    LS -->|"+ 글 등록"| NW["S-04 글 등록"]:::screen
+    NW -.->|"등록 · 취소"| LS
     LS -->|"공개 · 숨김"| LS
     LS -->|"삭제"| DL("P-01 삭제 확인 창"):::dialog
     ED -.->|"저장 · 취소"| LS
@@ -69,7 +72,7 @@ flowchart TD
 
 - 세션 검사와 로그인은 [로그인의 흐름](../login/userflow.md)과 같다.
 - 글이 없거나 목록을 불러오지 못하면 S-02 에서 해당 상태를 표시한다.
-- 관리 화면에는 글을 새로 등록하는 길이 없다.
+- 글은 2가지 길로 들어온다. 작성 스킬이 등록 API 로 보내거나, S-04 에서 직접 쓴다.
 
 ## 2. 글이 등록됨
 
@@ -122,7 +125,7 @@ flowchart TD
 - 바꾸려는 글이 이미 없으면 경고 토스트를 띄우고 목록을 다시 읽는다.
 - 세션이 만료된 뒤 버튼을 누르면 로그인 화면으로 이동한다.
 
-## 4. 글 수정
+## 4. 글 등록 · 수정
 
 ```mermaid
 flowchart TD
@@ -149,6 +152,8 @@ flowchart TD
 - 저장에 실패하면 입력한 내용을 그대로 둔다.
 - 취소하거나 화면을 떠나도 묻지 않는다. 고친 내용은 남기지 않는다.
 - 본문은 서버가 정제해 저장한다. 정제한 뒤에 글자가 남지 않으면 저장하지 않는다.
+- S-04 글 등록은 같은 폼이다. 빈 값으로 시작하고 삭제 버튼이 없다. 등록하면 P-02 등록 토스트를 띄우고 S-01 로 간다.
+- S-04 에서 공개 스위치를 켜지 않고 등록한 글은 숨김 탭에 나온다.
 
 ## 5. 글 삭제
 
@@ -177,8 +182,8 @@ flowchart TD
   <div class="wrap">
     <div class="frame">
       <div class="tabs rel"><span class="m abs">1</span><b>GUNI</b><span class="t">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t">방명록</span><span class="t on">블로그</span><span class="sp"></span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
-      <div class="ph"><div><h4>블로그</h4><p>Claude 가 등록한 글을 확인하고 공개한다</p></div></div>
-      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">숨김 <span class="cnt">2</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">전체 <span class="cnt">16</span></span></div>
+      <div class="ph"><div><h4>블로그</h4><p>블로그의 글을 확인하고 공개한다</p></div></div>
+      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">숨김 <span class="cnt">2</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">전체 <span class="cnt">16</span></span><span class="sp"></span><span class="rel"><span class="m abs r">8</span><span class="btn pri sm">+ 글 등록</span></span></div>
       <div class="tw rel"><span class="m abs">3</span>
         <table>
           <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">상태</th><th class="c">작성일</th><th class="c">동작</th></tr></thead>
@@ -193,11 +198,12 @@ flowchart TD
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>명세는 대시보드 와이어프레임(../dashboard/wireframe.html)의 「GNB」 표가 갖는다. 메뉴의 7번째가 「블로그」 이고 이 화면과 <a href="#s03">S-03</a> 에서 강조한다</p></div></li>
       <li><span class="m">2</span><div><b>StatusTabs</b> <code>features/postManager</code><p>숨김 · 공개 · 전체. 탭마다 건수. 처음은 숨김. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
-      <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>등록한 시각이 늦은 것부터 20건. 열의 명세는 아래 표. 등록 버튼은 없다. 예시의 글과 숫자는 그림용이다</p></div></li>
+      <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>등록한 시각이 늦은 것부터 20건. 열의 명세는 아래 표. 예시의 글과 숫자는 그림용이다</p></div></li>
       <li><span class="m">4</span><div><b>제목</b><p>누르면 <a href="#s03">S-03</a></p></div></li>
       <li><span class="m">5</span><div><b>Button</b> <code>shared/ui/button</code><p>숨김의 행은 「공개」, 공개의 행은 「숨김」. 확인 창 없이 바로 바꾸고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 버튼이 비활성이다</p></div></li>
       <li><span class="m">6</span><div><b>Button</b> <code>shared/ui/button</code><p>휴지통 아이콘. 이름은 「&lt;제목&gt; 삭제」. 누르면 <a href="#p01">P-01</a></p></div></li>
       <li><span class="m">7</span><div><b>Pagination</b> <code>shared/ui/pagination</code><p>20건씩. 페이지는 주소에 남는다</p></div></li>
+      <li><span class="m">8</span><div><b>Button</b> <code>shared/ui/button</code><p>누르면 <a href="#s04">S-04</a></p></div></li>
     </ol></aside>
   </div>
   <div class="spec">
@@ -244,7 +250,7 @@ flowchart TD
   <div class="screen-h"><span class="id">S-03</span><h2>글 수정</h2><span class="route">/admin/posts/[id]</span></div>
   <div class="wrap">
     <div class="frame">
-      <div class="ph"><div><h4>글 수정</h4><p>Claude 가 등록한 글을 고치고 공개 여부를 정한다</p></div></div>
+      <div class="ph"><div><h4>글 수정</h4><p>글을 고치고 공개 여부를 정한다</p></div></div>
       <div class="row rel"><span class="m abs r">1</span><b>글</b><span class="sp"></span><span class="muted small">작성일 2026.12.08 (17:42)</span></div>
       <div class="form-grid">
         <div class="fl req">제목</div>
@@ -290,6 +296,22 @@ flowchart TD
   </div>
 </section>
 
+<!-- ============ S-04 글 등록 ============ -->
+<section class="screen" id="s04">
+  <div class="screen-h"><span class="id">S-04</span><h2>글 등록</h2><span class="route">/admin/posts/new</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="ph"><div><h4>글 등록</h4><p>새 글은 숨김으로 시작한다</p></div></div>
+      <div class="row rel"><span class="m abs r">1</span><span class="muted">폼은 S-03 과 같다. 모든 항목이 비어 있다</span></div>
+      <div class="btn-row rel"><span class="m abs">2</span><span class="sp"></span><span class="btn ghost">취소</span><span class="btn pri dis" aria-disabled="true">등록</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>PostForm</b> <code>features/postManager</code><p><a href="#s03">S-03</a> 과 같은 폼이다. 작성일은 그리지 않는다. 공개 스위치의 처음 값은 꺼짐이다. 켜고 등록하면 바로 공개된다</p></div></li>
+      <li><span class="m">2</span><div><b>Button</b> <code>shared/ui/button</code><p>삭제 버튼은 없다. 취소는 묻지 않고 <a href="#s01">S-01</a> 로 간다. 등록은 규칙에 맞을 때만 활성이다. 등록하면 <a href="#s01">S-01</a> 로 가서 <a href="#p02">P-02</a> 를 띄운다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
 <!-- ============ P-01 삭제 확인 창 ============ -->
 <section class="screen" id="p01">
   <div class="screen-h"><span class="id">P-01</span><h2>삭제 확인 창</h2><span class="route">S-01 · S-03</span></div>
@@ -317,7 +339,7 @@ flowchart TD
 
 <!-- ============ P-02 토스트 ============ -->
 <section class="screen" id="p02">
-  <div class="screen-h"><span class="id">P-02</span><h2>토스트</h2><span class="route">S-01 · S-03</span></div>
+  <div class="screen-h"><span class="id">P-02</span><h2>토스트</h2><span class="route">S-01 · S-03 · S-04</span></div>
   <div class="wrap">
     <div class="frame">
       <div class="row rel"><span class="m abs">1</span><span class="toast">✓ 글을 공개했습니다</span></div>
@@ -335,6 +357,7 @@ flowchart TD
           <tr><td>공개</td><td>성공</td><td>글을 공개했습니다</td></tr>
           <tr><td>숨김</td><td>성공</td><td>글을 숨겼습니다</td></tr>
           <tr><td>저장</td><td>성공</td><td>글을 저장했습니다</td></tr>
+          <tr><td>등록</td><td>성공</td><td>글을 등록했습니다</td></tr>
           <tr><td>삭제</td><td>성공</td><td>글을 삭제했습니다</td></tr>
           <tr><td>실패</td><td>오류</td><td>바꾸지 못했습니다. 다시 시도해 주세요</td></tr>
           <tr><td>글이 이미 없음</td><td>경고(저장할 때는 오류)</td><td>글을 찾을 수 없습니다. 목록을 다시 확인해 주세요.</td></tr>
