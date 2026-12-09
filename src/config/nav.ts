@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/project' },
     { label: 'About', href: '/about' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Say Hi', href: '/guestbook' },
 ] as const;
 
@@ -16,7 +17,7 @@ export const FOOTER_NAV_ITEMS = NAV_ITEMS;
 export type NavHref = (typeof NAV_ITEMS)[number]['href'];
 
 /**
- * 주소가 속한 메뉴를 찾는다. 작업 상세(/project/<id>)는 Projects 다.
+ * 주소가 속한 메뉴를 찾는다. 작업 상세(/project/<id>)는 Projects, 글 상세(/blog/<id>)는 Blog 다.
  * @returns 어느 메뉴에도 속하지 않으면 null
  */
 export function findNavHref(pathname: string): NavHref | null {

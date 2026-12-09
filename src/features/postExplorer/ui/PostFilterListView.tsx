@@ -1,0 +1,126 @@
+'use client';
+
+import { cn } from '@/shared/util/cn';
+
+import { POST_EXPLORER_TEXT } from '../model/postExplorer.constants';
+import type { PostFilterItem } from '../model/postExplorer.types';
+import { filterPostList } from '../model/postExplorer.utils';
+
+interface FilterGroupProps {
+    /** 줄의 이름 — 출처 · 태그 */
+    label: string;
+    options: string[];
+    /** 고른 값. null 이면 전체다 */
+    selected: string | null;
+    onSelect?: ((value: string | null) => void) | undefined;
+}
+
+/** 필터 한 줄. `전체` 와 글에 있는 값의 버튼 묶음이다. 좁은 화면에서는 가로로 민다 */
+function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
+    const buttons: { label: string; value: string | null }[] = [
+        { label: '전체', value: null },
+        ...options.map((option) => ({ label: option, value: option })),
+    ];
+
+    return (
+        <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="w-8 shrink-0 text-caption text-muted-foreground">
+                {label}
+            </span>
+            <div
+                role="group"
+                aria-label={`${label} 선택`}
+                className="flex min-w-0 gap-2 overflow-x-auto py-1"
+            >
+                {buttons.map((button) => {
+                    const isSelected = button.value === selected;
+                    return (
+                        <button
+                            key={button.value ?? ''}
+                            type="button"
+                            aria-pressed={isSelected}
+                            // 주소를 읽기 전의 화면에서는 눌러도 바뀌지 않는다. 눌리는 것처럼 보이지 않게 막아 둔다
+                            disabled={!onSelect}
+                            onClick={() => onSelect?.(button.value)}
+                            className={cn(
+                                // 배치와 모양
+                                'min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold',
+                                // 상태
+                                isSelected
+                                    ? 'border-primary bg-primary text-primary-foreground'
+                                    : 'border-border-card bg-card text-strong hover:border-brand',
+                                // 모션
+                                'transition-colors duration-fast ease-move',
+                            )}
+                        >
+                            {button.label}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
+interface OwnProps {
+    items: PostFilterItem[];
+    sources: string[];
+    tags: string[];
+    /** 고른 출처. null 이면 전체다 */
+    source: string | null;
+    /** 고른 태그. null 이면 전체다 */
+    tag: string | null;
+    /** 없으면 버튼을 눌러도 바뀌지 않는다. 주소를 읽기 전에 보여 주는 화면이 그렇게 쓴다 */
+    onSelectSource?: (source: string | null) => void;
+    onSelectTag?: (tag: string | null) => void;
+}
+
+/**
+ * 출처 · 태그 버튼과 글 목록의 모양. 고른 2가지에 모두 맞는 글만 그린다.
+ * 연출은 두지 않는다.(docs/plan/blog/README.md 「모션」)
+ */
+export default function PostFilterListView({
+    items,
+    sources,
+    tags,
+    source,
+    tag,
+    onSelectSource,
+    onSelectTag,
+}: OwnProps) {
+    const visible = filterPostList(items, source, tag);
+
+    return (
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+                <FilterGroup
+                    label="출처"
+                    options={sources}
+                    selected={source}
+                    onSelect={onSelectSource}
+                />
+                {/* 태그를 붙인 글이 없으면 고를 것이 없어 줄을 그리지 않는다 */}
+                {tags.length > 0 ? (
+                    <FilterGroup
+                        label="태그"
+                        options={tags}
+                        selected={tag}
+                        onSelect={onSelectTag}
+                    />
+                ) : null}
+            </div>
+
+            {visible.length > 0 ? (
+                <ul className="flex flex-col gap-3">
+                    {visible.map((item) => (
+                        <li key={item.id}>{item.row}</li>
+                    ))}
+                </ul>
+            ) : (
+                <p role="status" className="py-10 text-center text-body text-muted-foreground">
+                    {POST_EXPLORER_TEXT.NO_MATCH}
+                </p>
+            )}
+        </div>
+    );
+}

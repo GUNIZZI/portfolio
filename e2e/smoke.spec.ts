@@ -49,6 +49,7 @@ test('메뉴로 페이지를 옮기면 그 페이지의 메뉴를 강조한다',
     for (const [name, url, heading] of [
         ['About', /\/about$/, 'ABOUT ME'],
         ['Projects', /\/project$/, 'ALL PROJECTS'],
+        ['Blog', /\/blog$/, 'BLOG'],
         ['Say Hi', /\/guestbook$/, 'SAY HI'],
     ] as const) {
         await menu.getByRole('link', { name }).click();
