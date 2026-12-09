@@ -7,6 +7,13 @@ export const POST_CACHE_TAG = 'posts';
 /** 이미지 저장소에서 본문의 이미지를 두는 폴더 */
 export const POST_IMAGE_FOLDER = 'posts';
 
+/**
+ * 등록 API 로 올리는 이미지의 크기 제한. 4MB.
+ * 파일이 서버를 거쳐 서버가 받는 요청 크기(4.5MB)를 넘지 못한다. 관리 화면은 브라우저가 저장소에 바로 올려 5MB 까지 받는다.
+ * (docs/plan/admin/posts/README.md 「등록 API」)
+ */
+export const POST_API_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
+
 /** 관리 화면의 목록이 한 페이지에 그리는 건수.(docs/plan/admin/posts/README.md 「목록」) */
 export const POST_ADMIN_PAGE_SIZE = 20;
 
@@ -25,4 +32,7 @@ export const POST_FIELD_ERROR = {
 export const POST_API_ERROR = {
     UNAUTHORIZED: '등록 토큰이 없거나 맞지 않습니다.',
     INVALID_JSON: '요청의 본문이 JSON 이 아닙니다.',
+    IMAGE_TYPE: 'PNG · JPG · WebP 파일만 올릴 수 있습니다.',
+    IMAGE_SIZE: '4MB 이하의 파일만 올릴 수 있습니다.',
+    IMAGE_UPLOAD: '파일을 올리지 못했습니다.',
 } as const;

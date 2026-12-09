@@ -1,4 +1,4 @@
-import { POST_FIELD_ERROR } from '../../model/post.constants';
+import { POST_API_ERROR, POST_FIELD_ERROR } from '../../model/post.constants';
 import { POST_SAVE_STATUS, type PostResponse } from '../../model/post.types';
 import type { PostRepository } from '../../repositories/post.repositories';
 import {
@@ -17,8 +17,10 @@ import {
     sanitizePostBody,
     setPostPublished,
     sortPostList,
+    toImageContentType,
     toPostDateText,
     updatePost,
+    uploadPostImage,
 } from '../post.services';
 
 const repository = vi.hoisted(() => ({
@@ -29,6 +31,7 @@ const repository = vi.hoisted(() => ({
     updatePostPublished: vi.fn<PostRepository['updatePostPublished']>(),
     deletePost: vi.fn<PostRepository['deletePost']>(),
     createImageUploadToken: vi.fn<PostRepository['createImageUploadToken']>(),
+    uploadImage: vi.fn<PostRepository['uploadImage']>(),
     deleteImage: vi.fn<PostRepository['deleteImage']>(),
 }));
 const env = vi.hoisted(() => ({ POST_API_TOKEN: undefined as string | undefined }));
@@ -402,6 +405,45 @@ describe('글 바꾸기', () => {
         expect(await deletePost('a')).toBe(POST_SAVE_STATUS.SAVED);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_A);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+});
+
+describe('등록 API 로 이미지 올리기', () => {
+    const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    it('첫 바이트로 형식을 읽는다', () => {
+        expect(toImageContentType(PNG)).toBe('image/png');
+        expect(toImageContentType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg');
+        expect(toImageContentType(new TextEncoder().encode('RIFF0000WEBPVP8 '))).toBe('image/webp');
+        expect(toImageContentType(new TextEncoder().encode('<svg></svg>'))).toBeNull();
+        expect(toImageContentType(new Uint8Array())).toBeNull();
+    });
+
+    it('검사한 파일을 글의 폴더에 올리고 주소를 낸다', async () => {
+        repository.uploadImage.mockResolvedValue(SRC_A);
+        expect(await uploadPostImage(PNG, '화면 1.jpg')).toEqual({
+            status: POST_SAVE_STATUS.SAVED,
+            src: SRC_A,
+        });
+        expect(repository.uploadImage).toHaveBeenCalledWith(
+            'posts/-1.png',
+            expect.any(Buffer),
+            'image/png',
+        );
+    });
+
+    it('이미지가 아니거나 4MB 를 넘으면 올리지 않는다', async () => {
+        expect(await uploadPostImage(new TextEncoder().encode('글'), 'a.png')).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_API_ERROR.IMAGE_TYPE,
+        });
+        const big = new Uint8Array(4 * 1024 * 1024 + 1);
+        big.set(PNG);
+        expect(await uploadPostImage(big, 'a.png')).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_API_ERROR.IMAGE_SIZE,
+        });
+        expect(repository.uploadImage).not.toHaveBeenCalled();
     });
 });
 

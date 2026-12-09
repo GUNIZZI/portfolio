@@ -103,3 +103,16 @@ export type PostCreateResult =
           /** 규칙에 맞지 않은 첫 항목의 오류 문구 */
           message: string;
       };
+
+/** 등록 API 가 이미지 1장을 받은 결과 */
+export type PostImageUploadResult =
+    | {
+          status: typeof POST_SAVE_STATUS.SAVED;
+          /** 올린 파일의 주소. 본문의 img 에 적는다 */
+          src: string;
+      }
+    | {
+          status: typeof POST_SAVE_STATUS.INVALID;
+          /** 받지 않은 이유의 문구 */
+          message: string;
+      };

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { del } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
@@ -68,6 +68,15 @@ export interface PostRepository {
      * @throws 요청이 올리기 요청의 모양이 아닐 때
      */
     createImageUploadToken(request: Request, body: unknown): Promise<PostImageUploadResponse>;
+
+    /**
+     * 서버가 받은 이미지 1장을 이미지 저장소에 올린다. 같은 이름의 파일을 올려도 앞의 파일을 덮지 않는다
+     * @param pathname - 저장소에 둘 경로. `posts/a.png`
+     * @param bytes - 파일의 내용
+     * @param contentType - 파일의 형식
+     * @returns 올린 파일의 주소
+     */
+    uploadImage(pathname: string, bytes: Buffer, contentType: string): Promise<string>;
 
     /**
      * 이미지 저장소의 파일 1개를 지운다
@@ -166,6 +175,15 @@ export const postRepository: PostRepository = {
                     addRandomSuffix: true,
                 }),
         });
+    },
+
+    async uploadImage(pathname, bytes, contentType) {
+        const uploaded = await put(pathname, bytes, {
+            access: 'public',
+            contentType,
+            addRandomSuffix: true,
+        });
+        return uploaded.url;
     },
 
     async deleteImage(src) {

@@ -279,12 +279,14 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 등록 토큰을 견준다                          | 같은 파일의 `isPostApiToken`                            |
 | 고치고 공개 여부를 바꾸고 지운다            | `src/entities/post/actions/post.actions.ts`             |
 | 글 1건을 받는다                             | `src/app/api/posts/route.ts`                            |
+| 본문에 넣을 이미지 1장을 받는다             | `src/app/api/posts/images/route.ts`                     |
 | 출처와 태그로 거른다                        | `src/features/postExplorer/model/postExplorer.utils.ts` |
 
 - **글은 2가지 길로 등록한다.** 작성 스킬(`/blog-write`)이 등록 API 로 보내거나, 관리 화면의 글 등록 폼에서 직접 쓴다.(2026-12-09 사용자 결정, `createPostFromForm`) 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
 - **등록 API 로 받은 글은 언제나 숨김이다.** `services` 가 공개 여부를 거짓으로 넘긴다. 요청은 공개 여부를 정할 수 없다.(`createPost`) 관리 화면의 등록 폼은 고른 공개 여부로 저장한다.
 - 본문은 저장하기 전에 정제한다. 프로젝트 본문과 같은 태그를 남긴다. 이미지는 이미지 저장소의 주소만 남긴다. 등록 API 로 받은 글도 같다.(`sanitizePostBody`)
+- 작성 스킬은 이미지를 등록 API 로 올린다. 같은 등록 토큰을 검사한다. 파일이 서버를 거쳐 4MB 까지 받는다.(2026-12-09 사용자 결정, `uploadPostImage`, `docs/plan/admin/posts/README.md` 「이미지 올리기」)
 - 등록 API 는 `revalidateTag` 로 캐시를 지운다. 라우트에서는 `updateTag` 를 부를 수 없다. 서버 액션은 다른 entity 처럼 `updateTag` 를 쓴다.(`src/app/api/posts/route.ts` · `src/entities/post/actions/post.actions.ts`)
 - 순서는 등록한 시각이 늦은 것부터다. `services` 가 놓는다.(`sortPostList`)
 - 관리 화면의 목록은 캐시한 글 전체에서 탭과 페이지에 맞는 것을 고른다. 저장소에 따로 묻지 않아 복합 색인이 필요 없다.(`getPostAdminPage`)

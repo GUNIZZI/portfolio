@@ -6,10 +6,17 @@ import { timingSafeEqual } from 'node:crypto';
 import sanitizeHtml from 'sanitize-html';
 
 import { toUpdatedAtText } from '@/shared/util/dateText';
-import { isStoredImageSrc } from '@/shared/util/image';
+import { isStoredImageSrc, toImagePathname } from '@/shared/util/image';
 import { getServerEnv } from '@/shared/util/serverEnv';
 
-import { POST_ADMIN_PAGE_SIZE, POST_CACHE_TAG, POST_FIELD_ERROR } from '../model/post.constants';
+import {
+    POST_ADMIN_PAGE_SIZE,
+    POST_API_ERROR,
+    POST_API_IMAGE_MAX_BYTES,
+    POST_CACHE_TAG,
+    POST_FIELD_ERROR,
+    POST_IMAGE_FOLDER,
+} from '../model/post.constants';
 import {
     PostContentSchema,
     type PostContentType,
@@ -24,6 +31,7 @@ import {
     type PostData,
     type PostDetailData,
     type PostEditorData,
+    type PostImageUploadResult,
     type PostNeighborData,
     type PostResponse,
     type PostRowData,
@@ -434,6 +442,51 @@ export async function createPostImageUploadToken(
     body: unknown,
 ): Promise<PostImageUploadResponse> {
     return postRepository.createImageUploadToken(request, body);
+}
+
+/**
+ * 파일의 첫 바이트로 이미지의 형식을 읽는다. 요청이 적어 보낸 형식을 믿지 않는다
+ * @returns PNG · JPG · WebP 가 아니면 null
+ */
+export function toImageContentType(bytes: Uint8Array): string | null {
+    const startsWith = (signature: number[], offset = 0) =>
+        signature.every((byte, index) => bytes[offset + index] === byte);
+    if (startsWith([0x89, 0x50, 0x4e, 0x47])) {
+        return 'image/png';
+    }
+    if (startsWith([0xff, 0xd8, 0xff])) {
+        return 'image/jpeg';
+    }
+    // RIFF....WEBP
+    if (startsWith([0x52, 0x49, 0x46, 0x46]) && startsWith([0x57, 0x45, 0x42, 0x50], 8)) {
+        return 'image/webp';
+    }
+    return null;
+}
+
+/**
+ * 등록 API 가 받은 이미지 1장을 검사하고 이미지 저장소에 올린다. 작성 스킬이 글을 보내기 전에 부른다.
+ * 올린 주소를 본문의 img 에 적어 보내면 정제할 때 남는다.(docs/plan/admin/posts/README.md 「등록 API」)
+ * @param bytes - 요청의 본문. 파일의 내용이다
+ * @param fileName - 파일의 이름. 저장소의 경로를 만드는 데 쓴다
+ */
+export async function uploadPostImage(
+    bytes: Uint8Array,
+    fileName: string,
+): Promise<PostImageUploadResult> {
+    const contentType = toImageContentType(bytes);
+    if (!contentType) {
+        return { status: POST_SAVE_STATUS.INVALID, message: POST_API_ERROR.IMAGE_TYPE };
+    }
+    if (bytes.byteLength > POST_API_IMAGE_MAX_BYTES) {
+        return { status: POST_SAVE_STATUS.INVALID, message: POST_API_ERROR.IMAGE_SIZE };
+    }
+    const src = await postRepository.uploadImage(
+        toImagePathname(POST_IMAGE_FOLDER, fileName, contentType),
+        Buffer.from(bytes),
+        contentType,
+    );
+    return { status: POST_SAVE_STATUS.SAVED, src };
 }
 
 /**

@@ -23,6 +23,7 @@
 - 본문은 저장하기 전에 정제한다. 에디터가 내는 서식의 태그만 남긴다. 글자도 이미지도 남지 않으면 저장하지 않는다.(`sanitizePostBody`)
 - 본문의 이미지는 이미지 저장소의 주소만 남긴다. 본문에서 뺀 이미지와 지운 글의 이미지는 파일도 지운다.(`services/post.services.ts` 의 `sanitizePostBody` · `toBodyImageList` · `updatePost` · `deletePost`, `docs/plan/admin/posts/README.md` 요구사항 9)
 - 올려 두고 쓰지 않은 본문 이미지는 화면을 나갈 때 지운다. 저장된 글이 쓰는 파일은 지우지 않는다.(`discardPostImage`, 요구사항 10)
+- 작성 스킬이 보낸 이미지는 서버가 받아 올린다. 등록 토큰을 검사하고, 형식은 첫 바이트로 읽고, 4MB 까지 받는다.(`uploadPostImage`, `src/app/api/posts/images/route.ts`, 요구사항 11)
 - 이미지를 올릴 권한은 로그인한 관리자에게만 내준다.(`createPostImageUploadToken`, `src/app/admin/api/post-images/route.ts`)
 - 태그는 앞뒤 공백을 떼고, 같은 태그는 1번만 둔다. 스키마가 한다.(`model/post.schemas.ts`)
 - 오류 문구는 스키마가 낸다. 폼은 그 문구를 그리고, 등록 API 는 첫 항목의 문구를 응답에 담는다.(`docs/architecture.md` 4.3절, `createPost`)
