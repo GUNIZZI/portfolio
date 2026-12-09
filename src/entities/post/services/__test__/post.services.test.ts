@@ -1,0 +1,314 @@
+import { POST_FIELD_ERROR } from '../../model/post.constants';
+import { POST_SAVE_STATUS, type PostResponse } from '../../model/post.types';
+import type { PostRepository } from '../../repositories/post.repositories';
+import {
+    createPost,
+    deletePost,
+    getPost,
+    getPostAdminPage,
+    getPostEditor,
+    getPostIdList,
+    getPostList,
+    isPostApiToken,
+    parsePostPage,
+    parsePostStatusFilter,
+    sanitizePostBody,
+    setPostPublished,
+    sortPostList,
+    toPostDateText,
+    updatePost,
+} from '../post.services';
+
+const repository = vi.hoisted(() => ({
+    getPostList: vi.fn<PostRepository['getPostList']>(),
+    createPost: vi.fn<PostRepository['createPost']>(),
+    updatePost: vi.fn<PostRepository['updatePost']>(),
+    updatePostPublished: vi.fn<PostRepository['updatePostPublished']>(),
+    deletePost: vi.fn<PostRepository['deletePost']>(),
+}));
+const env = vi.hoisted(() => ({ POST_API_TOKEN: undefined as string | undefined }));
+
+vi.mock('../../repositories/post.repositories', () => ({ postRepository: repository }));
+vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock('@/shared/util/serverEnv', () => ({ getServerEnv: () => env }));
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    env.POST_API_TOKEN = undefined;
+});
+
+const BASE: PostResponse = {
+    id: 'a',
+    title: 'A',
+    summary: 'A 요약',
+    body: '<h2>문제</h2><p>본문</p>',
+    source: 'portfolio',
+    tags: ['Next.js'],
+    published: true,
+    createdAt: '2026-12-01T01:00:00.000Z',
+    updatedAt: '2026-12-01T01:00:00.000Z',
+};
+const OLD: PostResponse = {
+    ...BASE,
+    id: 'old',
+    title: 'Old',
+    createdAt: '2026-11-01T01:00:00.000Z',
+};
+const NEW: PostResponse = {
+    ...BASE,
+    id: 'new',
+    title: 'New',
+    createdAt: '2026-12-08T01:00:00.000Z',
+};
+const HIDDEN: PostResponse = {
+    ...BASE,
+    id: 'hidden',
+    title: 'Hidden',
+    published: false,
+    createdAt: '2026-12-09T01:00:00.000Z',
+};
+
+const DRAFT = {
+    title: ' 제목 ',
+    summary: '요약',
+    body: '<h2>문제</h2><p>본문</p>',
+    source: 'Kozipsa',
+    tags: ['React', 'React', ' Next.js '],
+};
+
+describe('toPostDateText', () => {
+    it('한국 시각의 날짜를 점으로 구분해 적는다', () => {
+        expect(toPostDateText('2026-12-07T16:00:00.000Z')).toBe('2026.12.08');
+    });
+
+    it('기록이 없으면 null 이다', () => {
+        expect(toPostDateText(null)).toBeNull();
+    });
+});
+
+describe('sortPostList', () => {
+    it('등록한 시각이 늦은 것부터 놓고, 기록이 없는 글은 맨 뒤에 놓는다', () => {
+        const noDate = { ...BASE, id: 'none', createdAt: null };
+        const sorted = sortPostList([OLD, noDate, NEW, BASE]);
+        expect(sorted.map((post) => post.id)).toEqual(['new', 'a', 'old', 'none']);
+    });
+});
+
+describe('공개 화면의 조회', () => {
+    beforeEach(() => {
+        repository.getPostList.mockResolvedValue([OLD, HIDDEN, NEW, BASE]);
+    });
+
+    it('목록은 공개한 글만 최근 것부터 낸다', async () => {
+        const list = await getPostList();
+        expect(list.map((post) => post.id)).toEqual(['new', 'a', 'old']);
+        expect(list[0]).toMatchObject({ href: '/blog/new', dateText: '2026.12.08' });
+    });
+
+    it('상세는 목록의 순서로 앞뒤 글을 붙인다', async () => {
+        const post = await getPost('a');
+        expect(post?.prev).toEqual({ title: 'New', href: '/blog/new' });
+        expect(post?.next).toEqual({ title: 'Old', href: '/blog/old' });
+        expect(post?.body).toBe(BASE.body);
+    });
+
+    it('첫 글에는 이전이, 마지막 글에는 다음이 없다', async () => {
+        expect((await getPost('new'))?.prev).toBeNull();
+        expect((await getPost('old'))?.next).toBeNull();
+    });
+
+    it('숨긴 글과 없는 글의 상세는 null 이다', async () => {
+        expect(await getPost('hidden')).toBeNull();
+        expect(await getPost('nope')).toBeNull();
+    });
+
+    it('미리 그릴 id 는 공개한 글만이다', async () => {
+        expect(await getPostIdList()).toEqual(['new', 'a', 'old']);
+    });
+});
+
+describe('관리 화면의 조회', () => {
+    it('주소의 값이 3가지가 아니면 숨김 탭이다', () => {
+        expect(parsePostStatusFilter('public')).toBe('public');
+        expect(parsePostStatusFilter('all')).toBe('all');
+        expect(parsePostStatusFilter('held')).toBe('hidden');
+        expect(parsePostStatusFilter(undefined)).toBe('hidden');
+    });
+
+    it('페이지 번호가 1 이상의 정수가 아니면 1 이다', () => {
+        expect(parsePostPage('3')).toBe(3);
+        expect(parsePostPage('0')).toBe(1);
+        expect(parsePostPage('1.5')).toBe(1);
+        expect(parsePostPage(undefined)).toBe(1);
+    });
+
+    it('고른 탭의 글과 탭마다의 건수를 낸다', async () => {
+        repository.getPostList.mockResolvedValue([OLD, HIDDEN, NEW, BASE]);
+        const page = await getPostAdminPage('hidden', 1);
+        expect(page.rows.map((row) => row.id)).toEqual(['hidden']);
+        expect(page.rows[0]).toMatchObject({
+            isPublished: false,
+            createdAtText: '2026.12.09 (10:00)',
+        });
+        expect(page.totalElements).toBe(1);
+        expect(page.counts).toEqual({ hidden: 1, public: 3, all: 4 });
+    });
+
+    it('한 페이지에 20건씩 나눈다', async () => {
+        const list = Array.from({ length: 23 }, (_, index) => ({
+            ...BASE,
+            id: `p${index}`,
+            createdAt: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
+        }));
+        repository.getPostList.mockResolvedValue(list);
+        expect((await getPostAdminPage('all', 1)).rows).toHaveLength(20);
+        expect((await getPostAdminPage('all', 2)).rows.map((row) => row.id)).toEqual([
+            'p2',
+            'p1',
+            'p0',
+        ]);
+    });
+
+    it('수정 폼에는 숨긴 글도 낸다', async () => {
+        repository.getPostList.mockResolvedValue([HIDDEN]);
+        const editor = await getPostEditor('hidden');
+        expect(editor?.content).toEqual({
+            title: 'Hidden',
+            summary: 'A 요약',
+            body: BASE.body,
+            source: 'portfolio',
+            tags: ['Next.js'],
+            published: false,
+        });
+        expect(await getPostEditor('nope')).toBeNull();
+    });
+});
+
+describe('sanitizePostBody', () => {
+    it('에디터의 서식 태그와 코드 블록을 남긴다', () => {
+        const body =
+            '<h2>문제</h2><pre><code>const a = 1;</code></pre><p><a href="https://a.com">링크</a></p>';
+        expect(sanitizePostBody(body)).toBe(body);
+    });
+
+    it('스크립트 · 이미지 · 이벤트 속성 · javascript 주소를 걷어 낸다', () => {
+        const body =
+            '<p onclick="x()">글</p><script>alert(1)</script><img src="https://a.com/a.png" /><a href="javascript:x()">링크</a>';
+        expect(sanitizePostBody(body)).toBe('<p>글</p><a>링크</a>');
+    });
+
+    it('글자가 남지 않으면 null 이다', () => {
+        expect(sanitizePostBody('<p></p>')).toBeNull();
+        expect(sanitizePostBody('<img src="https://a.com/a.png" />')).toBeNull();
+    });
+});
+
+describe('isPostApiToken', () => {
+    const TOKEN = 'a'.repeat(40);
+
+    it('환경 변수와 같은 토큰만 받는다', () => {
+        env.POST_API_TOKEN = TOKEN;
+        expect(isPostApiToken(`Bearer ${TOKEN}`)).toBe(true);
+        expect(isPostApiToken(`Bearer ${'b'.repeat(40)}`)).toBe(false);
+        expect(isPostApiToken(`Bearer ${TOKEN}x`)).toBe(false);
+        expect(isPostApiToken(TOKEN)).toBe(false);
+        expect(isPostApiToken(null)).toBe(false);
+    });
+
+    it('환경 변수가 없으면 모든 요청을 거절한다', () => {
+        expect(isPostApiToken('Bearer ')).toBe(false);
+        expect(isPostApiToken('Bearer undefined')).toBe(false);
+    });
+});
+
+describe('createPost', () => {
+    it('앞뒤 공백을 떼고 겹친 태그를 줄여 등록하고 id 를 낸다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        const result = await createPost({ ...DRAFT, published: true });
+        expect(result).toEqual({ status: POST_SAVE_STATUS.SAVED, id: 'new-id' });
+        // 요청이 공개 여부를 정할 수 없다. 저장소에는 넘기지 않는다
+        expect(repository.createPost).toHaveBeenCalledWith({
+            title: '제목',
+            summary: '요약',
+            body: DRAFT.body,
+            source: 'Kozipsa',
+            tags: ['React', 'Next.js'],
+        });
+    });
+
+    it('태그가 없으면 빈 목록으로 등록한다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        const { tags: _tags, ...rest } = DRAFT;
+        await createPost(rest);
+        expect(repository.createPost).toHaveBeenCalledWith(expect.objectContaining({ tags: [] }));
+    });
+
+    it('본문을 정제해 등록한다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        await createPost({ ...DRAFT, body: '<p>글</p><script>alert(1)</script>' });
+        expect(repository.createPost).toHaveBeenCalledWith(
+            expect.objectContaining({ body: '<p>글</p>' }),
+        );
+    });
+
+    it('규칙에 맞지 않으면 등록하지 않고 첫 항목의 문구를 낸다', async () => {
+        expect(await createPost({ ...DRAFT, title: ' ' })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.TITLE,
+        });
+        expect(await createPost({ ...DRAFT, source: undefined })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.SOURCE,
+        });
+        expect(await createPost({ ...DRAFT, body: '<p> </p>' })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.BODY,
+        });
+        expect(await createPost({ ...DRAFT, body: '<script>alert(1)</script>' })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.BODY,
+        });
+        expect(await createPost('글')).toMatchObject({ status: POST_SAVE_STATUS.INVALID });
+        expect(repository.createPost).not.toHaveBeenCalled();
+    });
+});
+
+describe('글 바꾸기', () => {
+    const CONTENT = { ...DRAFT, published: true };
+
+    it('검증하고 정제한 내용으로 고친다', async () => {
+        repository.updatePost.mockResolvedValue(true);
+        expect(await updatePost('a', CONTENT)).toBe(POST_SAVE_STATUS.SAVED);
+        expect(repository.updatePost).toHaveBeenCalledWith('a', {
+            title: '제목',
+            summary: '요약',
+            body: DRAFT.body,
+            source: 'Kozipsa',
+            tags: ['React', 'Next.js'],
+            published: true,
+        });
+    });
+
+    it('규칙에 맞지 않으면 고치지 않는다', async () => {
+        expect(await updatePost('a', DRAFT)).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await updatePost('a', { ...CONTENT, summary: '' })).toBe(POST_SAVE_STATUS.INVALID);
+        expect(repository.updatePost).not.toHaveBeenCalled();
+    });
+
+    it('글이 없으면 NOT_FOUND 다', async () => {
+        repository.updatePost.mockResolvedValue(false);
+        repository.updatePostPublished.mockResolvedValue(false);
+        repository.deletePost.mockResolvedValue(false);
+        expect(await updatePost('nope', CONTENT)).toBe(POST_SAVE_STATUS.NOT_FOUND);
+        expect(await setPostPublished('nope', true)).toBe(POST_SAVE_STATUS.NOT_FOUND);
+        expect(await deletePost('nope')).toBe(POST_SAVE_STATUS.NOT_FOUND);
+    });
+
+    it('공개 여부를 바꾸고, 지운다', async () => {
+        repository.updatePostPublished.mockResolvedValue(true);
+        repository.deletePost.mockResolvedValue(true);
+        expect(await setPostPublished('a', false)).toBe(POST_SAVE_STATUS.SAVED);
+        expect(repository.updatePostPublished).toHaveBeenCalledWith('a', false);
+        expect(await deletePost('a')).toBe(POST_SAVE_STATUS.SAVED);
+    });
+});

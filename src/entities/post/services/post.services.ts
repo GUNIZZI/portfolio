@@ -1,0 +1,351 @@
+import 'server-only';
+
+import { cacheLife, cacheTag } from 'next/cache';
+
+import { timingSafeEqual } from 'node:crypto';
+import sanitizeHtml from 'sanitize-html';
+
+import { toUpdatedAtText } from '@/shared/util/dateText';
+import { getServerEnv } from '@/shared/util/serverEnv';
+
+import { POST_ADMIN_PAGE_SIZE, POST_CACHE_TAG, POST_FIELD_ERROR } from '../model/post.constants';
+import {
+    PostContentSchema,
+    type PostContentType,
+    PostDraftSchema,
+    type PostDraftType,
+} from '../model/post.schemas';
+import {
+    POST_SAVE_STATUS,
+    POST_STATUS_FILTER,
+    type PostAdminPageData,
+    type PostCreateResult,
+    type PostData,
+    type PostDetailData,
+    type PostEditorData,
+    type PostNeighborData,
+    type PostResponse,
+    type PostRowData,
+    type PostSaveStatus,
+    type PostStatusFilter,
+} from '../model/post.types';
+import { postRepository } from '../repositories/post.repositories';
+
+const DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
+/**
+ * 등록한 시각을 블로그의 작성일 문구로 바꾼다. 한국 시각으로 적는다
+ * @param createdAt - 등록한 시각(ISO 8601). 기록이 없으면 null
+ * @returns 2026.12.08 형식의 문구. 기록이 없으면 null
+ */
+export function toPostDateText(createdAt: string | null): string | null {
+    if (!createdAt) {
+        return null;
+    }
+    const parts = Object.fromEntries(
+        DATE_FORMAT.formatToParts(new Date(createdAt)).map((part) => [part.type, part.value]),
+    );
+    return `${parts['year']}.${parts['month']}.${parts['day']}`;
+}
+
+/** 글 상세의 주소 */
+function toDetailHref(id: string): string {
+    return `/blog/${id}`;
+}
+
+export function toPostData(post: PostResponse): PostData {
+    return {
+        id: post.id,
+        title: post.title,
+        summary: post.summary,
+        source: post.source,
+        tags: post.tags,
+        href: toDetailHref(post.id),
+        dateText: toPostDateText(post.createdAt),
+        dateTime: post.createdAt,
+    };
+}
+
+export function toPostRowData(post: PostResponse): PostRowData {
+    return {
+        id: post.id,
+        title: post.title,
+        source: post.source,
+        tags: post.tags,
+        isPublished: post.published,
+        createdAtText: toUpdatedAtText(post.createdAt),
+    };
+}
+
+/**
+ * 등록한 시각이 늦은 것부터 놓는다. 저장소가 주는 순서는 정해져 있지 않다.
+ * 시각의 기록이 없는 글은 맨 뒤에 놓고, 시각이 같으면 제목 순이다
+ */
+export function sortPostList(list: PostResponse[]): PostResponse[] {
+    return list.toSorted(
+        (a, b) =>
+            (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || a.title.localeCompare(b.title),
+    );
+}
+
+/**
+ * 글 전체를 읽어 최근 것부터 놓는다. 결과를 캐시해 공개 화면이 요청마다 저장소를 부르지 않게 한다.
+ * 글을 등록하거나 바꾸거나 지우면 POST_CACHE_TAG 의 캐시를 지운다
+ */
+async function getPostResponseList(): Promise<PostResponse[]> {
+    'use cache';
+    cacheTag(POST_CACHE_TAG);
+    cacheLife('days');
+
+    return sortPostList(await postRepository.getPostList());
+}
+
+/** 공개한 글만 최근 것부터. 공개 화면은 이 목록만 그린다 */
+async function getPublishedResponseList(): Promise<PostResponse[]> {
+    const list = await getPostResponseList();
+    return list.filter((post) => post.published);
+}
+
+/** 블로그의 목록에 그릴 글. 공개한 것 전부다 */
+export async function getPostList(): Promise<PostData[]> {
+    const list = await getPublishedResponseList();
+    return list.map(toPostData);
+}
+
+function toNeighbor(post: PostResponse | undefined): PostNeighborData | null {
+    return post ? { title: post.title, href: toDetailHref(post.id) } : null;
+}
+
+/**
+ * 목록에서 한 건을 상세 화면용으로 바꾼다. 앞뒤 글은 목록의 순서를 따른다
+ * @param list - 공개한 글 전체. 순서가 화면의 순서다
+ * @param index - 바꿀 글의 위치
+ * @returns 그 위치에 글이 없으면 null
+ */
+export function toPostDetailData(
+    list: readonly PostResponse[],
+    index: number,
+): PostDetailData | null {
+    const post = list[index];
+    if (!post) {
+        return null;
+    }
+    return {
+        ...toPostData(post),
+        body: post.body,
+        prev: toNeighbor(list[index - 1]),
+        next: toNeighbor(list[index + 1]),
+    };
+}
+
+/** 글 상세 한 건. 없는 id 이거나 숨긴 글이면 null */
+export async function getPost(id: string): Promise<PostDetailData | null> {
+    const list = await getPublishedResponseList();
+    const index = list.findIndex((post) => post.id === id);
+    return index === -1 ? null : toPostDetailData(list, index);
+}
+
+/** 상세 페이지를 미리 그릴 id 전체. 공개한 것만이다 */
+export async function getPostIdList(): Promise<string[]> {
+    const list = await getPublishedResponseList();
+    return list.map((post) => post.id);
+}
+
+const STATUS_FILTERS: readonly PostStatusFilter[] = Object.values(POST_STATUS_FILTER);
+
+/**
+ * 주소의 값을 관리 화면의 탭으로 읽는다. 3가지가 아닌 값은 숨김이다.
+ * (docs/plan/admin/posts/README.md 「상태로 걸러 보기」)
+ */
+export function parsePostStatusFilter(value: unknown): PostStatusFilter {
+    return STATUS_FILTERS.find((filter) => filter === value) ?? POST_STATUS_FILTER.HIDDEN;
+}
+
+/** 주소의 값을 페이지 번호로 읽는다. 1 이상의 정수가 아니면 1 이다 */
+export function parsePostPage(value: unknown): number {
+    const page = typeof value === 'string' ? Number(value) : NaN;
+    return Number.isInteger(page) && page >= 1 ? page : 1;
+}
+
+/**
+ * 관리 화면의 한 페이지. 최근 것부터 20건이고, 탭마다의 건수를 함께 낸다.
+ * 캐시한 글 전체에서 고른다. 글이 많지 않아 저장소에 따로 묻지 않는다
+ * @param filter - 고른 탭
+ * @param page - 페이지 번호. 1부터 센다
+ */
+export async function getPostAdminPage(
+    filter: PostStatusFilter,
+    page: number,
+): Promise<PostAdminPageData> {
+    const list = await getPostResponseList();
+    const byFilter: Record<PostStatusFilter, PostResponse[]> = {
+        hidden: list.filter((post) => !post.published),
+        public: list.filter((post) => post.published),
+        all: list,
+    };
+    const start = (page - 1) * POST_ADMIN_PAGE_SIZE;
+    return {
+        rows: byFilter[filter].slice(start, start + POST_ADMIN_PAGE_SIZE).map(toPostRowData),
+        totalElements: byFilter[filter].length,
+        page,
+        counts: {
+            hidden: byFilter.hidden.length,
+            public: byFilter.public.length,
+            all: list.length,
+        },
+    };
+}
+
+/**
+ * 관리 화면의 수정 폼이 그릴 글 1건
+ * @param id - 글의 id
+ * @returns 그 id 의 글이 없으면 null
+ */
+export async function getPostEditor(id: string): Promise<PostEditorData | null> {
+    const list = await getPostResponseList();
+    const post = list.find((item) => item.id === id);
+    if (!post) {
+        return null;
+    }
+    return {
+        id,
+        content: {
+            title: post.title,
+            summary: post.summary,
+            body: post.body,
+            source: post.source,
+            tags: post.tags,
+            published: post.published,
+        },
+        createdAtText: toUpdatedAtText(post.createdAt),
+    };
+}
+
+/**
+ * 본문에 남기는 태그. 관리 화면의 에디터가 내는 서식에서 이미지를 뺀 것이다.
+ * 프로젝트 본문의 목록(src/entities/project/services/project.services.ts 의 BODY_ALLOWED_TAGS)과 맞춘다.
+ * 이미지는 받지 않는다.(docs/plan/admin/posts/README.md 「등록 API」)
+ */
+const BODY_ALLOWED_TAGS = [
+    'h2',
+    'h3',
+    'p',
+    'br',
+    'hr',
+    'strong',
+    'em',
+    'u',
+    's',
+    'code',
+    'pre',
+    'blockquote',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'table',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+];
+
+/**
+ * 본문을 정제한다. 에디터의 서식 태그만 남기고, 링크는 http · https · mailto 주소만 남긴다
+ * @param body - 받은 본문 HTML
+ * @returns 정제한 HTML. 글자가 남지 않으면 null
+ */
+export function sanitizePostBody(body: string): string | null {
+    const sanitized = sanitizeHtml(body, {
+        allowedTags: BODY_ALLOWED_TAGS,
+        allowedAttributes: {
+            a: ['href', 'target', 'rel'],
+            ol: ['start'],
+            th: ['colspan', 'rowspan'],
+            td: ['colspan', 'rowspan'],
+        },
+        allowedSchemes: ['http', 'https', 'mailto'],
+    }).trim();
+    const text = sanitizeHtml(sanitized, { allowedTags: [], allowedAttributes: {} }).trim();
+    return text === '' ? null : sanitized;
+}
+
+/**
+ * 요청의 Authorization 값이 등록 토큰과 같은가. 등록 API 가 글을 받기 전에 부른다.
+ * 환경 변수 POST_API_TOKEN 이 없으면 모든 요청을 거절한다.
+ * 걸린 시간으로 값을 짐작할 수 없게 견준다.(docs/plan/admin/posts/README.md 「등록 API」)
+ * @param authorization - 요청의 Authorization 헤더. `Bearer <등록 토큰>`
+ */
+export function isPostApiToken(authorization: string | null): boolean {
+    const token = getServerEnv().POST_API_TOKEN;
+    const prefix = 'Bearer ';
+    if (!token || !authorization?.startsWith(prefix)) {
+        return false;
+    }
+    const given = Buffer.from(authorization.slice(prefix.length));
+    const expected = Buffer.from(token);
+    return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/**
+ * 등록 API 가 받은 글 1건을 검증하고 숨김으로 등록한다
+ * @param draft - 요청의 본문. 타입을 믿지 않는다
+ */
+export async function createPost(draft: unknown): Promise<PostCreateResult> {
+    const parsed = PostDraftSchema.safeParse(draft);
+    if (!parsed.success) {
+        return {
+            status: POST_SAVE_STATUS.INVALID,
+            message: parsed.error.issues[0]?.message ?? '',
+        };
+    }
+    const body = sanitizePostBody(parsed.data.body);
+    if (body === null) {
+        return { status: POST_SAVE_STATUS.INVALID, message: POST_FIELD_ERROR.BODY };
+    }
+    const content: PostDraftType = { ...parsed.data, body };
+    return { status: POST_SAVE_STATUS.SAVED, id: await postRepository.createPost(content) };
+}
+
+/**
+ * 글 1건을 검증하고 고친다
+ * @param id - 고칠 글의 id
+ * @param content - 폼이 보낸 내용
+ */
+export async function updatePost(id: string, content: unknown): Promise<PostSaveStatus> {
+    const parsed = PostContentSchema.safeParse(content);
+    if (!parsed.success) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const body = sanitizePostBody(parsed.data.body);
+    if (body === null) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const next: PostContentType = { ...parsed.data, body };
+    const isUpdated = await postRepository.updatePost(id, next);
+    return isUpdated ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+}
+
+/**
+ * 글 1건의 공개 여부를 바꾼다
+ * @param id - 바꿀 글의 id
+ * @param isPublished - 공개 화면에 보일 것인가
+ */
+export async function setPostPublished(id: string, isPublished: boolean): Promise<PostSaveStatus> {
+    const isUpdated = await postRepository.updatePostPublished(id, isPublished);
+    return isUpdated ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+}
+
+/**
+ * 글 1건을 지운다. 되돌릴 수 없다
+ * @param id - 지울 글의 id
+ */
+export async function deletePost(id: string): Promise<PostSaveStatus> {
+    const isDeleted = await postRepository.deletePost(id);
+    return isDeleted ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+}

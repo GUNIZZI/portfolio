@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -94,8 +94,12 @@ flowchart TD
 
 이 절의 규칙은 ESLint 가 검사한다.(`eslint.config.mjs` 의 `boundaries/dependencies` 와 `no-restricted-imports`)
 
-**라우트 핸들러(`route.ts`)는 서버 액션으로 받을 수 없는 요청에만 둔다.** 지금은 썸네일을 올릴 권한을 내주는 1곳이다. `@vercel/blob` 의 `upload` 가 주소로 토큰을 요청한다.(`src/app/admin/api/project-images/route.ts`)
-세션을 검사하고 entity 의 `services` 를 부르는 일만 한다.
+**라우트 핸들러(`route.ts`)는 서버 액션으로 받을 수 없는 요청에만 둔다.** 지금은 2곳이다.
+
+- 썸네일을 올릴 권한을 내준다. `@vercel/blob` 의 `upload` 가 주소로 토큰을 요청한다.(`src/app/admin/api/project-images/route.ts`)
+- 블로그의 글을 받는다. 다른 저장소의 작성 스킬이 부른다.(`src/app/api/posts/route.ts`, 4.6절)
+
+요청을 보낸 쪽을 검사하고 entity 의 `services` 를 부르는 일만 한다. 앞의 것은 세션을, 뒤의 것은 등록 토큰을 검사한다.
 
 ### 3.1 계층 판단 기준
 
@@ -161,7 +165,7 @@ page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장
 
 **변경 요청은 `actions` 의 서버 액션으로 받는다.**(2026-11-12 사용자 결정, `docs/plan/admin/README.md` 요구사항 7)
 파일 첫 줄에 `'use server';` 를 둔다. 클라이언트 컴포넌트가 entity 에서 직접 가져올 수 있는 것은 서버 액션과 `model` 뿐이다.
-지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` 에 있다.(`src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
+지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` · `post` 에 있다.(`src/entities/post/actions/`, `src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
 
 ```
 폼(클라이언트) → <e>.actions.ts → <e>.services.ts → <e>.repositories.ts → 저장소
@@ -262,6 +266,27 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 토스트와 확인 창은 공개 화면 가운데 방명록만 쓴다. `(site)` 레이아웃이 아니라 그 페이지에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`)
 - 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
 
+### 4.6 블로그
+
+일하면서 만난 이슈를 정리한 글은 entity `post` 가 다룬다.(2026-12-08 사용자 결정, `docs/plan/blog/README.md` · `docs/plan/admin/posts/README.md`)
+
+| 하는 일                                     | 위치                                                    |
+| ------------------------------------------- | ------------------------------------------------------- |
+| 글을 읽고 쓴다                              | `src/entities/post/repositories/post.repositories.ts`   |
+| 검증하고 정제해 등록한다. 화면용으로 바꾼다 | `src/entities/post/services/post.services.ts`           |
+| 등록 토큰을 견준다                          | 같은 파일의 `isPostApiToken`                            |
+| 고치고 공개 여부를 바꾸고 지운다            | `src/entities/post/actions/post.actions.ts`             |
+| 글 1건을 받는다                             | `src/app/api/posts/route.ts`                            |
+| 출처와 태그로 거른다                        | `src/features/postExplorer/model/postExplorer.utils.ts` |
+
+- **글은 관리 화면에서 등록하지 않는다.** 작성 스킬(`/blog-write`)이 등록 API 로 보낸다. 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
+- **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
+- **등록한 글은 언제나 숨김이다.** `repositories` 가 `published` 를 거짓으로 적는다. 요청은 공개 여부를 정할 수 없다.(`createPost`)
+- 본문은 저장하기 전에 정제한다. 프로젝트 본문의 태그에서 이미지를 뺀 것만 남긴다.(`sanitizePostBody`)
+- 등록 API 는 `revalidateTag` 로 캐시를 지운다. 라우트에서는 `updateTag` 를 부를 수 없다. 서버 액션은 다른 entity 처럼 `updateTag` 를 쓴다.(`src/app/api/posts/route.ts` · `src/entities/post/actions/post.actions.ts`)
+- 순서는 등록한 시각이 늦은 것부터다. `services` 가 놓는다.(`sortPostList`)
+- 관리 화면의 목록은 캐시한 글 전체에서 탭과 페이지에 맞는 것을 고른다. 저장소에 따로 묻지 않아 복합 색인이 필요 없다.(`getPostAdminPage`)
+
 ## 금지사항
 
 | 금지                                       | 대신                                 | 근거                                                             |
@@ -275,12 +300,13 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` 이다.
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` 이다.
+- `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 이미지만 다르다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

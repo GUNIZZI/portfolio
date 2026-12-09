@@ -21,6 +21,8 @@ const ServerEnvSchema = z.object({
     GUESTBOOK_SKIP_RATE_LIMIT: z.enum(['true', 'false']).optional(),
     // 방명록의 AI 검수가 쓰는 Claude API 키. 없으면 남긴 낙서가 모두 보류된다
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // 블로그의 등록 API 가 요청을 받을지 정하는 비밀 값. 없으면 등록 API 가 모든 요청을 거절하고 다른 화면은 동작한다
+    POST_API_TOKEN: z.string().min(32).optional(),
 });
 
 export type ServerEnvType = z.infer<typeof ServerEnvSchema>;
