@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>블로그 목록 · 상세 와이어프레임</title>
+<link rel="stylesheet" href="../wireframe.css" />
+</head>
+<body>
+<header class="top">
+  <nav aria-label="화면 바로가기">
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 글 목록</a><a href="#s02">S-02 글이 없음</a><a href="#s03">S-03 글 상세</a><a href="#s04">S-04 찾을 수 없음</a>
+  </nav>
+</header>
+<main>
+
+<div class="intro">
+  <h1>블로그 목록 · 상세 (/blog)</h1>
+  <p>구현된 블로그의 목록과 상세 화면을 보여 준다. 헤더와 푸터, 제목 스타일은 홈과 같다. 정책은 <span class="mono">README.md</span>에, 사용자 흐름은 <span class="mono">userflow.md</span>에 정리했다. 예시의 글은 그림용이다.</p>
+  <div class="legend">
+    <span><span class="m">1</span> 설명 번호</span>
+  </div>
+  <div class="spec-block">
+    <h4>화면 목록</h4>
+    <div class="spec-tw"><table class="spec-t">
+      <thead><tr><th>ID</th><th>화면</th><th>형태</th><th>라우트</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#s01">S-01</a></td><td>글 목록</td><td>페이지</td><td><code>/blog?source=&amp;tag=</code></td></tr>
+        <tr><td><a href="#s02">S-02</a></td><td>글이 없음</td><td>S-01 의 상태</td><td><code>/blog</code></td></tr>
+        <tr><td><a href="#s03">S-03</a></td><td>글 상세</td><td>페이지</td><td><code>/blog/[id]</code></td></tr>
+        <tr><td><a href="#s04">S-04</a></td><td>찾을 수 없음</td><td>S-03 의 상태</td><td><code>/blog/[id]</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- userflow:start -->
+<!-- scripts/build-plan-index.js 가 userflow.md 에서 넣은 구간이다. 손으로 고치지 않는다 -->
+<section class="flow" id="flow">
+  <div class="screen-h"><h2>유저 플로우</h2><span class="route">userflow.md</span></div>
+  <div class="flow-body">유저 플로우를 불러오는 중이다.</div>
+</section>
+<script type="text/markdown" id="userflow-src">
+# 블로그 목록 · 상세 — 유저 플로우
+
+[README.md](./README.md) 의 정책을 기준으로 방문자 동작을 흐름으로 옮겼다. 화면 ID 는 [wireframe.html](./wireframe.html) 의 ID 와 같다.
+
+## 1. 전체 흐름
+
+```mermaid
+flowchart TD
+    NAV["헤더 · 푸터의 Blog"]:::step --> L["S-01 글 목록"]:::screen
+    L -->|"글 줄"| D["S-03 글 상세"]:::screen
+    D -->|"이전 글 · 다음 글"| D
+    D -.->|"All Posts"| L
+    BAD["없는 id · 숨긴 글의 id"]:::warn --> NF["S-04 찾을 수 없음"]:::warn
+    NF -.->|"헤더의 Blog"| L
+```
+
+- 공개한 글만 목록과 상세에 나온다. 숨긴 글은 관리 화면에서 공개해야 보인다.
+- 상세 위의 All Posts 는 필터를 고르지 않은 전체 목록으로 간다. 브라우저의 뒤로 가기로 돌아가면 고른 필터가 남아 있다.
+
+## 2. 글 찾기
+
+```mermaid
+flowchart TD
+    L["S-01 글 목록"]:::screen --> N{"공개한 글이 있는가"}:::decision
+    N -->|"아니요"| EMPTY["S-02 글이 없음"]:::screen
+    N -->|"예"| F["출처 · 태그 버튼"]:::step
+    F --> U["주소의 source · tag 를 바꿈"]:::step
+    U --> M{"맞는 글이 있는가"}:::decision
+    M -->|"예"| END(["걸러진 목록"]):::done
+    M -->|"아니요"| NONE["S-02 조건에 맞는 글 없음"]:::screen
+    NONE -.->|"전체"| F
+    END -.->|"전체"| L
+```
+
+- 출처와 태그를 함께 고르면 둘 다 맞는 글만 남는다.
+- 주소에 목록에 없는 값이 적혀 있으면 전체로 본다.
+- 주소만 바꾸고 페이지를 다시 불러오지 않는다. 목록은 연출 없이 바로 바뀐다.
+- 공개한 글이 없으면 필터를 그리지 않는다.
+
+## 3. 글 읽기
+
+```mermaid
+flowchart TD
+    R["S-01 의 글 줄"]:::step --> G[/"공개한 글에서 id 를 찾음"/]:::api
+    G --> OK{"있는가"}:::decision
+    OK -->|"아니요"| NF["S-04 찾을 수 없음"]:::warn
+    OK -->|"예"| D["S-03 글 상세"]:::screen
+    D --> B["본문을 읽음"]:::step
+    B -->|"이전 글 · 다음 글"| G
+    B -->|"본문의 링크"| EXT[/"외부 사이트"/]:::api
+    B -->|"All Posts"| END(["S-01 글 목록"]):::done
+```
+
+- 앞뒤 글은 목록의 순서를 따른다. 첫 글에는 이전 글이, 마지막 글에는 다음 글이 없다.
+- 빌드한 뒤에 공개한 글은 처음 열 때 본문 자리에 로고 로더가 보인다.
+</script>
+<script src="../userflow.js"></script>
+<!-- userflow:end -->
+
+<!-- ============ S-01 글 목록 ============ -->
+<section class="screen" id="s01">
+  <div class="screen-h"><span class="id">S-01</span><h2>글 목록</h2><span class="route">/blog</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="pf-sec rel"><span class="pf-lab">head</span><span class="m abs">1</span>
+        <div class="pf-stack"><span class="pf-h">BLOG</span><span class="pf-under"></span></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">filter</span><span class="m abs">2</span>
+        <div class="pf-stack">
+          <div class="row"><span class="muted small">출처</span><span class="cb on">전체</span><span class="cb">Kozipsa</span><span class="cb">portfolio</span></div>
+          <div class="row"><span class="muted small">태그</span><span class="cb on">전체</span><span class="cb">Next.js</span><span class="cb">Firestore</span><span class="cb">TypeScript</span></div>
+        </div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">list</span><span class="m abs">3</span>
+        <div class="pf-stack">
+          <div class="pf-panel"><div class="row"><div class="pf-stack sp"><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b><span class="muted small">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">portfolio</span><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div><span class="muted small">2026.12.08</span></div></div>
+          <div class="pf-panel"><div class="row"><div class="pf-stack sp"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b><span class="muted small">걸러서 정렬하는 조회에는 색인을 먼저 만든다.</span><div class="pf-chips"><span class="pf-chip">Kozipsa</span><span class="pf-chip">Firestore</span></div></div><span class="muted small">2026.12.02</span></div></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>MarkerHeading</b> <code>shared/ui/markerHeading</code><p>페이지 제목이라 <code>h1</code>. 소개 문단과 캐릭터는 두지 않는다</p></div></li>
+      <li><span class="m">2</span><div><b>PostFilterList</b> <code>features/postExplorer</code><p>출처 줄과 태그 줄. 줄마다 <code>전체</code> 와 글에 있는 값. 글이 많은 것부터 놓는다. 고른 버튼은 <code>aria-pressed</code>. 주소의 <code>source</code> · <code>tag</code> 와 짝. 태그를 붙인 글이 없으면 태그 줄을 그리지 않는다. 좁은 화면에서는 가로로 민다</p></div></li>
+      <li><span class="m">3</span><div><b>PostRow</b> <code>features/postExplorer</code><p>글 1건이 한 줄. 제목(<code>h2</code>) · 요약 · 출처 · 태그 · 작성일. 줄 어디를 눌러도 <a href="#s03">S-03</a>. 등록한 시각이 늦은 것부터. 좁은 화면에서는 작성일이 제목 위로 올라간다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>거르기</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>고른 것</th><th>주소</th><th>목록</th></tr></thead>
+        <tbody>
+          <tr><td>없음</td><td><code>/blog</code></td><td>공개한 글 전부</td></tr>
+          <tr><td>출처</td><td><code>/blog?source=Kozipsa</code></td><td>그 출처의 글</td></tr>
+          <tr><td>태그</td><td><code>/blog?tag=Next.js</code></td><td>그 태그가 붙은 글</td></tr>
+          <tr><td>출처와 태그</td><td><code>/blog?source=Kozipsa&amp;tag=Next.js</code></td><td>둘 다 맞는 글</td></tr>
+          <tr><td>목록에 없는 값</td><td><code>/blog?tag=없는값</code></td><td>전체로 본다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">주소만 바꾸고 페이지를 다시 불러오지 않는다. 뒤로 가기 기록에는 쌓지 않는다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-02 글이 없음 ============ -->
+<section class="screen" id="s02">
+  <div class="screen-h"><span class="id">S-02</span><h2>글이 없음</h2><span class="route">/blog</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">공개한 글 0건</div>
+      <div class="empty"><div class="ic"></div>아직 글이 없습니다.</div>
+      <div class="help">제목 BLOG 는 그대로 둔다. 필터는 그리지 않는다</div>
+    </div>
+    <div class="state">
+      <div class="lab">조건에 맞는 글 0건</div>
+      <div class="empty"><div class="ic"></div>조건에 맞는 글이 없습니다.</div>
+      <div class="help">필터는 그대로 둔다. 문구는 <code>role="status"</code> 로 알린다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-03 글 상세 ============ -->
+<section class="screen" id="s03">
+  <div class="screen-h"><span class="id">S-03</span><h2>글 상세</h2><span class="route">/blog/[id]</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="pf-sec rel"><span class="pf-lab">back</span><span class="m abs">1</span>
+        <div class="row"><span class="btn ghost">← All Posts</span></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">head</span><span class="m abs">2</span>
+        <div class="pf-stack"><div class="row"><span class="pf-chip">portfolio</span><span class="muted small">2026.12.08</span></div><span class="pf-display">라우트 핸들러에서 updateTag 를 부르면 오류가 난다</span><span class="muted">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">body · Tiptap</span><span class="m abs">3</span>
+        <div class="pf-panel pf-stack"><b>문제</b><span class="pf-line"></span><b>원인</b><span class="pf-line"></span><b>해결</b><span class="pf-line"></span><b>배운 점</b><span class="pf-line"></span></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">pager</span><span class="m abs">4</span>
+        <div class="row"><span class="btn">← 이전 글</span><span class="sp"></span><span class="btn">다음 글 →</span></div>
+      </div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>All Posts</b><p>필터를 고르지 않은 <a href="#s01">S-01</a> 로 간다</p></div></li>
+      <li><span class="m">2</span><div><b>PostDetail</b> <code>features/postDetail</code><p>출처 · 작성일 · 제목(<code>h1</code>) · 요약 · 태그. 태그가 없으면 태그 줄을 그리지 않는다. 작성일은 <code>time</code> 요소</p></div></li>
+      <li><span class="m">3</span><div><b>TiptapViewer</b> <code>shared/ui/tiptapViewer</code><p>정제해 저장한 HTML 을 Panel 안에 그린다. 절은 <code>h2</code>. 순서는 README 「상세」. 이미지는 없다. 처음 여는 글은 이 자리에 로고 로더가 먼저 보인다</p></div></li>
+      <li><span class="m">4</span><div><b>PostPager</b> <code>features/postDetail</code><p>목록의 순서를 따른다. 첫 글에는 이전 글, 마지막 글에는 다음 글이 없다. 둘 다 없으면 그리지 않는다. 좁은 화면에서는 세로로 쌓는다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+<!-- ============ S-04 찾을 수 없음 ============ -->
+<section class="screen" id="s04">
+  <div class="screen-h"><span class="id">S-04</span><h2>찾을 수 없음</h2><span class="route">/blog/[id]</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">없는 id · 숨긴 글의 id</div>
+      <div class="empty"><div class="ic"></div>찾을 수 없음 화면</div>
+      <div class="help">화면은 찾을 수 없음 와이어프레임(../not-found/wireframe.html)이 갖는다. 헤더와 푸터는 그대로 둔다. 숨긴 글과 없는 글을 구분하지 않는다</div>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

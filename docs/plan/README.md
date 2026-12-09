@@ -18,6 +18,7 @@ Kozipsa(`admin-next/apps/kozipsa/docs/plan/`)의 기획 체계를 가져왔다.(
 | 소개 (`/about`)               | [about/](./about/README.md)         |
 | 제작 과정 (`/colophon`)       | [colophon/](./colophon/README.md)   |
 | 방명록 (`/guestbook`)         | [guestbook/](./guestbook/README.md) |
+| 블로그 목록 · 상세 (`/blog`)  | [blog/](./blog/README.md)           |
 | 찾을 수 없음 (404)            | [not-found/](./not-found/README.md) |
 
 **관리 화면의 기획은 공개 화면과 따로 둔다.**(2026-11-12 사용자 결정)
@@ -32,6 +33,7 @@ Kozipsa(`admin-next/apps/kozipsa/docs/plan/`)의 기획 체계를 가져왔다.(
 | 경력 관리 (`/admin/experiences`)   | [admin/experiences/](./admin/experiences/README.md) |
 | 제작 과정 관리 (`/admin/colophon`) | [admin/colophon/](./admin/colophon/README.md)       |
 | 방명록 관리 (`/admin/guestbook`)   | [admin/guestbook/](./admin/guestbook/README.md)     |
+| 블로그 관리 (`/admin/posts`)       | [admin/posts/](./admin/posts/README.md)             |
 
 **와이어프레임은 [index.html](./index.html) 한 곳에서 모두 본다.**
 왼쪽 메뉴에 기획 문서마다 스코프(`작업 > 목록 · 상세`)와 라우트가 있고, 누르면 오른쪽에 그 와이어프레임이 열린다.
@@ -131,7 +133,7 @@ Kozipsa 의 Vercel 배포 워크플로는 가져오지 않았다.
 | 검토 필요 사항     | `No · 항목 · 기획안 · 확인 대상` 4열 표                     |
 
 **「페이지 위치」 표는 `구역` · `페이지명` · `라우트` · `들어오는 곳` 4개 행으로 구성한다.**
-`scripts/build-plan-index.mjs` 가 앞의 3개로 뷰어의 스코프를 만든다. 구역은 `메인` · `작업` · `소개` · `공통` · `관리` 중 하나다.(근거: `docs/commit.md` 「영역」)
+`scripts/build-plan-index.mjs` 가 앞의 3개로 뷰어의 스코프를 만든다. 구역은 `메인` · `작업` · `소개` · `블로그` · `공통` · `관리` 중 하나다.(근거: `docs/commit.md` 「영역」, `블로그` 는 2026-12-08 사용자 결정)
 
 **모션은 `docs/motion.md` 의 토큰 이름으로 적는다.** `DURATION.slow` · `EASE.enter` 처럼 쓴다. 숫자로 적지 않는다.(근거: `docs/motion.md` 원칙 2)
 
