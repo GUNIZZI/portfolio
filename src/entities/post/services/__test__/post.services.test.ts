@@ -5,6 +5,7 @@ import {
     createPost,
     createPostFromForm,
     deletePost,
+    discardPostImage,
     getPost,
     getPostAdminPage,
     getPostEditor,
@@ -22,10 +23,13 @@ import {
 
 const repository = vi.hoisted(() => ({
     getPostList: vi.fn<PostRepository['getPostList']>(),
+    getPost: vi.fn<PostRepository['getPost']>(),
     createPost: vi.fn<PostRepository['createPost']>(),
     updatePost: vi.fn<PostRepository['updatePost']>(),
     updatePostPublished: vi.fn<PostRepository['updatePostPublished']>(),
     deletePost: vi.fn<PostRepository['deletePost']>(),
+    createImageUploadToken: vi.fn<PostRepository['createImageUploadToken']>(),
+    deleteImage: vi.fn<PostRepository['deleteImage']>(),
 }));
 const env = vi.hoisted(() => ({ POST_API_TOKEN: undefined as string | undefined }));
 
@@ -37,6 +41,11 @@ beforeEach(() => {
     vi.resetAllMocks();
     env.POST_API_TOKEN = undefined;
 });
+
+const SRC_A = 'https://abc.public.blob.vercel-storage.com/posts/a.webp';
+const SRC_B = 'https://abc.public.blob.vercel-storage.com/posts/b.webp';
+const IMG_A = `<img src="${SRC_A}" alt="가" width="10" height="10" />`;
+const IMG_B = `<img src="${SRC_B}" alt="나" width="10" height="10" />`;
 
 const BASE: PostResponse = {
     id: 'a',
@@ -192,13 +201,18 @@ describe('sanitizePostBody', () => {
         expect(sanitizePostBody(body)).toBe(body);
     });
 
-    it('스크립트 · 이미지 · 이벤트 속성 · javascript 주소를 걷어 낸다', () => {
+    it('이미지 저장소의 이미지는 남긴다', () => {
+        expect(sanitizePostBody(`<p>글</p>${IMG_A}`)).toBe(`<p>글</p>${IMG_A}`);
+        expect(sanitizePostBody(IMG_A)).toBe(IMG_A);
+    });
+
+    it('스크립트 · 다른 곳의 이미지 · 이벤트 속성 · javascript 주소를 걷어 낸다', () => {
         const body =
             '<p onclick="x()">글</p><script>alert(1)</script><img src="https://a.com/a.png" /><a href="javascript:x()">링크</a>';
         expect(sanitizePostBody(body)).toBe('<p>글</p><a>링크</a>');
     });
 
-    it('글자가 남지 않으면 null 이다', () => {
+    it('글자도 이미지도 남지 않으면 null 이다', () => {
         expect(sanitizePostBody('<p></p>')).toBeNull();
         expect(sanitizePostBody('<img src="https://a.com/a.png" />')).toBeNull();
     });
@@ -332,6 +346,7 @@ describe('글 바꾸기', () => {
     const CONTENT = { ...DRAFT, published: true };
 
     it('검증하고 정제한 내용으로 고친다', async () => {
+        repository.getPost.mockResolvedValue(BASE);
         repository.updatePost.mockResolvedValue(true);
         expect(await updatePost('a', CONTENT)).toBe(POST_SAVE_STATUS.SAVED);
         expect(repository.updatePost).toHaveBeenCalledWith('a', {
@@ -350,7 +365,26 @@ describe('글 바꾸기', () => {
         expect(repository.updatePost).not.toHaveBeenCalled();
     });
 
+    it('본문에서 뺀 이미지는 이미지 저장소에서 지운다', async () => {
+        repository.getPost.mockResolvedValue({ ...BASE, body: `<p>글</p>${IMG_A}${IMG_B}` });
+        repository.updatePost.mockResolvedValue(true);
+        expect(await updatePost('a', { ...CONTENT, body: `<p>글</p>${IMG_A}` })).toBe(
+            POST_SAVE_STATUS.SAVED,
+        );
+        expect(repository.deleteImage).toHaveBeenCalledTimes(1);
+        expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+
+    it('이미지를 지우지 못해도 저장한 것으로 본다', async () => {
+        repository.getPost.mockResolvedValue({ ...BASE, body: `<p>글</p>${IMG_A}` });
+        repository.updatePost.mockResolvedValue(true);
+        repository.deleteImage.mockRejectedValue(new Error('저장소 오류'));
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        expect(await updatePost('a', CONTENT)).toBe(POST_SAVE_STATUS.SAVED);
+    });
+
     it('글이 없으면 NOT_FOUND 다', async () => {
+        repository.getPost.mockResolvedValue(null);
         repository.updatePost.mockResolvedValue(false);
         repository.updatePostPublished.mockResolvedValue(false);
         repository.deletePost.mockResolvedValue(false);
@@ -359,11 +393,30 @@ describe('글 바꾸기', () => {
         expect(await deletePost('nope')).toBe(POST_SAVE_STATUS.NOT_FOUND);
     });
 
-    it('공개 여부를 바꾸고, 지운다', async () => {
+    it('공개 여부를 바꾸고, 지운다. 지운 글의 이미지도 지운다', async () => {
+        repository.getPost.mockResolvedValue({ ...BASE, body: `<p>글</p>${IMG_A}${IMG_B}` });
         repository.updatePostPublished.mockResolvedValue(true);
         repository.deletePost.mockResolvedValue(true);
         expect(await setPostPublished('a', false)).toBe(POST_SAVE_STATUS.SAVED);
         expect(repository.updatePostPublished).toHaveBeenCalledWith('a', false);
         expect(await deletePost('a')).toBe(POST_SAVE_STATUS.SAVED);
+        expect(repository.deleteImage).toHaveBeenCalledWith(SRC_A);
+        expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+});
+
+describe('discardPostImage', () => {
+    it('저장하지 않은 본문의 이미지 파일을 지운다', async () => {
+        repository.getPostList.mockResolvedValue([{ ...BASE, body: `<p>글</p>${IMG_B}` }]);
+        expect(await discardPostImage(SRC_A)).toBe(POST_SAVE_STATUS.SAVED);
+        expect(repository.deleteImage).toHaveBeenCalledWith(SRC_A);
+    });
+
+    it('저장된 글이 본문에 쓰는 파일과 이미지 저장소의 주소가 아닌 것은 지우지 않는다', async () => {
+        repository.getPostList.mockResolvedValue([{ ...BASE, body: `<p>글</p>${IMG_A}` }]);
+        expect(await discardPostImage(SRC_A)).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await discardPostImage('https://example.com/a.png')).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await discardPostImage(undefined)).toBe(POST_SAVE_STATUS.INVALID);
+        expect(repository.deleteImage).not.toHaveBeenCalled();
     });
 });

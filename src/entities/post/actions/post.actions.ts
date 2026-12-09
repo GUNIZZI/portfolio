@@ -9,6 +9,7 @@ import { POST_SAVE_STATUS, type PostSaveStatus } from '../model/post.types';
 import {
     createPostFromForm,
     deletePost,
+    discardPostImage,
     setPostPublished,
     updatePost,
 } from '../services/post.services';
@@ -68,4 +69,18 @@ export async function setPostPublishedAction(
  */
 export async function deletePostAction(id: string): Promise<PostSaveStatus> {
     return runChange(() => deletePost(id));
+}
+
+/**
+ * 올려 두고 저장하지 않은 본문의 이미지 파일을 지운다. 글의 내용은 바뀌지 않아 캐시를 지우지 않는다
+ * @param src - 지울 파일의 주소. 서버에서 다시 검증하므로 타입을 믿지 않는다
+ */
+export async function discardPostImageAction(src: unknown): Promise<PostSaveStatus> {
+    await requireSession();
+    try {
+        return await discardPostImage(src);
+    } catch (error) {
+        console.error(error);
+        return POST_SAVE_STATUS.FAILED;
+    }
 }

@@ -6,6 +6,7 @@ import { timingSafeEqual } from 'node:crypto';
 import sanitizeHtml from 'sanitize-html';
 
 import { toUpdatedAtText } from '@/shared/util/dateText';
+import { isStoredImageSrc } from '@/shared/util/image';
 import { getServerEnv } from '@/shared/util/serverEnv';
 
 import { POST_ADMIN_PAGE_SIZE, POST_CACHE_TAG, POST_FIELD_ERROR } from '../model/post.constants';
@@ -29,7 +30,7 @@ import {
     type PostSaveStatus,
     type PostStatusFilter,
 } from '../model/post.types';
-import { postRepository } from '../repositories/post.repositories';
+import { type PostImageUploadResponse, postRepository } from '../repositories/post.repositories';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul',
@@ -227,9 +228,9 @@ export async function getPostEditor(id: string): Promise<PostEditorData | null> 
 }
 
 /**
- * 본문에 남기는 태그. 관리 화면의 에디터가 내는 서식에서 이미지를 뺀 것이다.
- * 프로젝트 본문의 목록(src/entities/project/services/project.services.ts 의 BODY_ALLOWED_TAGS)과 맞춘다.
- * 이미지는 받지 않는다.(docs/plan/admin/posts/README.md 「등록 API」)
+ * 본문에 남기는 태그. 관리 화면의 에디터가 내는 서식이다.(src/shared/ui/tiptapEditor/TiptapEditor.tsx)
+ * 프로젝트 본문의 목록(src/entities/project/services/project.services.ts 의 BODY_ALLOWED_TAGS)과 같다.
+ * 이미지도 남긴다. 에디터를 쓰는 곳은 어디서나 이미지를 올린다.(2026-12-09 사용자 결정)
  */
 const BODY_ALLOWED_TAGS = [
     'h2',
@@ -248,6 +249,7 @@ const BODY_ALLOWED_TAGS = [
     'ol',
     'li',
     'a',
+    'img',
     'table',
     'tbody',
     'tr',
@@ -256,9 +258,30 @@ const BODY_ALLOWED_TAGS = [
 ];
 
 /**
- * 본문을 정제한다. 에디터의 서식 태그만 남기고, 링크는 http · https · mailto 주소만 남긴다
+ * 본문에 든 이미지의 주소. 정제한 본문에서 읽는다. 이미지 저장소의 주소만 낸다
+ * @param body - 저장된 본문
+ */
+export function toBodyImageList(body: string): string[] {
+    const list: string[] = [];
+    sanitizeHtml(body, {
+        allowedTags: ['img'],
+        allowedAttributes: { img: ['src'] },
+        exclusiveFilter: (frame) => {
+            const src = frame.attribs['src'];
+            if (frame.tag === 'img' && src && isStoredImageSrc(src)) {
+                list.push(src);
+            }
+            return false;
+        },
+    });
+    return [...new Set(list)];
+}
+
+/**
+ * 본문을 정제한다. 에디터의 서식 태그만 남기고, 링크는 http · https · mailto 주소만 남긴다.
+ * 이미지는 이미지 저장소의 주소만 남긴다. 등록 API 로 받은 글도 같다
  * @param body - 받은 본문 HTML
- * @returns 정제한 HTML. 글자가 남지 않으면 null
+ * @returns 정제한 HTML. 글자도 이미지도 남지 않으면 null
  */
 export function sanitizePostBody(body: string): string | null {
     const sanitized = sanitizeHtml(body, {
@@ -266,13 +289,15 @@ export function sanitizePostBody(body: string): string | null {
         allowedAttributes: {
             a: ['href', 'target', 'rel'],
             ol: ['start'],
+            img: ['src', 'alt', 'width', 'height'],
             th: ['colspan', 'rowspan'],
             td: ['colspan', 'rowspan'],
         },
         allowedSchemes: ['http', 'https', 'mailto'],
+        exclusiveFilter: (frame) => frame.tag === 'img' && !isStoredImageSrc(frame.attribs['src']),
     }).trim();
     const text = sanitizeHtml(sanitized, { allowedTags: [], allowedAttributes: {} }).trim();
-    return text === '' ? null : sanitized;
+    return text === '' && !sanitized.includes('<img') ? null : sanitized;
 }
 
 /**
@@ -332,7 +357,19 @@ export async function createPostFromForm(content: unknown): Promise<PostSaveStat
 }
 
 /**
- * 글 1건을 검증하고 고친다
+ * 쓰지 않게 된 본문의 이미지 파일을 지운다. 지우지 못해도 던지지 않는다.
+ * 문서는 이미 바뀌었고, 남은 파일은 화면에 나오지 않는다
+ */
+async function removeImage(src: string): Promise<void> {
+    try {
+        await postRepository.deleteImage(src);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+/**
+ * 글 1건을 검증하고 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다
  * @param id - 고칠 글의 id
  * @param content - 폼이 보낸 내용
  */
@@ -345,9 +382,19 @@ export async function updatePost(id: string, content: unknown): Promise<PostSave
     if (body === null) {
         return POST_SAVE_STATUS.INVALID;
     }
+    const previous = await postRepository.getPost(id);
+    if (!previous) {
+        return POST_SAVE_STATUS.NOT_FOUND;
+    }
     const next: PostContentType = { ...parsed.data, body };
     const isUpdated = await postRepository.updatePost(id, next);
-    return isUpdated ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+    if (!isUpdated) {
+        return POST_SAVE_STATUS.NOT_FOUND;
+    }
+    const kept = toBodyImageList(body);
+    const dropped = toBodyImageList(previous.body).filter((src) => !kept.includes(src));
+    await Promise.all(dropped.map(removeImage));
+    return POST_SAVE_STATUS.SAVED;
 }
 
 /**
@@ -361,10 +408,47 @@ export async function setPostPublished(id: string, isPublished: boolean): Promis
 }
 
 /**
- * 글 1건을 지운다. 되돌릴 수 없다
+ * 글 1건을 지운다. 되돌릴 수 없다. 본문의 이미지도 이미지 저장소에서 지운다
  * @param id - 지울 글의 id
  */
 export async function deletePost(id: string): Promise<PostSaveStatus> {
+    const previous = await postRepository.getPost(id);
+    if (!previous) {
+        return POST_SAVE_STATUS.NOT_FOUND;
+    }
     const isDeleted = await postRepository.deletePost(id);
-    return isDeleted ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+    if (!isDeleted) {
+        return POST_SAVE_STATUS.NOT_FOUND;
+    }
+    await Promise.all(toBodyImageList(previous.body).map(removeImage));
+    return POST_SAVE_STATUS.SAVED;
+}
+
+/**
+ * 브라우저가 이미지 저장소에 본문의 이미지를 바로 올릴 수 있게 토큰을 만든다
+ * @param request - 브라우저가 보낸 요청
+ * @param body - 요청의 본문
+ */
+export async function createPostImageUploadToken(
+    request: Request,
+    body: unknown,
+): Promise<PostImageUploadResponse> {
+    return postRepository.createImageUploadToken(request, body);
+}
+
+/**
+ * 올려 두고 저장하지 않은 본문의 이미지 파일을 지운다. 저장된 글이 본문에 쓰는 파일은 지우지 않는다.
+ * 그런 파일은 글을 고치거나 지울 때 함께 지운다
+ * @param src - 지울 파일의 주소
+ */
+export async function discardPostImage(src: unknown): Promise<PostSaveStatus> {
+    if (typeof src !== 'string' || !isStoredImageSrc(src)) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const list = await postRepository.getPostList();
+    if (list.some((post) => toBodyImageList(post.body).includes(src))) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    await postRepository.deleteImage(src);
+    return POST_SAVE_STATUS.SAVED;
 }

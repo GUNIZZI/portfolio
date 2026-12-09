@@ -4,6 +4,9 @@ export const POST_COLLECTION = 'posts';
 /** 글의 캐시 태그. 등록하거나 바꾸거나 지우면 이 태그의 캐시를 지운다 */
 export const POST_CACHE_TAG = 'posts';
 
+/** 이미지 저장소에서 본문의 이미지를 두는 폴더 */
+export const POST_IMAGE_FOLDER = 'posts';
+
 /** 관리 화면의 목록이 한 페이지에 그리는 건수.(docs/plan/admin/posts/README.md 「목록」) */
 export const POST_ADMIN_PAGE_SIZE = 20;
 

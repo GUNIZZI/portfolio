@@ -1,7 +1,7 @@
 # TiptapEditor
 
 Tiptap 으로 본문을 쓰는 에디터다. 내는 값은 HTML 이다.(`TiptapEditor.tsx`, 2026-11-19 사용자 결정, `docs/plan/admin/README.md` 요구사항 12 · 32)
-관리 화면의 프로젝트 폼이 케이스 스터디 본문에 쓴다.(`src/features/projectEditor/ui/ProjectForm.tsx`)
+관리 화면의 프로젝트 폼과 글 폼이 본문에 쓴다.(`src/features/projectEditor/ui/ProjectForm.tsx` · `src/features/postManager/ui/PostForm.tsx`)
 쓴 본문을 읽는 화면은 `TiptapViewer` 다.(`src/shared/ui/tiptapViewer/TiptapViewer.md`)
 
 | prop            | 값                                                                   | 기본 |
@@ -39,7 +39,8 @@ react-hook-form 에서는 `Controller` 로 잇는다.(`src/features/projectEdito
 | 표        | `table` > `tbody` > `tr` > `th` · `td` |
 
 - **이미지와 표를 받는다.**(`docs/plan/admin/README.md` 요구사항 35)
-- **이미지를 올리는 일은 이 컴포넌트가 하지 않는다.** `onImageUpload` 가 올리고, 이 컴포넌트는 낸 주소를 본문에 넣는다. `onImageUpload` 를 넘기지 않으면 이미지 버튼을 그리지 않는다. 올리지 못한 이유는 부르는 쪽이 알린다.(`src/features/projectEditor/ui/ProjectForm.tsx`)
+- **이미지를 올리는 일은 이 컴포넌트가 하지 않는다.** `onImageUpload` 가 올리고, 이 컴포넌트는 낸 주소를 본문에 넣는다. 올리지 못한 이유는 부르는 쪽이 알린다.(`src/features/projectEditor/ui/ProjectForm.tsx`)
+- **쓰는 곳은 어디서나 `onImageUpload` 를 넘긴다.** 이미지를 받는 곳과 받지 않는 곳을 나누지 않는다.(2026-12-09 사용자 결정) 올리는 함수는 `useImageUpload` 가 낸다.(`src/shared/util/useImageUpload.ts`) 넘기지 않으면 이미지 버튼을 그리지 않는다.
 - 이미지를 고르면 도구 줄 아래에 대체 텍스트 입력이 펼쳐진다.
 - 표 버튼은 3줄 3칸의 표를 넣는다. 첫 줄은 머리 줄이다. 표 안에 커서가 있으면 도구 줄 아래에 줄 · 칸을 더하고 지우는 버튼이 펼쳐진다.(`TiptapEditor.tsx` 의 `TABLE_INITIAL`)
 - 칸의 폭은 끌어서 바꾸지 않는다. 읽는 화면의 CSS 가 고르게 나눈다.(`src/shared/ui/tiptapViewer/tiptapContent.css`)

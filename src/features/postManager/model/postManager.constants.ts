@@ -1,3 +1,4 @@
+import { POST_IMAGE_FOLDER } from '@/entities/post/model/post.constants';
 import { POST_STATUS_FILTER, type PostStatusFilter } from '@/entities/post/model/post.types';
 
 /** 블로그 관리 화면의 주소 */
@@ -5,6 +6,12 @@ export const POST_MANAGER_ROUTE = '/admin/posts';
 
 /** 글 등록 화면의 주소 */
 export const POST_NEW_ROUTE = `${POST_MANAGER_ROUTE}/new`;
+
+/** 본문의 이미지를 올릴 곳. 권한을 받는 주소와 저장소의 폴더다.(src/app/admin/api/post-images/route.ts) */
+export const IMAGE_UPLOAD_TARGET = {
+    uploadUrl: '/admin/api/post-images',
+    folder: POST_IMAGE_FOLDER,
+} as const;
 
 /** 글 수정 화면의 주소 */
 export function toEditHref(id: string): string {

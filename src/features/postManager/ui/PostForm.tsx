@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useState, useTransition } from 'react';
+import { useId, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -9,7 +9,11 @@ import { Save } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-import { createPostAction, updatePostAction } from '@/entities/post/actions/post.actions';
+import {
+    createPostAction,
+    discardPostImageAction,
+    updatePostAction,
+} from '@/entities/post/actions/post.actions';
 import { PostContentSchema, type PostContentType } from '@/entities/post/model/post.schemas';
 import { POST_SAVE_STATUS, type PostEditorData } from '@/entities/post/model/post.types';
 import { Button } from '@/shared/ui/button/button';
@@ -21,8 +25,14 @@ import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import TiptapEditor from '@/shared/ui/tiptapEditor/TiptapEditor';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { IMAGE_ACCEPT, type UploadedImage } from '@/shared/util/image';
+import { useImageUpload } from '@/shared/util/useImageUpload';
 
-import { MANAGER_MESSAGE, POST_MANAGER_ROUTE } from '../model/postManager.constants';
+import {
+    IMAGE_UPLOAD_TARGET,
+    MANAGER_MESSAGE,
+    POST_MANAGER_ROUTE,
+} from '../model/postManager.constants';
 import PostDeleteButton from './PostDeleteButton';
 
 /** 폼이 갖는 값. 저장할 내용과 같은 모양이다. 스키마가 앞뒤 공백을 떼고 겹친 태그를 줄인다 */
@@ -71,21 +81,40 @@ function PostFormBody({ post }: OwnProps) {
         mode: 'all',
         defaultValues: initial,
     });
+    /** 본문에 넣는 이미지. 에디터의 이미지 버튼이 부른다 */
+    const bodyUpload = useImageUpload(IMAGE_UPLOAD_TARGET);
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
     const toast = useToast();
     const formId = useId();
 
-    // 화면을 떠나면 처음 값으로 되돌린다. Next 는 떠난 화면을 지우지 않고 숨겨 두어, 그대로 두면 다시 왔을 때 입력이 남아 있다.
+    /**
+     * 이 화면에서 본문에 올린 이미지의 주소. 화면을 떠날 때 모두 지워 달라고 보낸다.
+     * 저장한 글이 쓰는 파일은 서버가 지우지 않는다. 저장하지 않았거나 본문에서 뺀 파일만 지워진다.
+     * (docs/plan/admin/posts/README.md 요구사항 10, discardPostImage)
+     */
+    const uploadedImagesRef = useRef<string[]>([]);
+
+    /** 본문의 이미지를 올리고 주소를 적어 둔다 */
+    async function uploadBodyImage(file: File): Promise<UploadedImage | null> {
+        const uploaded = await bodyUpload.uploadImage(file);
+        if (uploaded) uploadedImagesRef.current.push(uploaded.src);
+        return uploaded;
+    }
+
+    // 화면을 떠나면 처음 값으로 되돌리고, 올려 두고 쓰지 않은 본문 이미지를 지운다. Next 는 떠난 화면을 지우지 않고 숨겨 두어, 그대로 두면 다시 왔을 때 입력이 남아 있다.
     // (node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md 「Forms, inputs, and state」)
     useLayoutEffect(
         () => () => {
+            const list = uploadedImagesRef.current;
+            uploadedImagesRef.current = [];
+            for (const src of list) void discardPostImageAction(src);
             reset(initial);
         },
         [reset, initial],
     );
 
-    const isBlocked = !isDirty || !isValid;
+    const isBlocked = !isDirty || !isValid || bodyUpload.isUploading;
 
     /** 스키마를 통과한 내용을 받는다 */
     function hndlValid(content: PostContentType) {
@@ -185,7 +214,6 @@ function PostFormBody({ post }: OwnProps) {
                             입력한 내용은 블로그의 글 상세에 표시됩니다.
                         </span>
                     </h3>
-                    {/* 이미지는 받지 않아 올리는 함수를 넘기지 않는다. 에디터가 이미지 버튼을 그리지 않는다 */}
                     <Controller
                         control={control}
                         name="body"
@@ -195,11 +223,13 @@ function PostFormBody({ post }: OwnProps) {
                                 value={field.value}
                                 onChange={field.onChange}
                                 onBlur={field.onBlur}
+                                onImageUpload={uploadBodyImage}
+                                imageAccept={IMAGE_ACCEPT}
                                 className="h-100 md:h-150"
                             />
                         )}
                     />
-                    <FieldError>{errors.body?.message}</FieldError>
+                    <FieldError>{errors.body?.message ?? bodyUpload.error}</FieldError>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 py-5">
                     {post ? (

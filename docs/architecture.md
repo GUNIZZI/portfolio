@@ -186,9 +186,11 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 폼이 다루지 않는 항목(순서 · 등록 시각)이 있는 문서는 통째로 바꾸지 않고 폼의 항목만 바꾼다. 비운 선택 항목은 항목째로 지운다.(`src/entities/project/repositories/project.repositories.ts` 의 `updateProject`)
 - 에디터로 받은 HTML 은 `services` 가 저장하기 전에 정제한다. 읽는 화면은 정제하지 않는다.(`src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`, `src/shared/ui/tiptapViewer/TiptapViewer.md`)
 
-이미지는 Vercel Blob 에 둔다. 부르는 곳은 같은 `repositories` 다.(`src/entities/project/repositories/project.repositories.ts`)
+이미지는 Vercel Blob 에 둔다. 부르는 곳은 같은 `repositories` 다.(`src/entities/project/repositories/project.repositories.ts` · `src/entities/post/repositories/post.repositories.ts`)
 
-- 파일은 브라우저가 긴 변 1000px 이하로 줄여 저장소에 바로 올린다. 서버는 형식과 크기의 제한을 넣은 토큰만 내준다. 서버를 거치면 요청 크기 제한(4.5MB)에 걸려 5MB 를 받지 못한다.(`src/shared/util/useImageUpload.ts`, `src/app/admin/api/project-images/route.ts`)
+- 파일은 브라우저가 긴 변 1000px 이하로 줄여 저장소에 바로 올린다. 서버는 형식과 크기의 제한을 넣은 토큰만 내준다. 서버를 거치면 요청 크기 제한(4.5MB)에 걸려 5MB 를 받지 못한다.(`src/shared/util/useImageUpload.ts`, `src/app/admin/api/project-images/route.ts` · `src/app/admin/api/post-images/route.ts`)
+- **에디터를 쓰는 곳은 어디서나 이미지를 올린다.**(2026-12-09 사용자 결정) 형식 · 크기의 제한과 올리는 훅은 `shared/util` 에 하나만 둔다. 폼은 올릴 곳(권한을 받는 주소와 폴더)만 넘긴다.(`src/shared/util/image.ts` 의 `IMAGE_RULE`, `src/features/projectEditor/model/projectEditor.constants.ts` · `src/features/postManager/model/postManager.constants.ts` 의 `IMAGE_UPLOAD_TARGET`)
+- 권한을 내주는 라우트와 파일을 지우는 일은 entity 마다 둔다. entity 끼리 import 하지 않는다.
 - 문서가 가리키지 않게 된 파일은 `services` 가 지운다. 썸네일을 바꾸거나 프로젝트를 지울 때, 올려 두고 저장하지 않고 나갈 때다.(`src/entities/project/services/project.services.ts`)
 - 서버가 저장소를 부를 때 환경 변수 `BLOB_READ_WRITE_TOKEN` 을 쓴다. `@vercel/blob` 이 읽는다. 빌드할 때는 쓰지 않는다.
 - 이미지의 주소는 `next.config.ts` 의 `images.remotePatterns` 에 허용해 둔다.
@@ -281,8 +283,8 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 - **글은 2가지 길로 등록한다.** 작성 스킬(`/blog-write`)이 등록 API 로 보내거나, 관리 화면의 글 등록 폼에서 직접 쓴다.(2026-12-09 사용자 결정, `createPostFromForm`) 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
-- **등록한 글은 언제나 숨김이다.** `repositories` 가 `published` 를 거짓으로 적는다. 요청은 공개 여부를 정할 수 없다.(`createPost`)
-- 본문은 저장하기 전에 정제한다. 프로젝트 본문의 태그에서 이미지를 뺀 것만 남긴다.(`sanitizePostBody`)
+- **등록 API 로 받은 글은 언제나 숨김이다.** `services` 가 공개 여부를 거짓으로 넘긴다. 요청은 공개 여부를 정할 수 없다.(`createPost`) 관리 화면의 등록 폼은 고른 공개 여부로 저장한다.
+- 본문은 저장하기 전에 정제한다. 프로젝트 본문과 같은 태그를 남긴다. 이미지는 이미지 저장소의 주소만 남긴다. 등록 API 로 받은 글도 같다.(`sanitizePostBody`)
 - 등록 API 는 `revalidateTag` 로 캐시를 지운다. 라우트에서는 `updateTag` 를 부를 수 없다. 서버 액션은 다른 entity 처럼 `updateTag` 를 쓴다.(`src/app/api/posts/route.ts` · `src/entities/post/actions/post.actions.ts`)
 - 순서는 등록한 시각이 늦은 것부터다. `services` 가 놓는다.(`sortPostList`)
 - 관리 화면의 목록은 캐시한 글 전체에서 탭과 페이지에 맞는 것을 고른다. 저장소에 따로 묻지 않아 복합 색인이 필요 없다.(`getPostAdminPage`)
@@ -305,7 +307,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
 - widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` 이다.
-- `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 이미지만 다르다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
+- `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
 - 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
