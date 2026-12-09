@@ -28,7 +28,7 @@ import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import TiptapEditor from '@/shared/ui/tiptapEditor/TiptapEditor';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
-import { IMAGE_ACCEPT } from '@/shared/util/image';
+import { IMAGE_ACCEPT, type UploadedImage } from '@/shared/util/image';
 import { useImageUpload } from '@/shared/util/useImageUpload';
 
 import {
@@ -109,7 +109,21 @@ function ProjectFormBody({ project }: OwnProps) {
         void discardProjectImageAction(src);
     }
 
-    // 화면을 떠나면 처음 값으로 되돌리고, 저장하지 않은 썸네일을 지운다.
+    /**
+     * 이 화면에서 본문에 올린 이미지의 주소. 화면을 떠날 때 모두 지워 달라고 보낸다.
+     * 저장한 프로젝트가 쓰는 파일은 서버가 지우지 않는다. 저장하지 않았거나 본문에서 뺀 파일만 지워진다.
+     * (docs/plan/admin/README.md 「등록 · 수정」, discardProjectImage)
+     */
+    const uploadedBodyImagesRef = useRef<string[]>([]);
+
+    /** 본문의 이미지를 올리고 주소를 적어 둔다 */
+    async function uploadBodyImage(file: File): Promise<UploadedImage | null> {
+        const uploaded = await bodyUpload.uploadImage(file);
+        if (uploaded) uploadedBodyImagesRef.current.push(uploaded.src);
+        return uploaded;
+    }
+
+    // 화면을 떠나면 처음 값으로 되돌리고, 저장하지 않은 썸네일과 본문 이미지를 지운다.
     // Next 는 떠난 화면을 지우지 않고 숨겨 두어, 그대로 두면 다시 왔을 때 입력이 남아 있다.
     // (node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md 「Forms, inputs, and state」)
     useLayoutEffect(
@@ -117,6 +131,9 @@ function ProjectFormBody({ project }: OwnProps) {
             const src = pendingImageRef.current;
             pendingImageRef.current = null;
             if (src) void discardProjectImageAction(src);
+            const list = uploadedBodyImagesRef.current;
+            uploadedBodyImagesRef.current = [];
+            for (const bodySrc of list) void discardProjectImageAction(bodySrc);
             reset(initial);
         },
         [reset, initial],
@@ -330,7 +347,7 @@ function ProjectFormBody({ project }: OwnProps) {
                                     value={field.value}
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
-                                    onImageUpload={bodyUpload.uploadImage}
+                                    onImageUpload={uploadBodyImage}
                                     imageAccept={IMAGE_ACCEPT}
                                     className="h-100 md:h-150"
                                 />

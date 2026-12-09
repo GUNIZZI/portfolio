@@ -158,6 +158,7 @@
 - 본문은 저장할 때 서버에서 정제한다. 에디터가 내는 서식의 태그만 남긴다. 읽는 화면은 정제하지 않는다.(제안, `src/shared/ui/tiptapViewer/TiptapViewer.md` 「자주 하는 실수」)
 - **본문의 이미지는 썸네일과 같은 방식으로 올린다.** 형식 · 크기의 제한과 줄이는 크기가 같고, 이미지 저장소의 주소만 저장한다.(`src/shared/util/useImageUpload.ts`, `src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`)
     - 본문에서 뺀 이미지의 파일은 저장할 때 지우고, 프로젝트를 지우면 본문 이미지의 파일도 함께 지운다.(`src/entities/project/services/project.services.ts` 의 `updateProject` · `deleteProject`)
+    - 올려 두고 쓰지 않은 본문 이미지는 화면을 나갈 때 지운다. 저장하지 않고 취소했거나, 올린 뒤 본문에서 빼고 저장했을 때다. 썸네일과 같다.(2026-12-09 사용자 결정, `src/features/projectEditor/ui/ProjectForm.tsx`, `discardProjectImage`)
     - 이미지를 고르면 도구 줄 아래에 대체 텍스트 입력이 나온다.(`src/shared/ui/tiptapEditor/TiptapEditor.tsx`)
 
 **그 밖의 규칙**

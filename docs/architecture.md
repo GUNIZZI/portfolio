@@ -191,7 +191,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 파일은 브라우저가 긴 변 1000px 이하로 줄여 저장소에 바로 올린다. 서버는 형식과 크기의 제한을 넣은 토큰만 내준다. 서버를 거치면 요청 크기 제한(4.5MB)에 걸려 5MB 를 받지 못한다.(`src/shared/util/useImageUpload.ts`, `src/app/admin/api/project-images/route.ts` · `src/app/admin/api/post-images/route.ts`)
 - **에디터를 쓰는 곳은 어디서나 이미지를 올린다.**(2026-12-09 사용자 결정) 형식 · 크기의 제한과 올리는 훅은 `shared/util` 에 하나만 둔다. 폼은 올릴 곳(권한을 받는 주소와 폴더)만 넘긴다.(`src/shared/util/image.ts` 의 `IMAGE_RULE`, `src/features/projectEditor/model/projectEditor.constants.ts` · `src/features/postManager/model/postManager.constants.ts` 의 `IMAGE_UPLOAD_TARGET`)
 - 권한을 내주는 라우트와 파일을 지우는 일은 entity 마다 둔다. entity 끼리 import 하지 않는다.
-- 문서가 가리키지 않게 된 파일은 `services` 가 지운다. 썸네일을 바꾸거나 프로젝트를 지울 때, 올려 두고 저장하지 않고 나갈 때다.(`src/entities/project/services/project.services.ts`)
+- 문서가 가리키지 않게 된 파일은 `services` 가 지운다. 썸네일을 바꾸거나 프로젝트 · 글을 지울 때, 본문에서 이미지를 뺐을 때다. 올려 두고 저장하지 않은 썸네일과 본문 이미지는 화면을 나갈 때 지운다. 화면은 올린 주소를 모두 보내고, `services` 가 저장된 문서가 쓰지 않는 파일만 지운다.(2026-12-09 사용자 결정, `discardProjectImage` · `discardPostImage`)(`src/entities/project/services/project.services.ts` · `src/entities/post/services/post.services.ts`)
 - 서버가 저장소를 부를 때 환경 변수 `BLOB_READ_WRITE_TOKEN` 을 쓴다. `@vercel/blob` 이 읽는다. 빌드할 때는 쓰지 않는다.
 - 이미지의 주소는 `next.config.ts` 의 `images.remotePatterns` 에 허용해 둔다.
 
