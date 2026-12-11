@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
+import { BlogDoodles } from '@/features/blogDoodles';
 import { PostDetail } from '@/features/postDetail';
 import { getPost, getPostIdList } from '@/entities/post/services/post.services';
 import LogoLoader from '@/shared/ui/logoLoader/LogoLoader';
@@ -44,7 +45,9 @@ async function BlogDetailContent({ params }: Pick<PageProps<'/blog/[id]'>, 'para
 export default function BlogDetailPage({ params }: PageProps<'/blog/[id]'>) {
     return (
         <>
-            <Backdrop />
+            <Backdrop>
+                <BlogDoodles page="detail" />
+            </Backdrop>
             <div className="relative z-raised flex flex-1 flex-col">
                 <main className="flex-1">
                     <Suspense fallback={<LogoLoader />}>

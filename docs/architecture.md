@@ -123,7 +123,7 @@ flowchart TD
 
 **배경은 공통과 페이지 전용으로 나눈다.**(2026-11-16 사용자 결정)
 점 무늬와 가장자리 붓 자국은 모든 페이지가 같아 `widgets/backdrop` 에 둔다.
-낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles`, 방명록은 `features/guestbookDoodles`, 블로그 목록은 `features/blogDoodles` 다.
+낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles`, 방명록은 `features/guestbookDoodles`, 블로그는 `features/blogDoodles` 다.
 `app` 의 페이지가 `<Backdrop>` 안에 그 페이지의 낙서를 넣어 조합한다. 배경은 `(site)` 레이아웃의 틀에 기대어 헤더 뒤까지 깔린다. 낙서 하나를 그리는 것은 `shared/ui/doodle` 이다.
 
 ### 3.2 공통 컴포넌트를 두는 곳

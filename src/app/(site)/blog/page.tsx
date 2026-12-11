@@ -18,7 +18,7 @@ export default async function BlogPage() {
     return (
         <>
             <Backdrop>
-                <BlogDoodles />
+                <BlogDoodles page="list" />
             </Backdrop>
             <div className="relative z-raised flex flex-1 flex-col">
                 <main className="flex-1">
