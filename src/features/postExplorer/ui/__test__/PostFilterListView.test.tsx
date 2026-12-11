@@ -16,7 +16,12 @@ function toItem(post: Pick<PostData, 'id' | 'title' | 'source' | 'tags'>): PostF
         dateText: '2026.12.08',
         dateTime: '2026-12-08T01:00:00.000Z',
     };
-    return { id: post.id, source: post.source, tags: post.tags, row: <PostRow post={data} /> };
+    return {
+        id: post.id,
+        source: post.source,
+        tags: post.tags,
+        row: <PostRow post={data} no={1} />,
+    };
 }
 
 const ITEMS = [

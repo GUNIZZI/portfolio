@@ -1,7 +1,7 @@
 # Doodle
 
 붓과 스프레이로 그린 거리 낙서 하나다. 페이지 배경(`widgets/backdrop`)에 놓는다.
-페이지마다 자기 낙서를 따로 갖는다.(2026-11-16 사용자 결정) 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles` 가 쓴다.
+페이지마다 자기 낙서를 따로 갖는다.(2026-11-16 사용자 결정) 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 블로그 목록은 `features/blogDoodles` 가 쓴다.
 
 | prop        | 값                                                         | 기본 |
 | ----------- | ---------------------------------------------------------- | ---- |
@@ -27,3 +27,4 @@
 
 `data-drift` 와 `data-lag` 속성은 `src/widgets/backdrop/Backdrop.tsx` 가 읽는다. 이름을 바꾸면 함께 고친다.
 모양을 더하려면 `DOODLE_SHAPES` 에 한 항목을 더한다. 48×48 칸에 굵은 획(`d`) · 흘러내린 자국(`drips`) · 방울(`dots`)로 그린다.
+`src/features/postExplorer/ui/PostRow.tsx` 도 이 상수로 같은 낙서를 직접 그린다. 모양의 구조나 필터 id 를 바꾸면 함께 고친다.

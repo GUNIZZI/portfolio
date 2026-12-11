@@ -1,4 +1,19 @@
-import { filterPostList, toSelectedOption, toSourceList, toTagList } from '../postExplorer.utils';
+import {
+    ROW_DOODLE_PLACE_CLASSES,
+    ROW_DOODLE_ROTATE_CLASSES,
+    ROW_DOODLE_SHAPES,
+    ROW_DOODLE_TONES,
+    ROW_UNDERLINE_PATHS,
+    ROW_UNDERLINE_WIDTH_CLASSES,
+} from '../postExplorer.constants';
+import {
+    filterPostList,
+    toRowDoodle,
+    toRowUnderline,
+    toSelectedOption,
+    toSourceList,
+    toTagList,
+} from '../postExplorer.utils';
 
 const ITEMS = [
     { id: 'a', source: 'portfolio', tags: ['Next.js', 'Firestore'] },
@@ -41,5 +56,35 @@ describe('filterPostList', () => {
         expect(filterPostList(ITEMS, null, 'Next.js').map((item) => item.id)).toEqual(['a', 'c']);
         expect(filterPostList(ITEMS, 'Kozipsa', 'Next.js').map((item) => item.id)).toEqual(['c']);
         expect(filterPostList(ITEMS, 'portfolio', 'React')).toEqual([]);
+    });
+});
+
+describe('toRowDoodle', () => {
+    it('같은 id 는 늘 같은 낙서를 고르고, 고른 값은 목록 안에 있다', () => {
+        const doodle = toRowDoodle('post-1');
+        expect(toRowDoodle('post-1')).toEqual(doodle);
+        expect(ROW_DOODLE_SHAPES).toContain(doodle.shape);
+        expect(ROW_DOODLE_TONES).toContain(doodle.tone);
+        expect(ROW_DOODLE_ROTATE_CLASSES).toContain(doodle.rotateClass);
+        expect(ROW_DOODLE_PLACE_CLASSES).toContain(doodle.placeClass);
+    });
+
+    it('글마다 낙서가 갈린다', () => {
+        const ids = Array.from({ length: 20 }, (_, index) => `post-${index}`);
+        const shapes = new Set(ids.map((id) => toRowDoodle(id).shape));
+        expect(shapes.size).toBeGreaterThan(1);
+    });
+});
+
+describe('toRowUnderline', () => {
+    it('같은 id 는 늘 같은 밑줄을 고르고, 글마다 모양과 길이가 갈린다', () => {
+        const underline = toRowUnderline('post-1');
+        expect(toRowUnderline('post-1')).toEqual(underline);
+        expect(ROW_UNDERLINE_PATHS).toContain(underline.d);
+        expect(ROW_UNDERLINE_WIDTH_CLASSES).toContain(underline.widthClass);
+
+        const ids = Array.from({ length: 20 }, (_, index) => `post-${index}`);
+        expect(new Set(ids.map((id) => toRowUnderline(id).d)).size).toBeGreaterThan(1);
+        expect(new Set(ids.map((id) => toRowUnderline(id).widthClass)).size).toBeGreaterThan(1);
     });
 });

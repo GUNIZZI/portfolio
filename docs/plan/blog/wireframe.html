@@ -116,15 +116,15 @@ flowchart TD
       </div>
       <div class="pf-sec rel"><span class="pf-lab">list</span><span class="m abs">3</span>
         <div class="pf-stack">
-          <div class="pf-panel"><div class="row"><div class="pf-stack sp"><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b><span class="muted small">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">portfolio</span><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div><span class="muted small">2026.12.08</span></div></div>
-          <div class="pf-panel"><div class="row"><div class="pf-stack sp"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b><span class="muted small">걸러서 정렬하는 조회에는 색인을 먼저 만든다.</span><div class="pf-chips"><span class="pf-chip">Kozipsa</span><span class="pf-chip">Firestore</span></div></div><span class="muted small">2026.12.02</span></div></div>
+          <div class="pf-panel"><div class="pf-stack"><span class="muted small">2026.12.08 · portfolio</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b><span class="muted small">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div></div>
+          <div class="pf-panel"><div class="pf-stack"><span class="muted small">2026.12.02 · Kozipsa</span><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b><span class="muted small">걸러서 정렬하는 조회에는 색인을 먼저 만든다.</span><div class="pf-chips"><span class="pf-chip">Firestore</span></div></div></div>
         </div>
       </div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>MarkerHeading</b> <code>shared/ui/markerHeading</code><p>페이지 제목이라 <code>h1</code>. 소개 문단과 캐릭터는 두지 않는다</p></div></li>
       <li><span class="m">2</span><div><b>PostFilterList</b> <code>features/postExplorer</code><p>출처 줄과 태그 줄. 줄마다 <code>전체</code> 와 글에 있는 값. 글이 많은 것부터 놓는다. 고른 버튼은 <code>aria-pressed</code>. 주소의 <code>source</code> · <code>tag</code> 와 짝. 태그를 붙인 글이 없으면 태그 줄을 그리지 않는다. 좁은 화면에서는 가로로 민다</p></div></li>
-      <li><span class="m">3</span><div><b>PostRow</b> <code>features/postExplorer</code><p>글 1건이 한 줄. 제목(<code>h2</code>) · 요약 · 출처 · 태그 · 작성일. 줄 어디를 눌러도 <a href="#s03">S-03</a>. 등록한 시각이 늦은 것부터. 좁은 화면에서는 작성일이 제목 위로 올라간다</p></div></li>
+      <li><span class="m">3</span><div><b>PostRow</b> <code>features/postExplorer</code><p>글 1건이 한 줄. 작성일 · 출처 · 제목(<code>h2</code>) · 요약 · 태그. 줄 어디를 눌러도 <a href="#s03">S-03</a>. 등록한 시각이 늦은 것부터. 제목 아래에 마커 밑줄을 긋고, 넓은 화면에서는 앞에 번호, 뒤에 글마다 다른 낙서를 둔다</p></div></li>
     </ol></aside>
   </div>
   <div class="spec">

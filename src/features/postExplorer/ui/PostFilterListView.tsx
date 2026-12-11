@@ -23,14 +23,14 @@ function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
     ];
 
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
             <span aria-hidden="true" className="w-8 shrink-0 text-caption text-muted-foreground">
                 {label}
             </span>
             <div
                 role="group"
                 aria-label={`${label} 선택`}
-                className="flex min-w-0 gap-2 overflow-x-auto py-1"
+                className="flex min-w-0 gap-1 overflow-x-auto"
             >
                 {buttons.map((button) => {
                     const isSelected = button.value === selected;
@@ -43,12 +43,15 @@ function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
                             disabled={!onSelect}
                             onClick={() => onSelect?.(button.value)}
                             className={cn(
-                                // 배치와 모양
-                                'min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold',
+                                // 배치와 모양. 목록보다 눈에 띄지 않게 작게 둔다. 손가락으로 누르는 화면에서만 44px 로 키운다
+                                'flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-caption',
+                                'pointer-coarse:min-h-11',
+                                // 고른 값 앞에는 주 강조색 점을 찍는다
+                                'before:size-1.5 before:rounded-full',
                                 // 상태
                                 isSelected
-                                    ? 'border-primary bg-primary text-primary-foreground'
-                                    : 'border-border-card bg-card text-strong hover:border-brand',
+                                    ? 'bg-chip font-semibold text-strong before:bg-primary'
+                                    : 'text-muted-foreground before:hidden hover:text-strong',
                                 // 모션
                                 'transition-colors duration-fast ease-move',
                             )}
@@ -91,8 +94,8 @@ export default function PostFilterListView({
     const visible = filterPostList(items, source, tag);
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-1.5">
                 <FilterGroup
                     label="출처"
                     options={sources}
@@ -111,7 +114,7 @@ export default function PostFilterListView({
             </div>
 
             {visible.length > 0 ? (
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-5">
                     {visible.map((item) => (
                         <li key={item.id}>{item.row}</li>
                     ))}

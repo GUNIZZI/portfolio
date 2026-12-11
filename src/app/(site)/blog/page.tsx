@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
+import { BlogDoodles } from '@/features/blogDoodles';
 import { PostExplorer } from '@/features/postExplorer';
 import { getPostList } from '@/entities/post/services/post.services';
 
@@ -16,8 +17,9 @@ export default async function BlogPage() {
 
     return (
         <>
-            {/* 이 페이지의 낙서는 아직 없다. 공통 배경만 둔다.(docs/plan/blog/README.md 검토 필요 사항 2) */}
-            <Backdrop />
+            <Backdrop>
+                <BlogDoodles />
+            </Backdrop>
             <div className="relative z-raised flex flex-1 flex-col">
                 <main className="flex-1">
                     <PostExplorer posts={posts} />

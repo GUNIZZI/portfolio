@@ -21,15 +21,16 @@ interface OwnProps {
  */
 export default function PostExplorer({ posts }: OwnProps) {
     // 줄은 서버에서 그려 넘긴다. 목록은 거르는 일만 한다
-    const items: PostFilterItem[] = posts.map((post) => ({
+    const items: PostFilterItem[] = posts.map((post, index) => ({
         id: post.id,
         source: post.source,
         tags: post.tags,
-        row: <PostRow post={post} />,
+        // 번호는 먼저 쓴 글부터 센다. 걸러도 글의 번호가 바뀌지 않는다
+        row: <PostRow post={post} no={posts.length - index} />,
     }));
 
     return (
-        <section className="mx-auto flex max-w-page flex-col gap-8 px-gutter pt-6 pb-16">
+        <section className="mx-auto flex max-w-page flex-col gap-10 px-gutter pt-6 pb-20">
             <MarkerHeading as="h1" underline="primary" className="text-hero-sub">
                 BLOG
             </MarkerHeading>
