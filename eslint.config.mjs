@@ -40,6 +40,8 @@ export default defineConfig([
         'docs/plan/**',
         // 그 복사본. scripts/publish-plan-viewer.mjs 가 만든다
         'public/plan/**',
+        // 바깥 도구가 내려받아 두는 실행 파일. git 도 무시한다
+        '.github/modernize/.runtime/**',
     ]),
 
     js.configs.recommended,

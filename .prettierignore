@@ -15,3 +15,6 @@ docs/plan/*.css
 
 # 기획 뷰어의 복사본 (scripts/publish-plan-viewer.mjs)
 public/plan
+
+# 바깥 도구가 내려받아 두는 실행 파일. git 도 무시한다
+.github/modernize/.runtime
