@@ -8,6 +8,16 @@ export const SITE = {
     locale: 'ko_KR',
 } as const;
 
+/** Vercel 이 빌드할 때 넣는 프로덕션 도메인. 프로토콜 없이 온다 */
+const productionHost = process.env['VERCEL_PROJECT_PRODUCTION_URL'];
+
+/**
+ * 사이트의 배포 주소. 메타데이터 · sitemap · robots 가 절대 주소를 만들 때 읽는다.
+ * 로컬처럼 프로덕션 도메인이 없는 곳에서는 개발 서버의 주소를 쓴다.(2026-12-16 사용자 결정)
+ * 서버에서만 읽는다. 브라우저에는 이 환경 변수가 없다
+ */
+export const SITE_URL = productionHost ? `https://${productionHost}` : 'http://localhost:3000';
+
 /** 이 사이트의 공개 저장소. 「제작 과정」 페이지가 연다 */
 export const REPOSITORY_URL = 'https://github.com/GUNIZZI/portfolio';
 

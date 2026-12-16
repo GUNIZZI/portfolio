@@ -62,8 +62,8 @@ portfolio/
 ## 3. 계층
 
 ```
-app/          라우트. page/layout/error/global-error/not-found, opengraph-image, sitemap, route 만. 로직 금지
-_app/         Provider · 서체. app/ 만 import 한다
+app/          라우트. page/layout/error/global-error/not-found, opengraph-image, sitemap, robots, route 만. 로직 금지
+_app/         Provider · 서체 · 공유 미리보기 이미지 · JSON-LD. app/ 만 import 한다
 widgets/      여러 feature 를 조합하거나 모든 페이지에 붙는 UI. 컴포넌트 + index.ts, 필요하면 model/
 features/     기능 단위. ui/ + model/ + index.ts
 entities/     도메인 데이터. model/ · services/ · repositories/, 필요하면 actions/
@@ -100,6 +100,8 @@ flowchart TD
 - 블로그의 글을 받고, 내주고, 고친다. 다른 저장소의 작성 스킬이 부른다.(`src/app/api/posts/route.ts` · `src/app/api/posts/[id]/route.ts`, 4.6절)
 
 요청을 보낸 쪽을 검사하고 entity 의 `services` 를 부르는 일만 한다. 앞의 것은 세션을, 뒤의 것은 등록 토큰을 검사한다.
+
+**사이트의 절대 주소는 `SITE_URL` 하나에서 읽는다.** Vercel 이 빌드할 때 넣는 `VERCEL_PROJECT_PRODUCTION_URL` 로 만들고, 없으면 개발 서버의 주소다. 메타데이터 · sitemap · robots · JSON-LD 가 쓴다.(`src/config/site.ts`, 2026-12-16 사용자 결정)
 
 ### 3.1 계층 판단 기준
 
