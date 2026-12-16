@@ -6,17 +6,29 @@ import { Footer } from '@/widgets/footer';
 import { ProjectCard } from '@/features/featuredProjects';
 import { ProjectExplorer } from '@/features/projectExplorer';
 import { WorkDoodles } from '@/features/workDoodles';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
+import { getCommentCounts } from '@/entities/comment/services/comment.services';
 import { getProjectList } from '@/entities/project/services/project.services';
 
 export const metadata: Metadata = { title: '프로젝트' };
 
+/** 작업마다 공개한 댓글의 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+async function loadCommentCounts(): Promise<Record<string, number>> {
+    try {
+        return await getCommentCounts(COMMENT_TARGET.PROJECT);
+    } catch (error) {
+        console.error(error);
+        return {};
+    }
+}
+
 export default async function WorkPage() {
-    const projects = await getProjectList();
+    const [projects, commentCounts] = await Promise.all([getProjectList(), loadCommentCounts()]);
     // 카드는 서버에서 그려 넘긴다. 격자는 거르고 자리를 옮기는 일만 한다
     const items = projects.map((project) => ({
         id: project.id,
         category: project.category,
-        card: <ProjectCard project={project} />,
+        card: <ProjectCard project={project} commentCount={commentCounts[project.id] ?? 0} />,
     }));
 
     return (

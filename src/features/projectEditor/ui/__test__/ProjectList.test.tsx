@@ -85,18 +85,18 @@ describe('ProjectList', () => {
     });
 
     it('전체 · 공개 · 홈에 표시 건수를 보여 준다', () => {
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
         expect(screen.getByText('전체').parentElement?.textContent).toBe('전체3');
         expect(getCountText()).toBe('공개 2건 · 홈에 표시 1건');
     });
 
     it('프로젝트가 없으면 없다고 알린다', () => {
-        render(<ProjectList projects={[]} />);
+        render(<ProjectList projects={[]} commentCounts={{}} />);
         expect(screen.getByText('등록한 프로젝트가 없습니다.')).toBeInTheDocument();
     });
 
     it('첫 줄은 위로, 끝 줄은 아래로 옮길 수 없다', () => {
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
         expect(screen.getByRole('button', { name: 'A 위로' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'A 아래로' })).toBeEnabled();
         expect(screen.getByRole('button', { name: 'C 아래로' })).toBeDisabled();
@@ -104,7 +104,7 @@ describe('ProjectList', () => {
 
     it('아래로 버튼을 누르면 줄을 옮기고 곧바로 순서를 저장한다', async () => {
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('button', { name: 'A 아래로' }));
 
@@ -117,7 +117,7 @@ describe('ProjectList', () => {
 
     it('끝에 닿아 누른 버튼이 비활성이 되면 반대쪽 버튼으로 포커스를 보낸다', async () => {
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('button', { name: 'B 위로' }));
 
@@ -128,7 +128,7 @@ describe('ProjectList', () => {
     it('순서를 저장하지 못하면 옮기기 전으로 되돌리고 실패를 알린다', async () => {
         vi.mocked(reorderProjectListAction).mockResolvedValueOnce('FAILED');
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('button', { name: 'A 아래로' }));
 
@@ -137,14 +137,14 @@ describe('ProjectList', () => {
     });
 
     it('비공개 프로젝트의 홈에 표시 스위치는 누를 수 없다', () => {
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
         expect(screen.getByRole('switch', { name: 'C 홈에 표시' })).toBeDisabled();
         expect(screen.getByRole('switch', { name: 'B 홈에 표시' })).toBeEnabled();
     });
 
     it('홈에 표시를 켜면 곧바로 저장하고 건수가 바뀐다', async () => {
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('switch', { name: 'B 홈에 표시' }));
 
@@ -155,7 +155,7 @@ describe('ProjectList', () => {
 
     it('공개를 끄면 홈에 표시도 함께 꺼지고 스위치가 비활성이 된다', async () => {
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('switch', { name: 'A 공개' }));
 
@@ -169,7 +169,7 @@ describe('ProjectList', () => {
     it('공개 전환을 저장하지 못하면 스위치와 건수를 되돌린다', async () => {
         vi.mocked(setProjectPublishedAction).mockResolvedValueOnce('FAILED');
         const user = userEvent.setup();
-        render(<ProjectList projects={ROWS} />);
+        render(<ProjectList projects={ROWS} commentCounts={{}} />);
 
         await user.click(screen.getByRole('switch', { name: 'A 공개' }));
 

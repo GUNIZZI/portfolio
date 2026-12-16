@@ -53,12 +53,14 @@ flowchart TD
     L -->|"글 줄"| D["S-03 글 상세"]:::screen
     D -->|"이전 글 · 다음 글"| D
     D -.->|"All Posts"| L
+    D -->|"본문 아래로 스크롤"| C(["댓글 영역"]):::done
     BAD["없는 id · 숨긴 글의 id"]:::warn --> NF["S-04 찾을 수 없음"]:::warn
     NF -.->|"헤더의 Blog"| L
 ```
 
 - 공개한 글만 목록과 상세에 나온다. 숨긴 글은 관리 화면에서 공개해야 보인다.
 - 상세 위의 All Posts 는 필터를 고르지 않은 전체 목록으로 간다. 브라우저의 뒤로 가기로 돌아가면 고른 필터가 남아 있다.
+- 댓글 영역의 흐름은 [댓글 유저 플로우](../comment/userflow.md)에 있다.
 
 ## 2. 글 찾기
 
@@ -179,12 +181,16 @@ flowchart TD
       <div class="pf-sec rel"><span class="pf-lab">pager</span><span class="m abs">4</span>
         <div class="row"><span class="btn">← 이전 글</span><span class="sp"></span><span class="btn">다음 글 →</span></div>
       </div>
+      <div class="pf-sec rel"><span class="pf-lab">comments</span><span class="m abs">5</span>
+        <div class="pf-stack"><b>댓글 4</b><span class="muted small">입력 폼과 댓글 목록. 댓글 와이어프레임(../comment/wireframe.html#s01)과 같다</span></div>
+      </div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>All Posts</b><p>필터를 고르지 않은 <a href="#s01">S-01</a> 로 간다</p></div></li>
       <li><span class="m">2</span><div><b>PostDetail</b> <code>features/postDetail</code><p>출처 · 작성일 · 제목(<code>h1</code>) · 요약 · 태그. 태그가 없으면 태그 줄을 그리지 않는다. 작성일은 <code>time</code> 요소</p></div></li>
       <li><span class="m">3</span><div><b>TiptapViewer</b> <code>shared/ui/tiptapViewer</code><p>정제해 저장한 HTML 을 Panel 안에 그린다. 절은 <code>h2</code>. 순서는 README 「상세」. 이미지는 관리 화면에서 올린 것만 나온다. 처음 여는 글은 이 자리에 로고 로더가 먼저 보인다</p></div></li>
       <li><span class="m">4</span><div><b>PostPager</b> <code>features/postDetail</code><p>목록의 순서를 따른다. 첫 글에는 이전 글, 마지막 글에는 다음 글이 없다. 둘 다 없으면 그리지 않는다. 좁은 화면에서는 세로로 쌓는다</p></div></li>
+      <li><span class="m">5</span><div><b>댓글 영역</b> (제안)<p>이전 글 · 다음 글의 아래, 연락 섹션의 위. 작업 상세와 함께 쓰는 영역이다. 아직 구현하지 않았다. 화면과 정책은 <a href="../comment/wireframe.html#s01">댓글 와이어프레임 S-01</a> 과 댓글 기획(../comment/README.md)이 갖는다</p></div></li>
     </ol></aside>
   </div>
 </section>

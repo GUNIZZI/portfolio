@@ -20,7 +20,7 @@ function toItem(post: Pick<PostData, 'id' | 'title' | 'source' | 'tags'>): PostF
         id: post.id,
         source: post.source,
         tags: post.tags,
-        row: <PostRow post={data} no={1} />,
+        row: <PostRow post={data} no={1} commentCount={0} />,
     };
 }
 

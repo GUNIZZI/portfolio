@@ -1,10 +1,12 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import type { ColumnDef } from '@tanstack/react-table';
 
+import type { CommentAdminCountData } from '@/entities/comment/model/comment.types';
 import { POST_ADMIN_PAGE_SIZE } from '@/entities/post/model/post.constants';
 import type {
     PostAdminPageData,
@@ -18,8 +20,13 @@ import { cn } from '@/shared/util/cn';
 import { MANAGER_MESSAGE, toEditHref, toListHref } from '../model/postManager.constants';
 import PostRowActions from './PostRowActions';
 
-/** 글 목록의 열. 폭은 넓은 화면에서만 정하고, 좁은 화면에서는 내용에 맞춰 가로로 스크롤한다 */
-const COLUMNS: ColumnDef<PostRowData>[] = [
+/**
+ * 글 목록의 열. 폭은 넓은 화면에서만 정하고, 좁은 화면에서는 내용에 맞춰 가로로 스크롤한다
+ * @param commentCounts - 글마다의 댓글 수. 글의 id 가 키다
+ */
+const toColumns = (
+    commentCounts: Record<string, CommentAdminCountData>,
+): ColumnDef<PostRowData>[] => [
     {
         id: 'title',
         header: '제목',
@@ -66,6 +73,27 @@ const COLUMNS: ColumnDef<PostRowData>[] = [
         ),
     },
     {
+        id: 'comments',
+        // 댓글의 수다. 확인할 댓글(보류 · 숨김)이 있으면 괄호 안에 적는다.(docs/plan/comment/README.md 「댓글 관리」)
+        header: '댓글',
+        meta: { className: 'px-4 md:w-20 tabular-nums text-center' },
+        cell: ({ row }) => {
+            const count = commentCounts[row.original.id];
+            return count ? (
+                <span className="text-caption text-muted-foreground">
+                    {count.total}
+                    {count.pending > 0 ? (
+                        <strong className="ml-1 font-semibold text-strong">
+                            ({count.pending})
+                        </strong>
+                    ) : null}
+                </span>
+            ) : (
+                <span className="text-caption text-muted-foreground">—</span>
+            );
+        },
+    },
+    {
         id: 'createdAt',
         header: '작성일',
         meta: { className: 'px-4 md:w-[18%] tabular-nums text-center' },
@@ -88,19 +116,22 @@ interface OwnProps {
     filter: PostStatusFilter;
     /** 이 페이지의 글과 건수. 페이지가 읽어 넘긴다 */
     data: PostAdminPageData;
+    /** 글마다의 댓글 수. 글의 id 가 키다. 없는 글은 0이다 */
+    commentCounts: Record<string, CommentAdminCountData>;
 }
 
 /**
  * 글 목록(S-01). 작성 시각이 늦은 것부터 20건씩 보여 준다. 제목을 누르면 수정 화면으로 간다.
  * 페이지는 주소에 남긴다.
  */
-export default function PostTable({ filter, data }: OwnProps) {
+export default function PostTable({ filter, data, commentCounts }: OwnProps) {
     const router = useRouter();
+    const columns = useMemo(() => toColumns(commentCounts), [commentCounts]);
 
     return (
         <Panel>
             <DataTable
-                columns={COLUMNS}
+                columns={columns}
                 data={{ content: data.rows, totalElements: data.totalElements, page: data.page }}
                 opts={{ pageSize: POST_ADMIN_PAGE_SIZE, pagingLen: 5 }}
                 page={data.page}

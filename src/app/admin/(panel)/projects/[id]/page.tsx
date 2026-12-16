@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
+import { CommentSection } from '@/features/commentManager';
 import { ProjectError, ProjectForm } from '@/features/projectEditor';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import type { ProjectEditorData } from '@/entities/project/model/project.types';
 import { getProjectEditor } from '@/entities/project/services/project.services';
 
@@ -43,7 +45,13 @@ async function ProjectEditContent({ params }: Pick<PageProps<'/admin/projects/[i
             {project === LOAD_FAILED ? (
                 <ProjectError retryHref={`/admin/projects/${id}`} />
             ) : (
-                <ProjectForm project={project} />
+                <>
+                    <ProjectForm project={project} />
+                    {/* 댓글은 폼과 따로 읽는다. 읽는 동안에도 폼을 쓸 수 있다.(docs/plan/comment/README.md 「댓글 관리」) */}
+                    <Suspense fallback={null}>
+                        <CommentSection targetType={COMMENT_TARGET.PROJECT} targetId={id} />
+                    </Suspense>
+                </>
             )}
         </main>
     );

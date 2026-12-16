@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 
 import { Trash2 } from 'lucide-react';
 
+import { deleteTargetCommentsAction } from '@/entities/comment/actions/comment.actions';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { deleteProjectAction } from '@/entities/project/actions/project.actions';
 import { PROJECT_SAVE_STATUS } from '@/entities/project/model/project.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
@@ -48,6 +50,9 @@ export default function ProjectDeleteButton({
                 toast.error(EDITOR_MESSAGE.FAILED);
                 return;
             }
+            // 프로젝트의 댓글을 함께 지운다. 지우지 못해도 프로젝트는 이미 없어 화면에 나오지 않는다.
+            // (docs/plan/comment/README.md 「댓글 관리」)
+            await deleteTargetCommentsAction({ targetType: COMMENT_TARGET.PROJECT, targetId: id });
             // 이미 지워진 프로젝트여도 목록에서는 없어져야 한다. 화면을 지금 상태로 맞춘다
             if (status === PROJECT_SAVE_STATUS.SAVED) {
                 toast.success(EDITOR_MESSAGE.DELETED);

@@ -5,6 +5,8 @@ import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
 import { BlogDoodles } from '@/features/blogDoodles';
 import { PostExplorer } from '@/features/postExplorer';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
+import { getCommentCounts } from '@/entities/comment/services/comment.services';
 import { getPostList } from '@/entities/post/services/post.services';
 
 export const metadata: Metadata = {
@@ -12,8 +14,18 @@ export const metadata: Metadata = {
     description: '일하면서 만난 이슈를 정리한 글',
 };
 
+/** 글마다 공개한 댓글의 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+async function loadCommentCounts(): Promise<Record<string, number>> {
+    try {
+        return await getCommentCounts(COMMENT_TARGET.POST);
+    } catch (error) {
+        console.error(error);
+        return {};
+    }
+}
+
 export default async function BlogPage() {
-    const posts = await getPostList();
+    const [posts, commentCounts] = await Promise.all([getPostList(), loadCommentCounts()]);
 
     return (
         <>
@@ -22,7 +34,7 @@ export default async function BlogPage() {
             </Backdrop>
             <div className="relative z-raised flex flex-1 flex-col">
                 <main className="flex-1">
-                    <PostExplorer posts={posts} />
+                    <PostExplorer posts={posts} commentCounts={commentCounts} />
                     <Contact />
                 </main>
                 <Footer />

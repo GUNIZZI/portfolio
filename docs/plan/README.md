@@ -19,7 +19,10 @@ Kozipsa(`admin-next/apps/kozipsa/docs/plan/`)의 기획 체계를 가져왔다.(
 | 제작 과정 (`/colophon`)       | [colophon/](./colophon/README.md)   |
 | 방명록 (`/guestbook`)         | [guestbook/](./guestbook/README.md) |
 | 블로그 목록 · 상세 (`/blog`)  | [blog/](./blog/README.md)           |
+| 댓글 (글 상세 · 작업 상세)    | [comment/](./comment/README.md)     |
 | 찾을 수 없음 (404)            | [not-found/](./not-found/README.md) |
+
+**여러 페이지가 함께 쓰는 영역은 폴더를 따로 두고 한곳에서 자세히 적는다.** 그 영역을 쓰는 페이지의 문서는 정책을 다시 적지 않고 그 문서를 링크한다. 댓글이 그렇다.(2026-12-16 사용자 결정)
 
 **관리 화면의 기획은 공개 화면과 따로 둔다.**(2026-11-12 사용자 결정)
 구역은 `관리` 이고 `admin/` 아래에 둔다.

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 
 import { Trash2 } from 'lucide-react';
 
+import { deleteTargetCommentsAction } from '@/entities/comment/actions/comment.actions';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { deletePostAction } from '@/entities/post/actions/post.actions';
 import { POST_SAVE_STATUS } from '@/entities/post/model/post.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
@@ -51,6 +53,9 @@ export default function PostDeleteButton({
                 toast.error(MANAGER_MESSAGE.FAILED);
                 return;
             }
+            // 글의 댓글을 함께 지운다. 지우지 못해도 글은 이미 없어 화면에 나오지 않는다.
+            // (docs/plan/comment/README.md 「댓글 관리」)
+            await deleteTargetCommentsAction({ targetType: COMMENT_TARGET.POST, targetId: id });
             // 이미 지워진 글이어도 목록에서는 없어져야 한다. 화면을 지금 상태로 맞춘다
             if (status === POST_SAVE_STATUS.SAVED) {
                 toast.success(MANAGER_MESSAGE.DELETED);

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { MessageCircle } from 'lucide-react';
+
 import type { PostData } from '@/entities/post/model/post.types';
 import {
     DOODLE_FILTER_ID,
@@ -20,6 +22,8 @@ interface OwnProps {
     post: PostData;
     /** 글의 번호. 가장 먼저 쓴 글이 1 이다. 줄 앞에 마커로 적는다 */
     no: number;
+    /** 공개한 댓글의 수. 날짜 · 출처 줄의 오른쪽 끝에 적는다 */
+    commentCount: number;
 }
 
 /**
@@ -27,7 +31,7 @@ interface OwnProps {
  * 넓은 화면에서는 앞에 마커로 쓴 번호를, 뒤에 글마다 다른 낙서를 둔다.
  * 번호 · 밑줄 · 낙서는 장식이라 읽어 주지 않는다. 번호와 밑줄은 hover 하면 주 강조색이 된다
  */
-export default function PostRow({ post, no }: OwnProps) {
+export default function PostRow({ post, no, commentCount }: OwnProps) {
     const doodle = toRowDoodle(post.id);
     const underline = toRowUnderline(post.id);
     const parts: DoodleParts = DOODLE_SHAPES[doodle.shape];
@@ -63,6 +67,11 @@ export default function PostRow({ post, no }: OwnProps) {
                             </>
                         ) : null}
                         <span className="font-semibold text-foreground">{post.source}</span>
+                        <span className="ml-auto flex items-center gap-1 tabular-nums">
+                            <MessageCircle aria-hidden="true" className="size-3.5" />
+                            <span className="sr-only">댓글</span>
+                            {commentCount}
+                        </span>
                     </div>
                     <h2
                         className={cn(

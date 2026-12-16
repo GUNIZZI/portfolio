@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post, comment)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -165,7 +165,7 @@ page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장
 
 **변경 요청은 `actions` 의 서버 액션으로 받는다.**(2026-11-12 사용자 결정, `docs/plan/admin/README.md` 요구사항 7)
 파일 첫 줄에 `'use server';` 를 둔다. 클라이언트 컴포넌트가 entity 에서 직접 가져올 수 있는 것은 서버 액션과 `model` 뿐이다.
-지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` · `post` 에 있다.(`src/entities/post/actions/`, `src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
+지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` · `post` · `comment` 에 있다.(`src/entities/comment/actions/`, `src/entities/post/actions/`, `src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
 
 ```
 폼(클라이언트) → <e>.actions.ts → <e>.services.ts → <e>.repositories.ts → 저장소
@@ -265,7 +265,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - IP 는 저장하지 않는다. 환경 변수 `GUESTBOOK_IP_SALT` 를 섞은 해시만 저장하고 화면으로 내보내지 않는다. 이 값이 없으면 낙서를 남기지 못한다.(`toIpHash`, `src/shared/util/serverEnv.ts`)
 - 환경 변수 `GUESTBOOK_SKIP_RATE_LIMIT` 가 `true` 면 도배 한도를 보지 않는다. 시험할 때만 켜고 배포한 곳에는 넣지 않는다.(2026-12-02 사용자 결정, `submitGuestbook`)
 - AI 검수는 환경 변수 `ANTHROPIC_API_KEY` 로 부른다. 이 값이 없거나 응답이 늦으면 낙서를 보류로 저장한다. 검수 없이 공개하지 않는다. 두 환경 변수가 없어도 빌드와 다른 화면은 동작한다.
-- 토스트와 확인 창은 공개 화면 가운데 방명록만 쓴다. `(site)` 레이아웃이 아니라 그 페이지에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`)
+- 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`)
 - 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
 
 ### 4.6 블로그
@@ -293,6 +293,29 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 금지사항
 
+### 4.7 댓글
+
+글 상세와 작업 상세의 댓글은 entity `comment` 가 다룬다.(2026-12-16 사용자 결정, `docs/plan/comment/README.md`)
+
+| 하는 일                                                | 위치                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------- |
+| 댓글을 읽고 쓴다. 도배 기록을 읽고 쓴다                | `src/entities/comment/repositories/` 의 `commentRepository` |
+| AI 에 판정을 받는다                                    | 같은 파일의 `commentModerationRepository`                   |
+| 검증하고 남긴다. 비밀번호를 견준다. 답글 구조를 만든다 | `src/entities/comment/services/comment.services.ts`         |
+| 방문자의 IP 를 읽는다. 대상의 캐시를 지운다            | `src/entities/comment/actions/comment.actions.ts`           |
+| 금칙어 · 연락처 검사 · IP 해시                         | `src/shared/util/moderation.ts`                             |
+| 도배 한도의 판정                                       | `src/shared/util/usageLimit.ts`                             |
+| AI 판정의 호출                                         | `src/shared/util/aiModeration.ts`                           |
+
+- **방명록과 댓글이 함께 쓰는 검증은 `shared/util` 에 둔다.** entity 끼리는 import 할 수 없다.(3절) entity 는 자기의 한도 · 프롬프트 · 이유의 이름만 정한다.(`src/entities/guestbook/services/guestbook.services.ts`, `src/entities/comment/services/comment.services.ts`)
+- 글의 댓글과 작업의 댓글을 한 컬렉션(`comments`)에 두고 `targetType` · `targetId` 로 가른다. entity `comment` 는 `post` 와 `project` 를 import 하지 않는다. 대상이 있는지는 페이지가 보고, 서버 액션은 대상의 id 가 문서 id 의 모양인지만 본다.(`src/app/(site)/blog/[id]/page.tsx`, `model/comment.schemas.ts` 의 `CommentTargetSchema`)
+- 대상을 지우면 관리 화면의 삭제 버튼이 댓글을 지우는 액션을 이어 부른다. entity 끼리 부르지 못해 feature 가 잇는다.(`src/features/postManager/ui/PostDeleteButton.tsx`, `src/features/projectEditor/ui/ProjectDeleteButton.tsx`)
+- 남기기 · 삭제 · 신고 액션은 세션을 검사하지 않는다. 삭제는 남길 때 적은 비밀번호를 받는다. 비밀번호는 저장하지 않고 댓글마다 다른 값을 섞은 해시만 저장한다.(`toPasswordHash` · `isPasswordMatch`) 관리자의 액션은 `requireSession` 을 거친다.
+- 읽은 결과는 대상마다 따로 캐시한다. 태그는 `comments:<종류>:<id>` 다. 목록 화면의 댓글 수는 종류마다 `comments:<종류>` 로 캐시한다. 변경한 서버 액션이 그 대상의 태그와 종류의 태그만 지우고, 화면은 새 목록을 받아 다시 그린다.(`model/comment.constants.ts` 의 `toCommentCacheTag` · `toCommentCountCacheTag`, `actions/comment.actions.ts` 의 `runChange`)
+- 복합 색인을 쓰지 않는다. 대상 하나의 댓글을 등호 조건으로만 읽고 순서는 `services` 가 정한다.(`toCommentThread`)
+- 도배 기록은 컬렉션 `commentUsage` 에 둔다. 방명록의 기록과 따로 센다. 환경 변수는 방명록의 것을 그대로 쓴다.(`GUESTBOOK_IP_SALT` · `GUESTBOOK_SKIP_RATE_LIMIT` · `ANTHROPIC_API_KEY`, `docs/plan/comment/README.md` 요구사항 12)
+- 댓글 영역은 본문과 다른 `Suspense` 에 둔다. 본문은 미리 그린 그대로 두고 댓글만 따로 읽는다. 읽지 못한 화면은 요청마다 다시 읽는다.(`src/features/commentThread/ui/CommentThread.tsx` 의 `connection()`)
+
 | 금지                                       | 대신                                 | 근거                                                             |
 | ------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------- |
 | `entities` 에서 `features` 를 import       | `features` 에서 조합                 | 도메인 로직이 특정 화면에 묶인다(Kozipsa)                        |
@@ -304,13 +327,13 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` 이다.
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` · `comment` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

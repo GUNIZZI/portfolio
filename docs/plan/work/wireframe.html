@@ -49,11 +49,13 @@ flowchart TD
     L -->|"카드"| D
     D -->|"이전 · 다음 작업"| D
     D -.->|"목록으로"| L
+    D -->|"본문 아래로 스크롤"| C(["댓글 영역"]):::done
     D -->|"서비스 · 저장소"| EXT[/"외부 사이트 새 탭"/]:::api
     BAD["없는 id"]:::warn --> NF(["찾을 수 없음 화면"]):::done
 ```
 
 - 상세 위의 All Projects 는 필터를 고르지 않은 전체 목록으로 간다. 브라우저의 뒤로 가기로 돌아가면 고른 필터가 남아 있다.
+- 댓글 영역의 흐름은 [댓글 유저 플로우](../comment/userflow.md)에 있다.
 
 ## 2. 분류로 필터링
 
@@ -117,12 +119,16 @@ flowchart TD
       <div class="pf-sec rel"><span class="pf-lab">pager</span><span class="m abs">4</span>
         <div class="row"><span class="btn">← 이전 작업</span><span class="sp"></span><span class="btn">다음 작업 →</span></div>
       </div>
+      <div class="pf-sec rel"><span class="pf-lab">comments</span><span class="m abs">5</span>
+        <div class="pf-stack"><b>댓글 4</b><span class="muted small">입력 폼과 댓글 목록. 댓글 와이어프레임(../comment/wireframe.html#s01)과 같다</span></div>
+      </div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>ProjectDetail</b> <code>features/projectDetail</code><p>제목은 <code>h1</code>. 위에 목록으로 가는 All Projects. 이미지는 목록의 썸네일과 같은 그림</p></div></li>
       <li><span class="m">2</span><div><b>메타</b><p>팀 · 역할 · 맡은 범위를 앞에 둔다. 맡은 범위는 영역 4개(기획 · 디자인 · 퍼블리싱 · 개발) 가운데 손댄 것만, 단계 3개(전담 · 주도 · 참여)로 적는다. 퍼센트는 쓰지 않는다. 본문 오른쪽 옆에 두고 스크롤해도 따라온다. 좁은 화면에서는 본문 위. 없는 항목은 감춘다. 외부 링크는 새 탭</p></div></li>
       <li><span class="m">3</span><div><b>TiptapViewer</b> <code>shared/ui/tiptapViewer</code><p>Tiptap 에디터의 HTML. 절은 <code>h2</code>. 순서는 README 「상세」. 지금은 임시 문구</p></div></li>
       <li><span class="m">4</span><div><b>이전 · 다음</b><p>첫 작업에는 이전, 마지막 작업에는 다음이 없다</p></div></li>
+      <li><span class="m">5</span><div><b>댓글 영역</b> (제안)<p>이전 · 다음 작업의 아래, 연락 섹션의 위. 본문과 메타의 아래에 화면의 폭대로 둔다. 글 상세와 함께 쓰는 영역이다. 아직 구현하지 않았다. 화면과 정책은 <a href="../comment/wireframe.html#s01">댓글 와이어프레임 S-01</a> 과 댓글 기획(../comment/README.md)이 갖는다</p></div></li>
     </ol></aside>
   </div>
 </section>

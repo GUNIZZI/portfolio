@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>댓글 와이어프레임</title>
+<link rel="stylesheet" href="../wireframe.css" />
+</head>
+<body>
+<header class="top">
+  <nav aria-label="화면 바로가기">
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 댓글 영역</a><a href="#s02">S-02 댓글 영역의 상태</a><a href="#s03">S-03 관리 화면의 댓글 구역</a>
+    <a href="#p01">P-01 · P-03 · P-05 · P-07 토스트</a><a href="#p02">P-02 받지 않음</a><a href="#p04">P-04 삭제 확인 창</a><a href="#p06">P-06 신고 확인 창</a><a href="#p08">P-08 관리자 삭제 확인 창</a>
+  </nav>
+</header>
+<main>
+
+<div class="intro">
+  <h1>댓글 (/blog/[id] · /project/[id])</h1>
+  <p>글 상세와 작업 상세가 함께 쓰는 댓글 영역의 배치와 상태를 보여 준다. 페이지가 아니라 두 상세의 본문 아래에 놓이는 영역이다. 구현했다.</p>
+  <p>이 와이어프레임에서는 배치와 순서, 화면 상태를 확인할 수 있다. 정책과 문구는 <span class="mono">README.md</span>에, 사용자 흐름은 <span class="mono">userflow.md</span>에 정리했다. 예시의 댓글은 그림용이다.</p>
+  <div class="legend">
+    <span><span class="m">1</span> 설명 번호</span>
+  </div>
+  <div class="spec-block">
+    <h4>화면 목록</h4>
+    <div class="spec-tw"><table class="spec-t">
+      <thead><tr><th>ID</th><th>화면</th><th>형태</th><th>라우트</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#s01">S-01</a></td><td>댓글 영역</td><td>글 상세 · 작업 상세의 영역</td><td><code>/blog/[id]</code> · <code>/project/[id]</code></td></tr>
+        <tr><td><a href="#s02">S-02</a></td><td>댓글 영역의 상태</td><td>S-01 의 상태</td><td><code>/blog/[id]</code> · <code>/project/[id]</code></td></tr>
+        <tr><td><a href="#s03">S-03</a></td><td>관리 화면의 댓글 구역</td><td>관리 화면 상세의 구역</td><td><code>/admin/posts/[id]</code> · <code>/admin/projects/[id]</code></td></tr>
+        <tr><td><a href="#p01">P-01</a></td><td>남김 토스트</td><td>토스트</td><td>S-01</td></tr>
+        <tr><td><a href="#p02">P-02</a></td><td>받지 않음</td><td>입력 폼 안의 오류 문구</td><td>S-01</td></tr>
+        <tr><td><a href="#p03">P-03</a></td><td>보류 토스트</td><td>토스트</td><td>S-01</td></tr>
+        <tr><td><a href="#p04">P-04</a></td><td>삭제 확인 창</td><td>비밀번호를 받는 창</td><td>S-01</td></tr>
+        <tr><td><a href="#p05">P-05</a></td><td>삭제됨 토스트</td><td>토스트</td><td>S-01</td></tr>
+        <tr><td><a href="#p06">P-06</a></td><td>신고 확인 창</td><td>확인 창</td><td>S-01</td></tr>
+        <tr><td><a href="#p07">P-07</a></td><td>신고됨 토스트</td><td>토스트</td><td>S-01</td></tr>
+        <tr><td><a href="#p08">P-08</a></td><td>관리자 삭제 확인 창</td><td>확인 창</td><td>S-03</td></tr>
+      </tbody>
+    </table></div>
+    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ 와 src/features/ 에 있는 것만 적었다.</p>
+  </div>
+</div>
+
+<!-- userflow:start -->
+<!-- scripts/build-plan-index.js 가 userflow.md 에서 넣은 구간이다. 손으로 고치지 않는다 -->
+<section class="flow" id="flow">
+  <div class="screen-h"><h2>유저 플로우</h2><span class="route">userflow.md</span></div>
+  <div class="flow-body">유저 플로우를 불러오는 중이다.</div>
+</section>
+<script type="text/markdown" id="userflow-src">
+# 댓글 — 유저 플로우
+
+[README.md](./README.md) 의 정책을 기준으로 방문자와 관리자의 동작을 흐름으로 옮겼다. 화면 ID 는 [wireframe.html](./wireframe.html) 의 ID 와 같다.
+
+## 1. 전체 흐름
+
+```mermaid
+flowchart TD
+    POST["글 상세"]:::step --> C["S-01 댓글 영역"]:::screen
+    WORK["작업 상세"]:::step --> C
+    C --> N{"공개한 댓글이 있는가"}:::decision
+    N -->|"아니요"| EMPTY["S-02 댓글이 없음"]:::screen
+    N -->|"예"| LIST["댓글 목록"]:::step
+    EMPTY --> WRITE(["2. 댓글 남기기"]):::done
+    LIST --> WRITE
+    LIST --> REPLY(["3. 답글 남기기"]):::done
+    LIST --> DEL(["4. 댓글 지우기"]):::done
+    LIST --> REPORT(["5. 댓글 신고"]):::done
+    ADMIN["관리 화면의 글 · 작업 상세"]:::step --> M["S-03 댓글 구역"]:::screen
+    M --> MANAGE(["6. 댓글 관리"]):::done
+    FAIL["댓글을 읽지 못함"]:::warn --> ERR["S-02 불러오지 못함"]:::screen
+    ERR -.->|"다시 시도"| C
+```
+
+- 댓글 영역은 본문의 아래에 있다. 방문자는 글이나 작업을 읽고 스크롤해 내려온다.
+- 댓글을 읽지 못해도 본문은 그대로 보인다. 오류는 댓글 영역에만 표시한다.
+- 글의 댓글과 작업의 댓글은 서로의 화면에 나오지 않는다.
+
+## 2. 댓글 남기기
+
+```mermaid
+flowchart TD
+    F["S-01 의 입력 폼"]:::screen --> IN["이름 · 비밀번호 · 글을 적음"]:::step
+    IN --> BTN["등록 버튼"]:::step
+    BTN --> SEND["S-02 보내는 중"]:::screen
+    SEND --> V1{"형식에 맞는가"}:::decision
+    V1 -->|"아니요"| P2("P-02 받지 않음"):::dialog
+    V1 -->|"예"| V2{"자동 입력인가"}:::decision
+    V2 -->|"예"| P2
+    V2 -->|"아니요"| V3{"금지한 내용이 있는가"}:::decision
+    V3 -->|"예"| P2
+    V3 -->|"아니요"| V4{"도배 한도 안인가"}:::decision
+    V4 -->|"아니요"| P2
+    V4 -->|"예"| AI[/"AI 검수"/]:::api
+    AI -->|"거부"| P2
+    AI -->|"통과"| SAVE[/"공개로 저장"/]:::api
+    AI -->|"판정하지 못함"| HOLD[/"보류로 저장"/]:::api
+    SAVE --> P1("P-01 남김 토스트"):::dialog
+    HOLD --> P3("P-03 보류 토스트"):::dialog
+    P1 --> END(["목록의 맨 위에 보임"]):::done
+    P3 --> WAIT(["관리자의 확인을 기다림"]):::done
+    P2 -.->|"고쳐서 다시"| IN
+```
+
+- 이름 · 비밀번호 · 글 가운데 빈 것이 있으면 등록 버튼이 비활성이다.
+- 검증의 순서는 방명록과 같다. 비용이 드는 AI 검수가 마지막이다.
+- 거부되면 적은 값을 그대로 둔다. 공개나 보류로 받으면 입력 폼을 비운다.
+- 자동 입력으로 본 것은 서버에 저장하지 못했을 때와 같은 문구로 알린다. 어느 검사에 걸렸는지 알리지 않는다.
+- AI 가 응답하지 않아도 보류로 저장한다. 검수 없이 공개하지 않는다.
+
+## 3. 답글 남기기
+
+```mermaid
+flowchart TD
+    C["S-01 의 댓글"]:::screen --> OK{"지운 댓글이나 숨긴 댓글인가"}:::decision
+    OK -->|"예"| NO["답글 버튼이 없음"]:::warn
+    OK -->|"아니요"| BTN["답글 버튼"]:::step
+    BTN --> OPEN["그 댓글 아래에 입력 폼이 열림"]:::step
+    OPEN -->|"취소"| CLOSE(["입력 폼을 닫음"]):::done
+    OPEN --> SUBMIT[/"2. 댓글 남기기와 같은 검증"/]:::api
+    SUBMIT --> D{"깊이가 3단을 넘는가"}:::decision
+    D -->|"아니요"| IND(["깊이만큼 들여써 보임"]):::done
+    D -->|"예"| AT(["3단의 곳에 @이름을 붙여 보임"]):::done
+```
+
+- 답글 입력 폼은 한 번에 1개만 열린다. 다른 댓글의 답글 버튼을 누르면 앞의 것을 닫는다.
+- 답글은 그 댓글의 답글 가운데 맨 아래에 놓인다. 답글은 오래된 것부터 놓는다.
+- 「@이름」 은 답글을 단 댓글의 이름이다.
+
+## 4. 댓글 지우기
+
+```mermaid
+flowchart TD
+    C["S-01 의 댓글"]:::screen --> BTN["삭제 버튼"]:::step
+    BTN --> P4("P-04 삭제 확인 창"):::dialog
+    P4 -->|"취소"| BACK(["창을 닫음"]):::done
+    P4 --> PW["비밀번호를 적고 삭제"]:::step
+    PW --> T{"시도 횟수가 한도 안인가"}:::decision
+    T -->|"아니요"| LIMIT["잠시 뒤에 다시 시도"]:::warn
+    T -->|"예"| M{"비밀번호가 같은가"}:::decision
+    M -->|"아니요"| WRONG["비밀번호가 맞지 않음"]:::warn
+    WRONG -.->|"다시 적음"| PW
+    M -->|"예"| R{"답글이 있는가"}:::decision
+    R -->|"아니요"| GONE[/"문서를 지움"/]:::api
+    R -->|"예"| KEEP[/"곳을 남김"/]:::api
+    GONE --> P5("P-05 삭제됨 토스트"):::dialog
+    KEEP --> P5
+```
+
+- 곳을 남긴 댓글은 「삭제된 댓글입니다.」 로 보인다. 이름과 글은 내보내지 않는다.
+- 곳만 남은 댓글은 그 아래에 보이는 답글이 하나도 없으면 그리지 않는다.
+- 비밀번호를 틀려도 창은 그대로 둔다.
+- 고치는 기능은 없다. 지우고 다시 남긴다.
+
+## 5. 댓글 신고
+
+```mermaid
+flowchart TD
+    C["S-01 의 댓글"]:::screen --> BTN["신고 버튼"]:::step
+    BTN --> P6("P-06 신고 확인 창"):::dialog
+    P6 -->|"취소"| BACK(["창을 닫음"]):::done
+    P6 -->|"신고"| ONCE{"이 방문자가 처음 신고하는가"}:::decision
+    ONCE -->|"아니요"| P7("P-07 신고됨 토스트"):::dialog
+    ONCE -->|"예"| ADD[/"신고를 더함"/]:::api
+    ADD --> CNT{"3번 쌓였는가"}:::decision
+    CNT -->|"아니요"| P7
+    CNT -->|"예"| HIDE[/"숨김으로 바꿈"/]:::api
+    HIDE --> P7
+```
+
+- 2번째 신고여서 세지 않았어도 같은 토스트를 띄운다. 신고를 세었는지 알리지 않는다.
+- 숨긴 댓글은 답글이 있으면 「숨긴 댓글입니다.」 로, 없으면 그리지 않는다.
+- 관리자가 단 답글에는 신고 버튼이 없다.
+
+## 6. 댓글 관리
+
+```mermaid
+flowchart TD
+    L["관리 화면의 목록"]:::step -->|"확인할 댓글의 수가 있는 줄"| D["글 · 작업의 상세"]:::step
+    D --> M["S-03 댓글 구역"]:::screen
+    M -->|"공개"| PUB[/"공개로 바꾸고 신고 기록을 비움"/]:::api
+    M -->|"숨김"| HID[/"숨김으로 바꿈"/]:::api
+    M -->|"삭제"| P8("P-08 삭제 확인 창"):::dialog
+    P8 -->|"삭제"| DEL[/"지우거나 곳을 남김"/]:::api
+    P8 -.->|"취소"| M
+    M -->|"답글"| RE["입력 폼에 글을 적음"]:::step
+    RE --> SAVE[/"검증 없이 공개로 저장"/]:::api
+    PUB --> END(["공개 화면의 캐시를 지움"]):::done
+    HID --> END
+    DEL --> END
+    SAVE --> END
+```
+
+- 관리 메뉴는 늘리지 않는다. 글의 댓글은 블로그 관리의 상세에서, 작업의 댓글은 프로젝트 관리의 상세에서 본다.
+- 댓글 구역에는 공개 · 보류 · 숨김 댓글이 모두 답글 구조 그대로 보인다.
+- 관리자는 비밀번호 없이 지운다. 답글이 있으면 방문자가 지웠을 때와 같이 곳을 남긴다.
+- 관리자의 답글에는 「작성자」 표시가 붙는다.
+</script>
+<script src="../userflow.js"></script>
+<!-- userflow:end -->
+
+<!-- ============ S-01 댓글 영역 ============ -->
+<section class="screen" id="s01">
+  <div class="screen-h"><span class="id">S-01</span><h2>댓글 영역</h2><span class="route">/blog/[id] · /project/[id]</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="pf-sec"><span class="pf-lab">본문 · 이전 · 다음</span><span class="muted small">글 상세(../blog/wireframe.html#s03)나 작업 상세(../work/wireframe.html#s02)와 같다</span></div>
+
+      <div class="pf-sec rel"><span class="pf-lab">댓글 영역</span><span class="m abs">1</span>
+        <div class="pf-stack">
+          <div class="rel"><span class="m abs">2</span><b>댓글 4</b></div>
+
+          <div class="pf-panel pf-stack rel"><span class="m abs">3</span>
+            <div class="row"><span class="rel"><span class="m abs">4</span><span class="inp w-size">이름<span class="counter">0/12</span></span></span><span class="rel"><span class="m abs">5</span><span class="inp w-size">비밀번호</span></span></div>
+            <div class="rel"><span class="m abs">6</span><div class="ta">댓글을 남겨 주세요<span class="counter">0/200</span></div></div>
+            <div class="row"><span class="muted small">댓글은 모두에게 공개되고, 내용은 AI 가 확인합니다. 비밀번호는 댓글을 지울 때 씁니다.</span><span class="sp"></span><span class="rel"><span class="m abs">7</span><span class="btn pri dis" aria-disabled="true">등록</span></span></div>
+          </div>
+
+          <div class="pf-stack rel"><span class="m abs">8</span>
+            <div class="pf-panel pf-stack rel"><span class="m abs">9</span>
+              <div class="row"><b>지나가던 개발자</b><span class="muted small">2026.12.16</span><span class="sp"></span><span class="rel"><span class="m abs">10</span><span class="btn sm ghost">답글</span><span class="btn sm ghost">삭제</span><span class="btn sm ghost">신고</span></span></div>
+              <span>updateTag 와 revalidateTag 의 차이를 이 글로 알았습니다.<br />라우트 핸들러에서 막혀 있었어요.</span>
+
+              <div class="pf-panel pf-stack rel"><span class="m abs">11</span>
+                <div class="row"><b>GUNI</b><span class="pf-chip">작성자</span><span class="muted small">2026.12.16</span><span class="sp"></span><span class="btn sm ghost">답글</span></div>
+                <span>도움이 되었다니 다행입니다.</span>
+
+                <div class="pf-panel pf-stack"><div class="row"><b>지나가던 개발자</b><span class="muted small">2026.12.16</span><span class="sp"></span><span class="btn sm ghost">답글</span><span class="btn sm ghost">삭제</span><span class="btn sm ghost">신고</span></div><span>서버 액션에서는 updateTag 를 그대로 써도 되나요?</span>
+
+                  <div class="pf-panel pf-stack rel"><span class="m abs">12</span>
+                    <div class="row"><b>GUNI</b><span class="pf-chip">작성자</span><span class="muted small">2026.12.17</span><span class="sp"></span><span class="btn sm ghost">답글</span></div>
+                    <span>네, 서버 액션에서는 그대로 씁니다.</span>
+                    <div class="pf-stack rel"><span class="m abs">13</span><div class="row"><b>지나가던 개발자</b><span class="muted small">2026.12.17</span><span class="sp"></span><span class="btn sm ghost">답글</span><span class="btn sm ghost">삭제</span><span class="btn sm ghost">신고</span></div><span><b>@GUNI</b> 확인했습니다. 고맙습니다.</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pf-panel pf-stack rel"><span class="m abs">14</span>
+              <span class="muted">삭제된 댓글입니다.</span>
+              <div class="pf-panel pf-stack"><div class="row"><b>두 번째 방문자</b><span class="muted small">2026.12.15</span><span class="sp"></span><span class="btn sm ghost">답글</span><span class="btn sm ghost">삭제</span><span class="btn sm ghost">신고</span></div><span>저도 같은 문제를 겪었습니다.</span></div>
+            </div>
+
+            <div class="pf-panel pf-stack rel"><span class="m abs">15</span>
+              <div class="row"><b>세 번째 방문자</b><span class="muted small">2026.12.14</span><span class="sp"></span><span class="btn sm">답글</span><span class="btn sm ghost">삭제</span><span class="btn sm ghost">신고</span></div>
+              <span>글 잘 읽었습니다.</span>
+              <div class="pf-panel pf-stack">
+                <div class="row"><span class="inp w-size">이름<span class="counter">0/12</span></span><span class="inp w-size">비밀번호</span></div>
+                <div class="ta">댓글을 남겨 주세요<span class="counter">0/200</span></div>
+                <div class="row"><span class="sp"></span><span class="btn">취소</span><span class="btn pri dis" aria-disabled="true">등록</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-sec"><span class="pf-lab">#contact · footer</span><span class="muted small">홈과 같다</span></div>
+    </div>
+
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>CommentThread</b> <code>features/commentThread</code><p>본문과 이전 · 다음 링크의 아래, 연락 섹션의 위. 글 상세와 작업 상세가 같은 영역을 쓴다. 본문과 따로 읽는다. 글자색은 4계층 안에서 고르고 손글씨 폰트는 쓰지 않는다</p></div></li>
+      <li><span class="m">2</span><div><b>제목</b><p><code>h2</code>. 「댓글」 과 공개한 댓글의 수. 곳만 남은 댓글은 세지 않는다</p></div></li>
+      <li><span class="m">3</span><div><b>입력 폼</b> <b>Panel</b> <code>shared/ui/panel</code><p>목록 위에 펼쳐 둔다. 넓은 화면에서는 이름과 비밀번호가 한 줄, 글이 그 아래. 모바일에서는 세로로 쌓는다. 정책은 README 「입력」</p></div></li>
+      <li><span class="m">4</span><div><b>TextField</b> <code>shared/ui/textField</code><p>이름. 필수, 1~12자. 오류 문구는 입력란 아래</p></div></li>
+      <li><span class="m">5</span><div><b>TextField</b> <code>shared/ui/textField</code><p>비밀번호. 필수, 4~20자. 가려서 입력받는다. 댓글을 지울 때 쓴다</p></div></li>
+      <li><span class="m">6</span><div><b>Textarea</b> <code>shared/ui/textarea</code><p>글. 필수, 1~200자. 줄을 바꿀 수 있다. 글자 수를 <code>현재/한도</code> 로 보여 준다</p></div></li>
+      <li><span class="m">7</span><div><b>Button</b> <code>shared/ui/button</code><p>등록. 빈 입력란이 있으면 비활성. 보내는 동안에는 <a href="#s02">S-02</a>. 결과는 <a href="#p01">P-01</a> · <a href="#p03">P-03</a> · <a href="#p02">P-02</a></p></div></li>
+      <li><span class="m">8</span><div><b>댓글 목록</b><p><code>ul</code>. 맨 위의 댓글은 최근 것부터. 페이지를 나누지 않고 공개한 댓글을 모두 그린다</p></div></li>
+      <li><span class="m">9</span><div><b>댓글 1건</b><p>이름 · 남긴 날짜(<code>time</code>, <code>2026.12.16</code>) · 글. 글의 줄바꿈을 그대로 보여 준다. 긴 글은 영역의 폭에서 줄을 바꾼다</p></div></li>
+      <li><span class="m">10</span><div><b>답글 · 삭제 · 신고</b> <b>Button</b> <code>shared/ui/button</code><p>답글은 그 댓글 아래에 입력 폼을 연다(15번). 삭제 → <a href="#p04">P-04</a>. 신고 → <a href="#p06">P-06</a>. 버튼의 이름에 누구의 댓글인지 적는다</p></div></li>
+      <li><span class="m">11</span><div><b>답글</b><p>그 댓글의 항목 안에 <code>ul</code> 로 넣는다. 오래된 것부터. 깊이만큼 들여쓴다. 관리자가 단 답글에는 「작성자」 표시가 붙고 삭제 · 신고 버튼이 없다</p></div></li>
+      <li><span class="m">12</span><div><b>3단의 답글</b><p>들여쓰기는 3단까지 깊어진다</p></div></li>
+      <li><span class="m">13</span><div><b>4단부터의 답글</b><p>3단과 같은 곳에 둔다. 글 앞에 답글을 단 댓글의 「@이름」 을 글자로 적는다. 마크업의 구조는 깊이를 그대로 따른다</p></div></li>
+      <li><span class="m">14</span><div><b>지운 댓글 · 숨긴 댓글</b><p>답글이 있으면 곳을 남기고 「삭제된 댓글입니다.」 나 「숨긴 댓글입니다.」 를 그린다. 이름 · 글 · 버튼은 없다. 그 아래에 보이는 답글이 없으면 그리지 않는다</p></div></li>
+      <li><span class="m">15</span><div><b>답글 입력 폼</b><p>답글 버튼을 누른 댓글 아래에 열린다. 한 번에 1개. 3번과 같은 입력란에 취소 버튼이 더해진다. 열리면 초점을 이름 입력란으로 옮기고, 닫으면 답글 버튼으로 돌려놓는다. 연출 없이 바로 열린다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>깊이와 들여쓰기</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>깊이</th><th>들여쓰기</th><th>앞에 붙는 것</th></tr></thead>
+        <tbody>
+          <tr><td>0단</td><td>없음</td><td>없음</td></tr>
+          <tr><td>1 ~ 3단</td><td>깊이만큼</td><td>없음</td></tr>
+          <tr><td>4단부터</td><td>3단과 같은 곳</td><td>답글을 단 댓글의 「@이름」</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="spec-block">
+      <h4>댓글마다 보이는 버튼</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>댓글</th><th>답글</th><th>삭제</th><th>신고</th></tr></thead>
+        <tbody>
+          <tr><td>방문자의 댓글</td><td>있음</td><td>있음</td><td>있음</td></tr>
+          <tr><td>관리자의 답글</td><td>있음</td><td>없음</td><td>없음</td></tr>
+          <tr><td>지운 댓글 · 숨긴 댓글</td><td>없음</td><td>없음</td><td>없음</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">모션은 버튼의 색 전환만 있다. 값은 README.md 「모션」 표에 있다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-02 댓글 영역의 상태 ============ -->
+<section class="screen" id="s02">
+  <div class="screen-h"><span class="id">S-02</span><h2>댓글 영역의 상태</h2><span class="route">/blog/[id] · /project/[id]</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">댓글이 없음</div>
+      <div class="empty"><div class="ic"></div>아직 댓글이 없습니다.</div>
+      <div class="help">제목은 「댓글 0」. 입력 폼은 그대로 둔다</div>
+    </div>
+    <div class="state">
+      <div class="lab">불러오지 못함</div>
+      <div class="err-page"><b>댓글을 불러오지 못했습니다.</b><div class="row"><span class="btn sm">다시 시도</span></div></div>
+      <div class="help"><b>ErrorBoundary</b> <code>shared/ui/errorBoundary</code>. 댓글 영역에만 표시한다. 본문은 그대로다</div>
+    </div>
+    <div class="state">
+      <div class="lab">읽는 중</div>
+      <div class="empty"><div class="ic"></div>Loader</div>
+      <div class="help"><b>Loader</b> <code>shared/ui/loader</code>. 영역 안에만 둔다. 본문은 먼저 보인다</div>
+    </div>
+    <div class="state">
+      <div class="lab">보내는 중</div>
+      <div class="inp val dis">지나가던 개발자</div>
+      <div class="row"><span class="sp"></span><span class="btn pri dis" aria-disabled="true">등록 중</span></div>
+      <div class="help">입력란과 등록 버튼이 비활성이고 버튼에 진행 표시를 한다. AI 검수를 기다리는 동안이다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-03 관리 화면의 댓글 구역 ============ -->
+<section class="screen" id="s03">
+  <div class="screen-h"><span class="id">S-03</span><h2>관리 화면의 댓글 구역</h2><span class="route">/admin/posts/[id] · /admin/projects/[id]</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="pf-sec"><span class="pf-lab">글 · 작업의 폼</span><span class="muted small">블로그 관리(../admin/posts/wireframe.html)나 프로젝트 관리(../admin/wireframe.html)의 상세와 같다</span></div>
+
+      <div class="pf-sec rel"><span class="pf-lab">댓글 구역</span><span class="m abs">1</span>
+        <div class="pf-stack">
+          <div class="row rel"><span class="m abs">2</span><b>댓글 5</b><span class="muted small">보류 1 · 숨김 1</span></div>
+
+          <div class="pf-panel pf-stack rel"><span class="m abs">3</span>
+            <div class="row"><b>지나가던 개발자</b><span class="badge">공개</span><span class="muted small">2026.12.16 (10:12)</span><span class="sp"></span><span class="rel"><span class="m abs">4</span><span class="btn sm">답글</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></span></div>
+            <span>updateTag 와 revalidateTag 의 차이를 이 글로 알았습니다.</span>
+            <div class="pf-panel pf-stack rel"><span class="m abs">5</span>
+              <div class="row"><b>GUNI</b><span class="pf-chip">작성자</span><span class="badge">공개</span><span class="muted small">2026.12.16 (11:40)</span><span class="sp"></span><span class="btn sm">답글</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></div>
+              <span>도움이 되었다니 다행입니다.</span>
+            </div>
+          </div>
+
+          <div class="pf-panel pf-stack rel"><span class="m abs">6</span>
+            <div class="row"><b>알 수 없는 방문자</b><span class="badge">보류</span><span class="muted small">2026.12.15 (22:03)</span><span class="sp"></span><span class="btn sm">공개</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></div>
+            <span>AI 검수가 가리지 못한 글</span>
+          </div>
+
+          <div class="pf-panel pf-stack rel"><span class="m abs">7</span>
+            <div class="row"><b>세 번째 방문자</b><span class="badge">숨김</span><span class="muted small">신고 3 · 2026.12.14 (09:30)</span><span class="sp"></span><span class="btn sm">공개</span><span class="btn sm danger">삭제</span></div>
+            <span>신고가 쌓여 숨긴 글</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>댓글 구역</b><p>상세의 폼 아래에 둔다. 관리 메뉴는 늘리지 않는다. 글의 댓글은 블로그 관리의 상세에, 작업의 댓글은 프로젝트 관리의 상세에 있다. 정책은 README 「댓글 관리」</p></div></li>
+      <li><span class="m">2</span><div><b>제목</b><p>그 대상의 모든 댓글의 수와 확인할 댓글(보류 · 숨김)의 수. 같은 수를 목록 화면의 그 줄에도 보여 준다</p></div></li>
+      <li><span class="m">3</span><div><b>댓글 1건</b><p>이름 · 상태 · 남긴 일시 · 글. 공개 · 보류 · 숨김을 모두 답글 구조 그대로 보여 준다. 공개 화면과 같은 순서다. 들여쓰기도 3단까지다</p></div></li>
+      <li><span class="m">4</span><div><b>답글 · 숨김 · 삭제</b> <b>Button</b> <code>shared/ui/button</code><p>공개한 댓글의 버튼. 답글은 그 댓글 아래에 글 입력란만 있는 폼을 연다. 이름과 비밀번호는 받지 않는다. 삭제 → <a href="#p08">P-08</a></p></div></li>
+      <li><span class="m">5</span><div><b>관리자의 답글</b><p>「작성자」 표시가 붙는다. 검증 없이 바로 공개로 저장한다</p></div></li>
+      <li><span class="m">6</span><div><b>보류한 댓글</b><p>AI 검수가 판정하지 못한 댓글. 공개 버튼이 공개로 바꾼다. 공개 화면에는 아직 보이지 않는다</p></div></li>
+      <li><span class="m">7</span><div><b>숨긴 댓글</b><p>신고가 3번 쌓였거나 관리자가 숨긴 댓글. 신고 수를 보여 준다. 공개 버튼이 공개로 바꾸고 신고 기록을 비운다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>상태마다 보이는 버튼</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>상태</th><th>공개</th><th>숨김</th><th>삭제</th><th>답글</th></tr></thead>
+        <tbody>
+          <tr><td>공개</td><td>없음</td><td>있음</td><td>있음</td><td>있음</td></tr>
+          <tr><td>보류</td><td>있음</td><td>있음</td><td>있음</td><td>없음</td></tr>
+          <tr><td>숨김</td><td>있음</td><td>없음</td><td>있음</td><td>없음</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">상태를 바꾸거나 지우거나 답글을 달면 그 대상의 공개 화면 캐시를 지운다. 이 구역의 화면 명세는 블로그 관리 기획과 프로젝트 관리 기획에 아직 링크하지 않았다(README.md 검토 필요 사항 21번).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-01 · P-03 · P-05 · P-07 토스트 ============ -->
+<section class="screen" id="p01">
+  <div class="screen-h"><span class="id">P-01</span><h2>토스트 (P-01 · P-03 · P-05 · P-07)</h2><span class="route">S-01</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="row rel"><span class="m abs">1</span><span class="toast">✓ 댓글을 남겼습니다.</span></div>
+      <div class="row rel" id="p03"><span class="m abs">2</span><span class="toast">ⓘ 확인한 뒤에 공개합니다.</span></div>
+      <div class="row rel" id="p05"><span class="m abs">3</span><span class="toast">✓ 댓글을 삭제했습니다.</span></div>
+      <div class="row rel" id="p07"><span class="m abs">4</span><span class="toast">✓ 신고했습니다.</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>P-01 남김</b> <b>Toast</b> <code>shared/ui/toast</code><p>AI 검수를 통과해 공개로 저장했을 때. 입력 폼을 비우고 새 댓글을 목록에 바로 그린다. 댓글은 맨 위에, 답글은 그 댓글의 답글 가운데 맨 아래에 놓인다</p></div></li>
+      <li><span class="m">2</span><div><b>P-03 보류</b><p>AI 검수가 판정하지 못해 보류로 저장했을 때. 입력 폼을 비운다. 목록에는 나타나지 않는다</p></div></li>
+      <li><span class="m">3</span><div><b>P-05 삭제됨</b><p>비밀번호가 같아 지웠을 때. 답글이 없으면 목록에서 빼고, 있으면 「삭제된 댓글입니다.」 로 바꾼다</p></div></li>
+      <li><span class="m">4</span><div><b>P-07 신고됨</b><p>신고를 보냈을 때. 2번째 신고여서 세지 않았어도 같은 문구다. 이 신고로 숨겨졌으면 그 방문자의 화면에서 바로 바꾼다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+<!-- ============ P-02 받지 않음 ============ -->
+<section class="screen" id="p02">
+  <div class="screen-h"><span class="id">P-02</span><h2>받지 않음</h2><span class="route">S-01 · 입력 폼</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">입력란의 오류</div>
+      <div class="inp val err">123<span class="counter">3/20</span></div>
+      <div class="errt">스키마가 내는 문구</div>
+    </div>
+    <div class="state">
+      <div class="lab">도배 한도</div>
+      <div class="errt">이유마다 나눈 문구. 다시 남길 수 있을 때까지 남은 분을 알린다</div>
+      <div class="row"><span class="sp"></span><span class="btn pri">등록</span></div>
+    </div>
+    <div class="state">
+      <div class="lab">금지한 내용 · AI 거부</div>
+      <div class="errt">이유마다 나눈 문구. 링크와 연락처 · 금칙어 · AI 거부</div>
+      <div class="row"><span class="sp"></span><span class="btn pri">등록</span></div>
+    </div>
+    <div class="state">
+      <div class="lab">서버 실패 · 자동 입력</div>
+      <div class="errt">같은 문구를 쓴다. 어느 쪽인지 알리지 않는다</div>
+      <div class="row"><span class="sp"></span><span class="btn pri">등록</span></div>
+    </div>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>표시하는 곳</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>이유</th><th>곳</th><th>입력한 값</th></tr></thead>
+        <tbody>
+          <tr><td>입력란의 형식 오류</td><td>그 입력란 아래</td><td>그대로 둔다</td></tr>
+          <tr><td>도배 한도 · 금지한 내용 · AI 거부 · 서버 실패</td><td>입력 폼 아래. <code>role="alert"</code></td><td>그대로 둔다. 고쳐서 다시 남길 수 있다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">답글 입력 폼에서도 같다. 이유의 갈래는 방명록과 같은 8개다(../guestbook/README.md 「구현하면서 정한 것」). 문구는 README.md 「화면 문구」 표에 있다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-04 삭제 확인 창 ============ -->
+<section class="screen" id="p04">
+  <div class="screen-h"><span class="id">P-04</span><h2>삭제 확인 창</h2><span class="route">S-01 · 댓글의 삭제 버튼</span></div>
+  <div class="wrap">
+    <div class="dlg-stage"><div class="dlg sm" role="dialog">
+      <div class="dh"><div><h6>P-04 · 댓글을 삭제할까요?</h6><p>남길 때 적은 비밀번호를 입력해 주세요.</p></div></div>
+      <div class="pf-stack rel"><span class="m abs">1</span><div class="inp">비밀번호</div><div class="errt">비밀번호가 맞지 않습니다.</div></div>
+      <div class="df rel"><span class="m abs">2</span><span class="sp"></span><span class="btn">취소</span><span class="btn danger">삭제</span></div>
+    </div></div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>TextField</b> <code>shared/ui/textField</code><p>비밀번호. 가려서 입력받는다. 창이 열리면 초점이 이곳에 온다. 틀리면 창을 그대로 두고 입력란 아래에 알린다. 같은 방문자는 10분에 5번까지 시도할 수 있다. 넘으면 잠시 뒤에 다시 시도하라고 알린다</p></div></li>
+      <li><span class="m">2</span><div><b>취소 · 삭제</b> <b>Button</b> <code>shared/ui/button</code><p>삭제는 비밀번호를 적어야 활성이다. 같으면 지우고 <a href="#p05">P-05</a>. <code>Esc</code> 와 취소는 창을 닫고 초점을 삭제 버튼으로 돌려준다. 확인하는 동안에는 두 버튼이 비활성이다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <p class="spec-note">입력란이 있는 창이라 <code>shared/ui/alertDialog</code> 의 확인 창을 그대로 쓸 수 없다. 창의 컴포넌트는 구현할 때 정한다(README.md 검토 필요 사항 28번).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-06 신고 확인 창 ============ -->
+<section class="screen" id="p06">
+  <div class="screen-h"><span class="id">P-06</span><h2>신고 확인 창</h2><span class="route">S-01 · 댓글의 신고 버튼</span></div>
+  <div class="wrap">
+    <div class="dlg-stage"><div class="dlg sm" role="alertdialog">
+      <div class="dh"><div><h6>P-06 · 이 댓글을 신고할까요?</h6><p>신고가 쌓이면 댓글을 숨깁니다.</p></div></div>
+      <div class="df"><span class="sp"></span><span class="btn focus">취소</span><span class="btn danger">신고</span></div>
+    </div></div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>ConfirmDialog</b> <code>shared/ui/alertDialog</code><p>방명록의 신고 확인 창과 같다. 처음 초점은 취소. <code>Esc</code> 와 취소는 창을 닫고 초점을 신고 버튼으로 돌려준다. 신고를 누르면 서버에 보내고 <a href="#p07">P-07</a> 을 띄운다. 3번 쌓이면 댓글을 숨긴다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+<!-- ============ P-08 관리자 삭제 확인 창 ============ -->
+<section class="screen" id="p08">
+  <div class="screen-h"><span class="id">P-08</span><h2>관리자 삭제 확인 창</h2><span class="route">S-03 · 댓글의 삭제 버튼</span></div>
+  <div class="wrap">
+    <div class="dlg-stage"><div class="dlg sm" role="alertdialog">
+      <div class="dh"><div><h6>P-08 · 이 댓글을 삭제할까요?</h6><p>삭제하면 되돌릴 수 없습니다.</p></div></div>
+      <div class="df"><span class="sp"></span><span class="btn focus">취소</span><span class="btn danger">삭제</span></div>
+    </div></div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>ConfirmDialog</b> <code>shared/ui/alertDialog</code><p>비밀번호를 묻지 않는다. 답글이 없으면 문서를 지우고, 있으면 곳을 남긴다. 곳을 남긴 댓글은 공개 화면에 「삭제된 댓글입니다.」 로 보인다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

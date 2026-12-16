@@ -5,8 +5,10 @@ import { notFound } from 'next/navigation';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
+import { CommentThread, CommentThreadFallback } from '@/features/commentThread';
 import { ProjectDetail } from '@/features/projectDetail';
 import { WorkDoodles } from '@/features/workDoodles';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { getProject, getProjectIdList } from '@/entities/project/services/project.services';
 import LogoLoader from '@/shared/ui/logoLoader/LogoLoader';
 
@@ -45,6 +47,19 @@ async function WorkDetailContent({ params }: Pick<PageProps<'/project/[id]'>, 'p
     return <ProjectDetail project={project} />;
 }
 
+/**
+ * 댓글 영역. 본문과 따로 읽어 본문은 미리 그린 그대로 두고, 댓글을 읽는 동안에는 이 자리에만 로더를 둔다.
+ * 작업이 없으면 그리지 않는다. 「찾을 수 없음」 은 본문 쪽이 그린다.(docs/plan/comment/README.md 「구성」)
+ */
+async function WorkDetailComments({ params }: Pick<PageProps<'/project/[id]'>, 'params'>) {
+    const { id } = await params;
+    if (!(await getProject(id))) {
+        return null;
+    }
+
+    return <CommentThread targetType={COMMENT_TARGET.PROJECT} targetId={id} />;
+}
+
 export default function WorkDetailPage({ params }: PageProps<'/project/[id]'>) {
     return (
         <>
@@ -55,6 +70,9 @@ export default function WorkDetailPage({ params }: PageProps<'/project/[id]'>) {
                 <main className="flex-1">
                     <Suspense fallback={<LogoLoader />}>
                         <WorkDetailContent params={params} />
+                    </Suspense>
+                    <Suspense fallback={<CommentThreadFallback />}>
+                        <WorkDetailComments params={params} />
                     </Suspense>
                     <Contact />
                 </main>

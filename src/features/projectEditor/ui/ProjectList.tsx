@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 
+import type { CommentAdminCountData } from '@/entities/comment/model/comment.types';
 import {
     reorderProjectListAction,
     setProjectFeaturedAction,
@@ -37,6 +38,8 @@ interface ListActionsData {
     /** 버튼의 요소 id 앞에 붙는 값. 옮긴 뒤 포커스를 보낼 때 이 id 로 찾는다 */
     listId: string;
     rowCount: number;
+    /** 프로젝트마다의 댓글 수. 프로젝트의 id 가 키다 */
+    commentCounts: Record<string, CommentAdminCountData>;
     onMove: (index: number, offset: -1 | 1) => void;
     onPublishedChange: (row: ProjectRowData, isPublished: boolean) => void;
     onFeaturedChange: (row: ProjectRowData, isFeatured: boolean) => void;
@@ -126,6 +129,23 @@ function FeaturedCell({ row }: CellAttributes) {
     );
 }
 
+/** 댓글의 수. 확인할 댓글(보류 · 숨김)이 있으면 괄호 안에 적는다.(docs/plan/comment/README.md 「댓글 관리」) */
+function CommentCountCell({ row }: CellAttributes) {
+    const { commentCounts } = useListActions();
+    const count = commentCounts[row.id];
+
+    return count ? (
+        <span className="text-caption text-muted-foreground">
+            {count.total}
+            {count.pending > 0 ? (
+                <strong className="ml-1 font-semibold text-strong">({count.pending})</strong>
+            ) : null}
+        </span>
+    ) : (
+        <span className="text-caption text-muted-foreground">—</span>
+    );
+}
+
 /**
  * 프로젝트 목록의 열. 폭은 넓은 화면에서만 정하고, 좁은 화면에서는 내용에 맞춰 가로로 스크롤한다.
  * 컴포넌트 밖에 둔다. 안에서 만들면 그릴 때마다 칸이 새 컴포넌트가 되어, 누른 버튼과 스위치가 다시 만들어지고 포커스를 잃는다.
@@ -188,6 +208,12 @@ const COLUMNS: ColumnDef<ProjectRowData>[] = [
         cell: ({ row }) => <FeaturedCell row={row.original} />,
     },
     {
+        id: 'comments',
+        header: '댓글',
+        meta: { className: 'px-4 md:w-20 tabular-nums text-center' },
+        cell: ({ row }) => <CommentCountCell row={row.original} />,
+    },
+    {
         id: 'updatedAt',
         header: '수정 일시',
         meta: { className: 'px-4 md:w-[18%] tabular-nums text-center' },
@@ -216,6 +242,8 @@ const COLUMNS: ColumnDef<ProjectRowData>[] = [
 interface OwnProps {
     /** 순서대로 놓인 전체 목록. 비공개도 들어 있다. 페이지가 읽어 넘긴다 */
     projects: ProjectRowData[];
+    /** 프로젝트마다의 댓글 수. 프로젝트의 id 가 키다. 없는 프로젝트는 0이다 */
+    commentCounts: Record<string, CommentAdminCountData>;
 }
 
 /**
@@ -225,7 +253,7 @@ interface OwnProps {
  * 순서는 행의 위 · 아래 버튼으로 옮긴다. 끌기는 없다.(docs/plan/admin/README.md 요구사항 30)
  * 검색 · 페이지 나누기 · 정렬은 없다. page 를 주지 않아 페이저를 그리지 않는다.
  */
-export default function ProjectList({ projects }: OwnProps) {
+export default function ProjectList({ projects, commentCounts }: OwnProps) {
     const [rows, setRows] = useState(projects);
     // 서버가 새 목록을 주면 화면의 목록을 거기에 맞춘다
     const [prevProjects, setPrevProjects] = useState(projects);
@@ -321,6 +349,7 @@ export default function ProjectList({ projects }: OwnProps) {
                 value={{
                     listId,
                     rowCount: rows.length,
+                    commentCounts,
                     onMove: hndlMove,
                     onPublishedChange: hndlPublishedChange,
                     onFeaturedChange: hndlFeaturedChange,

@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
+import type { CommentAdminCountData } from '@/entities/comment/model/comment.types';
+import { getCommentAdminCounts } from '@/entities/comment/services/comment.services';
 import type { PostAdminPageData } from '@/entities/post/model/post.types';
 import {
     getPostAdminPage,
@@ -30,6 +33,16 @@ async function loadAdminPage(
     }
 }
 
+/** 글마다 댓글의 수와 확인할 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+async function loadCommentCounts(): Promise<Record<string, CommentAdminCountData>> {
+    try {
+        return await getCommentAdminCounts(COMMENT_TARGET.POST);
+    } catch (error) {
+        console.error(error);
+        return {};
+    }
+}
+
 /**
  * 블로그 관리(S-01). 블로그의 글을 상태로 걸러 보고, 공개하거나 숨기거나 지운다. 글 등록(S-04)으로 가는 버튼을 둔다.
  * 주소 쿼리를 읽으므로 Suspense 안에 둔다.(docs/plan/admin/posts/README.md)
@@ -38,7 +51,10 @@ export default async function PostManager({ searchParams }: OwnProps) {
     const { status, page: pageParam } = await searchParams;
     const filter = parsePostStatusFilter(status);
     const page = parsePostPage(pageParam);
-    const data = await loadAdminPage(filter, page);
+    const [data, commentCounts] = await Promise.all([
+        loadAdminPage(filter, page),
+        loadCommentCounts(),
+    ]);
 
     return (
         <main className="mx-auto flex max-w-page flex-col gap-8 px-gutter py-10">
@@ -56,7 +72,7 @@ export default async function PostManager({ searchParams }: OwnProps) {
                             <Link href={POST_NEW_ROUTE}>+ 글 등록</Link>
                         </Button>
                     </div>
-                    <PostTable filter={filter} data={data} />
+                    <PostTable filter={filter} data={data} commentCounts={commentCounts} />
                 </div>
             ) : (
                 <PostError retryHref={toListHref(filter, page)} />

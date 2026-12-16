@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
+import { CommentSection } from '@/features/commentManager';
 import { PostError, PostForm } from '@/features/postManager';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import type { PostEditorData } from '@/entities/post/model/post.types';
 import { getPostEditor } from '@/entities/post/services/post.services';
 
@@ -41,7 +43,13 @@ async function PostEditContent({ params }: Pick<PageProps<'/admin/posts/[id]'>, 
             {post === LOAD_FAILED ? (
                 <PostError retryHref={`/admin/posts/${id}`} />
             ) : (
-                <PostForm post={post} />
+                <>
+                    <PostForm post={post} />
+                    {/* 댓글은 폼과 따로 읽는다. 읽는 동안에도 폼을 쓸 수 있다.(docs/plan/comment/README.md 「댓글 관리」) */}
+                    <Suspense fallback={null}>
+                        <CommentSection targetType={COMMENT_TARGET.POST} targetId={id} />
+                    </Suspense>
+                </>
             )}
         </main>
     );

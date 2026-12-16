@@ -13,20 +13,28 @@ import PostRow from './PostRow';
 interface OwnProps {
     /** 공개한 글 전체. 순서가 화면의 순서다 */
     posts: PostData[];
+    /** 글마다 공개한 댓글의 수. 글의 id 가 키다. 없는 글은 0이다 */
+    commentCounts: Record<string, number>;
 }
 
 /**
  * 블로그 목록 페이지의 본문. 페이지 제목과, 출처 · 태그로 거를 수 있는 글 목록.
  * 공개한 글이 없으면 필터를 그리지 않고 글이 없다는 문구만 둔다.(docs/plan/blog/README.md 「상태」)
  */
-export default function PostExplorer({ posts }: OwnProps) {
+export default function PostExplorer({ posts, commentCounts }: OwnProps) {
     // 줄은 서버에서 그려 넘긴다. 목록은 거르는 일만 한다
     const items: PostFilterItem[] = posts.map((post, index) => ({
         id: post.id,
         source: post.source,
         tags: post.tags,
         // 번호는 먼저 쓴 글부터 센다. 걸러도 글의 번호가 바뀌지 않는다
-        row: <PostRow post={post} no={posts.length - index} />,
+        row: (
+            <PostRow
+                post={post}
+                no={posts.length - index}
+                commentCount={commentCounts[post.id] ?? 0}
+            />
+        ),
     }));
 
     return (

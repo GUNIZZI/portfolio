@@ -6,7 +6,9 @@ import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
 import { BlogDoodles } from '@/features/blogDoodles';
+import { CommentThread, CommentThreadFallback } from '@/features/commentThread';
 import { PostDetail } from '@/features/postDetail';
+import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { getPost, getPostIdList } from '@/entities/post/services/post.services';
 import LogoLoader from '@/shared/ui/logoLoader/LogoLoader';
 
@@ -42,6 +44,19 @@ async function BlogDetailContent({ params }: Pick<PageProps<'/blog/[id]'>, 'para
     return <PostDetail post={post} />;
 }
 
+/**
+ * 댓글 영역. 본문과 따로 읽어 본문은 미리 그린 그대로 두고, 댓글을 읽는 동안에는 이 자리에만 로더를 둔다.
+ * 글이 없으면 그리지 않는다. 「찾을 수 없음」 은 본문 쪽이 그린다.(docs/plan/comment/README.md 「구성」)
+ */
+async function BlogDetailComments({ params }: Pick<PageProps<'/blog/[id]'>, 'params'>) {
+    const { id } = await params;
+    if (!(await getPost(id))) {
+        return null;
+    }
+
+    return <CommentThread targetType={COMMENT_TARGET.POST} targetId={id} />;
+}
+
 export default function BlogDetailPage({ params }: PageProps<'/blog/[id]'>) {
     return (
         <>
@@ -52,6 +67,9 @@ export default function BlogDetailPage({ params }: PageProps<'/blog/[id]'>) {
                 <main className="flex-1">
                     <Suspense fallback={<LogoLoader />}>
                         <BlogDetailContent params={params} />
+                    </Suspense>
+                    <Suspense fallback={<CommentThreadFallback />}>
+                        <BlogDetailComments params={params} />
                     </Suspense>
                     <Contact />
                 </main>
