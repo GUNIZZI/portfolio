@@ -30,6 +30,7 @@ import {
     type PostCreateResult,
     type PostData,
     type PostDetailData,
+    type PostDraftData,
     type PostEditorData,
     type PostImageUploadResult,
     type PostNeighborData,
@@ -37,6 +38,7 @@ import {
     type PostRowData,
     type PostSaveStatus,
     type PostStatusFilter,
+    type PostUpdateResult,
 } from '../model/post.types';
 import { type PostImageUploadResponse, postRepository } from '../repositories/post.repositories';
 
@@ -377,7 +379,18 @@ async function removeImage(src: string): Promise<void> {
 }
 
 /**
- * 글 1건을 검증하고 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다
+ * 고친 본문에서 빠진 이미지의 파일을 지운다
+ * @param previousBody - 고치기 전의 본문
+ * @param body - 고친 본문
+ */
+async function removeDroppedImages(previousBody: string, body: string): Promise<void> {
+    const kept = toBodyImageList(body);
+    const dropped = toBodyImageList(previousBody).filter((src) => !kept.includes(src));
+    await Promise.all(dropped.map(removeImage));
+}
+
+/**
+ * 관리 화면의 수정 폼이 보낸 글 1건을 검증하고 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다
  * @param id - 고칠 글의 id
  * @param content - 폼이 보낸 내용
  */
@@ -399,10 +412,64 @@ export async function updatePost(id: string, content: unknown): Promise<PostSave
     if (!isUpdated) {
         return POST_SAVE_STATUS.NOT_FOUND;
     }
-    const kept = toBodyImageList(body);
-    const dropped = toBodyImageList(previous.body).filter((src) => !kept.includes(src));
-    await Promise.all(dropped.map(removeImage));
+    await removeDroppedImages(previous.body, body);
     return POST_SAVE_STATUS.SAVED;
+}
+
+/**
+ * 조회 API 가 내줄 글 1건. 숨긴 글도 낸다. 작성 스킬이 고치기 전에 지금의 내용을 읽는다.
+ * 캐시가 아니라 저장소에서 읽는다. 관리 화면에서 방금 고친 내용을 덮어쓰지 않게 한다.
+ * (docs/plan/admin/posts/README.md 「조회 · 수정 API」)
+ * @param id - 읽을 글의 id
+ * @returns 그 id 의 글이 없으면 null
+ */
+export async function getPostDraft(id: string): Promise<PostDraftData | null> {
+    const post = await postRepository.getPost(id);
+    if (!post) {
+        return null;
+    }
+    return {
+        id: post.id,
+        title: post.title,
+        summary: post.summary,
+        source: post.source,
+        tags: post.tags,
+        body: post.body,
+        published: post.published,
+    };
+}
+
+/**
+ * 수정 API 가 받은 글 1건을 검증하고 고친다. 5개 항목을 통째로 바꾼다.
+ * 공개 여부와 등록 시각은 바꾸지 않는다. 공개한 글도 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다.
+ * (docs/plan/admin/posts/README.md 「조회 · 수정 API」)
+ * @param id - 고칠 글의 id
+ * @param draft - 요청의 본문. 타입을 믿지 않는다
+ */
+export async function updatePostDraft(id: string, draft: unknown): Promise<PostUpdateResult> {
+    const parsed = PostDraftSchema.safeParse(draft);
+    if (!parsed.success) {
+        return {
+            status: POST_SAVE_STATUS.INVALID,
+            message: parsed.error.issues[0]?.message ?? '',
+        };
+    }
+    const body = sanitizePostBody(parsed.data.body);
+    if (body === null) {
+        return { status: POST_SAVE_STATUS.INVALID, message: POST_FIELD_ERROR.BODY };
+    }
+    const previous = await postRepository.getPost(id);
+    if (!previous) {
+        return { status: POST_SAVE_STATUS.NOT_FOUND };
+    }
+    // 스키마가 5개 항목만 남긴다. 요청에 공개 여부가 있어도 저장소에 넘기지 않는다
+    const next: PostDraftType = { ...parsed.data, body };
+    const isUpdated = await postRepository.updatePost(id, next);
+    if (!isUpdated) {
+        return { status: POST_SAVE_STATUS.NOT_FOUND };
+    }
+    await removeDroppedImages(previous.body, body);
+    return { status: POST_SAVE_STATUS.SAVED };
 }
 
 /**

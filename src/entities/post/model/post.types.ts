@@ -1,4 +1,4 @@
-import type { PostContentType, PostType } from './post.schemas';
+import type { PostContentType, PostDraftType, PostType } from './post.schemas';
 
 /** 저장소에서 읽은 글 한 건 */
 export interface PostResponse extends PostType {
@@ -103,6 +103,26 @@ export type PostCreateResult =
           /** 규칙에 맞지 않은 첫 항목의 오류 문구 */
           message: string;
       };
+
+/**
+ * 조회 API 가 내주는 글 1건. 수정 API 가 받는 5개 항목에 id 와 공개 여부가 붙는다.
+ * 작성 스킬이 고치기 전에 지금의 내용을 읽는다
+ */
+export interface PostDraftData extends PostDraftType {
+    id: string;
+    /** 공개 화면에 보이는가. 수정 API 로는 바꿀 수 없다 */
+    published: boolean;
+}
+
+/** 수정 API 가 글 1건을 받은 결과 */
+export type PostUpdateResult =
+    | { status: typeof POST_SAVE_STATUS.SAVED }
+    | {
+          status: typeof POST_SAVE_STATUS.INVALID;
+          /** 규칙에 맞지 않은 첫 항목의 오류 문구 */
+          message: string;
+      }
+    | { status: typeof POST_SAVE_STATUS.NOT_FOUND };
 
 /** 등록 API 가 이미지 1장을 받은 결과 */
 export type PostImageUploadResult =

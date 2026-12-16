@@ -28,10 +28,14 @@ export const POST_FIELD_ERROR = {
     BODY: '본문을 입력해 주세요.',
 } as const;
 
-/** 등록 API 가 요청을 받지 않을 때 응답에 담는 문구.(docs/plan/admin/posts/README.md 「등록 API」) */
+/**
+ * 등록 API 와 조회 · 수정 API 가 요청을 받지 않을 때 응답에 담는 문구.
+ * (docs/plan/admin/posts/README.md 「등록 API」 · 「조회 · 수정 API」)
+ */
 export const POST_API_ERROR = {
     UNAUTHORIZED: '등록 토큰이 없거나 맞지 않습니다.',
     INVALID_JSON: '요청의 본문이 JSON 이 아닙니다.',
+    NOT_FOUND: '글을 찾을 수 없습니다.',
     IMAGE_TYPE: 'PNG · JPG · WebP 파일만 올릴 수 있습니다.',
     IMAGE_SIZE: '4MB 이하의 파일만 올릴 수 있습니다.',
     IMAGE_UPLOAD: '파일을 올리지 못했습니다.',

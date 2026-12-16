@@ -8,6 +8,7 @@ import {
     discardPostImage,
     getPost,
     getPostAdminPage,
+    getPostDraft,
     getPostEditor,
     getPostIdList,
     getPostList,
@@ -20,6 +21,7 @@ import {
     toImageContentType,
     toPostDateText,
     updatePost,
+    updatePostDraft,
     uploadPostImage,
 } from '../post.services';
 
@@ -404,6 +406,88 @@ describe('글 바꾸기', () => {
         expect(repository.updatePostPublished).toHaveBeenCalledWith('a', false);
         expect(await deletePost('a')).toBe(POST_SAVE_STATUS.SAVED);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_A);
+        expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+});
+
+describe('조회 · 수정 API', () => {
+    it('숨긴 글도 5개 항목과 id · 공개 여부를 낸다', async () => {
+        repository.getPost.mockResolvedValue(HIDDEN);
+        expect(await getPostDraft('hidden')).toEqual({
+            id: 'hidden',
+            title: 'Hidden',
+            summary: 'A 요약',
+            source: 'portfolio',
+            tags: ['Next.js'],
+            body: BASE.body,
+            published: false,
+        });
+        expect(repository.getPost).toHaveBeenCalledWith('hidden');
+    });
+
+    it('없는 글의 조회는 null 이다', async () => {
+        repository.getPost.mockResolvedValue(null);
+        expect(await getPostDraft('nope')).toBeNull();
+    });
+
+    it('검증하고 정제한 5개 항목으로 고친다. 공개 여부는 저장소에 넘기지 않는다', async () => {
+        repository.getPost.mockResolvedValue(HIDDEN);
+        repository.updatePost.mockResolvedValue(true);
+        const result = await updatePostDraft('hidden', {
+            ...DRAFT,
+            body: '<p>글</p><script>alert(1)</script>',
+            published: true,
+        });
+        expect(result).toEqual({ status: POST_SAVE_STATUS.SAVED });
+        expect(repository.updatePost).toHaveBeenCalledWith('hidden', {
+            title: '제목',
+            summary: '요약',
+            body: '<p>글</p>',
+            source: 'Kozipsa',
+            tags: ['React', 'Next.js'],
+        });
+    });
+
+    it('공개한 글도 고친다', async () => {
+        repository.getPost.mockResolvedValue(BASE);
+        repository.updatePost.mockResolvedValue(true);
+        expect(await updatePostDraft('a', DRAFT)).toEqual({ status: POST_SAVE_STATUS.SAVED });
+        expect(repository.updatePost).toHaveBeenCalledTimes(1);
+    });
+
+    it('규칙에 맞지 않으면 고치지 않고 첫 항목의 문구를 낸다', async () => {
+        expect(await updatePostDraft('a', { ...DRAFT, title: ' ' })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.TITLE,
+        });
+        expect(await updatePostDraft('a', { ...DRAFT, body: '<script>x()</script>' })).toEqual({
+            status: POST_SAVE_STATUS.INVALID,
+            message: POST_FIELD_ERROR.BODY,
+        });
+        expect(repository.getPost).not.toHaveBeenCalled();
+        expect(repository.updatePost).not.toHaveBeenCalled();
+    });
+
+    it('글이 없으면 NOT_FOUND 다. 읽은 뒤에 지워진 글도 같다', async () => {
+        repository.getPost.mockResolvedValue(null);
+        expect(await updatePostDraft('nope', DRAFT)).toEqual({
+            status: POST_SAVE_STATUS.NOT_FOUND,
+        });
+        expect(repository.updatePost).not.toHaveBeenCalled();
+
+        repository.getPost.mockResolvedValue(HIDDEN);
+        repository.updatePost.mockResolvedValue(false);
+        expect(await updatePostDraft('hidden', DRAFT)).toEqual({
+            status: POST_SAVE_STATUS.NOT_FOUND,
+        });
+        expect(repository.deleteImage).not.toHaveBeenCalled();
+    });
+
+    it('본문에서 뺀 이미지는 이미지 저장소에서 지운다', async () => {
+        repository.getPost.mockResolvedValue({ ...HIDDEN, body: `<p>글</p>${IMG_A}${IMG_B}` });
+        repository.updatePost.mockResolvedValue(true);
+        await updatePostDraft('hidden', { ...DRAFT, body: `<p>글</p>${IMG_A}` });
+        expect(repository.deleteImage).toHaveBeenCalledTimes(1);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
     });
 });

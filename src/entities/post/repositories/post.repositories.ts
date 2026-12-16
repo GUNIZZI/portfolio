@@ -41,10 +41,10 @@ export interface PostRepository {
     /**
      * 글 1건의 내용을 바꾼다. 등록 시각은 남긴다
      * @param id - 고칠 글의 id
-     * @param content - 스키마로 검증하고 본문을 정제한 내용
+     * @param content - 스키마로 검증하고 본문을 정제한 내용. 공개 여부가 없으면 공개 여부는 그대로 둔다
      * @returns 그 id 의 글이 없으면 false
      */
-    updatePost(id: string, content: PostContentType): Promise<boolean>;
+    updatePost(id: string, content: PostDraftType | PostContentType): Promise<boolean>;
 
     /**
      * 글 1건의 공개 여부를 바꾼다
