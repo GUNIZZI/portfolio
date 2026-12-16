@@ -2,13 +2,24 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { createHash } from 'node:crypto';
-
-import { toUpdatedAtText } from '@/shared/util/dateText';
+import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
+import {
+    BLOCKED_CONTENT,
+    findBlockedContent,
+    normalizeForBannedWords,
+    toIpHash,
+    toTextHash,
+} from '@/shared/util/moderation';
 import { getServerEnv } from '@/shared/util/serverEnv';
+import {
+    addUsageAiCall,
+    addUsagePost,
+    toUsageBlock,
+    USAGE_BLOCK_REASON,
+    type UsageBlockReason,
+} from '@/shared/util/usageLimit';
 
 import {
-    GUESTBOOK_BANNED_WORDS,
     GUESTBOOK_CACHE_TAG,
     GUESTBOOK_LIMIT,
     GUESTBOOK_RATE,
@@ -37,35 +48,8 @@ import {
     guestbookRepository,
 } from '../repositories/guestbook.repositories';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-});
-
-function toDateParts(time: number | string): Record<string, string> {
-    return Object.fromEntries(
-        DATE_FORMAT.formatToParts(new Date(time)).map((part) => [part.type, part.value]),
-    );
-}
-
-/** 남긴 날짜를 한국 날짜로 적는다. `2026.12.01` */
-export function toDateText(createdAt: string | null): string {
-    if (!createdAt) {
-        return '';
-    }
-    const parts = toDateParts(createdAt);
-    return `${parts['year']}.${parts['month']}.${parts['day']}`;
-}
-
-/** 하루를 가리키는 값. 한국 날짜로 나눈다. `2026-12-01` */
-export function toDayKey(now: number): string {
-    const parts = toDateParts(now);
-    return `${parts['year']}-${parts['month']}-${parts['day']}`;
-}
+// 금칙어 · 연락처 검사, IP 해시, 날짜는 댓글과 함께 쓴다. 이 파일을 부르던 곳이 그대로 쓰게 다시 내보낸다
+export { normalizeForBannedWords, toDateText, toDayKey, toIpHash };
 
 export function toGuestbookNoteData(note: GuestbookResponse): GuestbookNoteData {
     return {
@@ -107,64 +91,35 @@ export async function getGuestbookPage(cursor: string | null): Promise<Guestbook
     };
 }
 
-/** 금칙어와 견줄 수 있게 글을 정리한다. 글자 사이의 기호와 공백을 지우고 되풀이한 글자를 하나로 줄인다 */
-export function normalizeForBannedWords(text: string): string {
-    return text
-        .normalize('NFKC')
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]/gu, '')
-        .replace(/(.)\1+/gu, '$1');
-}
+/** 금지한 내용의 갈래를 방문자에게 알릴 이유로 바꾼다 */
+const BLOCKED_REASON = {
+    [BLOCKED_CONTENT.CONTACT]: GUESTBOOK_SUBMIT_REASON.CONTACT,
+    [BLOCKED_CONTENT.BANNED_WORD]: GUESTBOOK_SUBMIT_REASON.BANNED_WORD,
+} as const;
 
-const LINK_PATTERN =
-    /https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|kr|io|co|me|xyz|shop|site|info)\b/i;
-const MAIL_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/;
-/**
- * 전화번호. 0 이나 +82 로 시작하는 번호와 15 · 16 · 18 로 시작하는 대표 번호다.
- * 숫자가 길게 이어지기만 한 글(`123123123`)은 전화번호로 보지 않는다. 그런 글을 전화번호로 잘못 거부했다.(2026-12-03 사용자 확인)
- */
-const PHONE_PATTERN =
-    /(?<!\d)(?:(?:\+82[-.\s]?|0)\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}|1[568]\d{2}[-.\s]?\d{4})(?!\d)/;
+/** 도배 한도에 걸린 이유를 방문자에게 알릴 이유로 바꾼다 */
+const LIMIT_REASON: Record<UsageBlockReason, GuestbookSubmitReason> = {
+    [USAGE_BLOCK_REASON.TOO_SOON]: GUESTBOOK_SUBMIT_REASON.TOO_SOON,
+    [USAGE_BLOCK_REASON.DAILY_LIMIT]: GUESTBOOK_SUBMIT_REASON.DAILY_LIMIT,
+    [USAGE_BLOCK_REASON.DUPLICATE]: GUESTBOOK_SUBMIT_REASON.DUPLICATE,
+    [USAGE_BLOCK_REASON.TOO_MANY_TRIES]: GUESTBOOK_SUBMIT_REASON.TOO_MANY_TRIES,
+    [USAGE_BLOCK_REASON.TOTAL_LIMIT]: GUESTBOOK_SUBMIT_REASON.WALL_FULL,
+};
 
 /**
  * 이름이나 글에 금지한 내용이 있으면 그 이유를 낸다. 금칙어와 링크 · 전화번호 · 메일 주소다.
- * (docs/plan/guestbook/README.md 「검증」 4단계)
+ * (docs/plan/guestbook/README.md 「검증」 4단계, src/shared/util/moderation.ts)
  * @returns 금지한 내용이 없으면 null
  */
 export function toBlockedReason(input: GuestbookInputType): GuestbookSubmitReason | null {
-    const texts = [input.name, input.message];
-    if (
-        texts.some(
-            (text) =>
-                LINK_PATTERN.test(text) || MAIL_PATTERN.test(text) || PHONE_PATTERN.test(text),
-        )
-    ) {
-        return GUESTBOOK_SUBMIT_REASON.CONTACT;
-    }
-    const hasBannedWord = texts.some((text) => {
-        const normalized = normalizeForBannedWords(text);
-        return GUESTBOOK_BANNED_WORDS.some((word) =>
-            normalized.includes(normalizeForBannedWords(word)),
-        );
-    });
-    return hasBannedWord ? GUESTBOOK_SUBMIT_REASON.BANNED_WORD : null;
+    const blocked = findBlockedContent([input.name, input.message]);
+    return blocked ? BLOCKED_REASON[blocked] : null;
 }
 
 /** 이름이나 글에 금지한 내용이 있는지 본다 */
 export function hasBlockedContent(input: GuestbookInputType): boolean {
     return toBlockedReason(input) !== null;
 }
-
-/** 방문자의 IP 를 되돌릴 수 없는 값으로 바꾼다. IP 는 저장하지 않는다 */
-export function toIpHash(ip: string, salt: string): string {
-    return createHash('sha256').update(`${salt}:${ip}`).digest('hex');
-}
-
-function toMessageHash(message: string): string {
-    return createHash('sha256').update(normalizeForBannedWords(message)).digest('hex');
-}
-
-const MINUTE_MS = 60 * 1000;
 
 /** 도배 한도에 걸린 이유 */
 export interface GuestbookLimitBlock {
@@ -175,7 +130,7 @@ export interface GuestbookLimitBlock {
 
 /**
  * 도배 기록으로 낙서를 더 받아도 되는지 보고, 받지 않으면 그 이유를 낸다.
- * 방문자가 스스로 풀 수 있는 이유를 먼저 본다
+ * 판정은 댓글과 함께 쓰는 함수가 한다.(src/shared/util/usageLimit.ts)
  * @returns 한도 안이면 null
  */
 export function toLimitBlock(
@@ -183,42 +138,8 @@ export function toLimitBlock(
     messageHash: string,
     now: number,
 ): GuestbookLimitBlock | null {
-    const { visitor, daily } = usage;
-    const todayPosts = visitor.postTimes.filter((time) => now - time < DAY_MS);
-    const recentAiCalls = visitor.aiTimes.filter(
-        (time) => now - time < GUESTBOOK_RATE.AI_WINDOW_MS,
-    );
-    /** 정해 둔 시간이 다 지날 때까지 남은 분. 올림한다 */
-    const toWaitMinutes = (since: number, windowMs: number) =>
-        Math.max(1, Math.ceil((windowMs - (now - since)) / MINUTE_MS));
-
-    const lastPost = Math.max(...todayPosts);
-    if (todayPosts.length > 0 && now - lastPost < GUESTBOOK_RATE.POST_INTERVAL_MS) {
-        return {
-            reason: GUESTBOOK_SUBMIT_REASON.TOO_SOON,
-            waitMinutes: toWaitMinutes(lastPost, GUESTBOOK_RATE.POST_INTERVAL_MS),
-        };
-    }
-    if (todayPosts.length >= GUESTBOOK_RATE.POSTS_PER_DAY) {
-        return { reason: GUESTBOOK_SUBMIT_REASON.DAILY_LIMIT };
-    }
-    if (visitor.messageHashes.includes(messageHash)) {
-        return { reason: GUESTBOOK_SUBMIT_REASON.DUPLICATE };
-    }
-    if (recentAiCalls.length >= GUESTBOOK_RATE.AI_CALLS_PER_WINDOW) {
-        return {
-            reason: GUESTBOOK_SUBMIT_REASON.TOO_MANY_TRIES,
-            // 가장 오래된 시도가 창 밖으로 나가면 다시 받을 수 있다
-            waitMinutes: toWaitMinutes(Math.min(...recentAiCalls), GUESTBOOK_RATE.AI_WINDOW_MS),
-        };
-    }
-    if (
-        daily.posts >= GUESTBOOK_RATE.TOTAL_POSTS_PER_DAY ||
-        daily.aiCalls >= GUESTBOOK_RATE.TOTAL_AI_CALLS_PER_DAY
-    ) {
-        return { reason: GUESTBOOK_SUBMIT_REASON.WALL_FULL };
-    }
-    return null;
+    const block = toUsageBlock(usage, messageHash, now, GUESTBOOK_RATE);
+    return block ? { ...block, reason: LIMIT_REASON[block.reason] } : null;
 }
 
 /**
@@ -231,28 +152,12 @@ export function isWithinLimit(usage: GuestbookUsage, messageHash: string, now: n
 
 /** AI 검수를 1번 부른 것을 기록에 더한다. 하루가 지난 시각은 버린다 */
 export function addAiCall(usage: GuestbookUsage, now: number): GuestbookUsage {
-    return {
-        visitor: {
-            ...usage.visitor,
-            postTimes: usage.visitor.postTimes.filter((time) => now - time < DAY_MS),
-            aiTimes: [...usage.visitor.aiTimes.filter((time) => now - time < DAY_MS), now],
-        },
-        daily: { ...usage.daily, aiCalls: usage.daily.aiCalls + 1 },
-    };
+    return addUsageAiCall(usage, now);
 }
 
 /** 낙서 1장을 남긴 것을 기록에 더한다 */
 export function addPost(usage: GuestbookUsage, messageHash: string, now: number): GuestbookUsage {
-    return {
-        visitor: {
-            ...usage.visitor,
-            postTimes: [...usage.visitor.postTimes.filter((time) => now - time < DAY_MS), now],
-            messageHashes: [...usage.visitor.messageHashes, messageHash].slice(
-                -GUESTBOOK_RATE.REMEMBERED_MESSAGES,
-            ),
-        },
-        daily: { ...usage.daily, posts: usage.daily.posts + 1 },
-    };
+    return addUsagePost(usage, messageHash, now, GUESTBOOK_RATE);
 }
 
 /** AI 에 판정을 받는다. 판정하지 못했거나 응답이 없으면 unsure 다. 검수 없이 공개하지 않는다 */
@@ -310,7 +215,7 @@ export async function submitGuestbook(
     }
     const ipHash = toIpHash(ip, salt);
     const dayKey = toDayKey(now);
-    const messageHash = toMessageHash(input.message);
+    const messageHash = toTextHash(input.message);
 
     // 4. 글. 저장소를 부르지 않는 검사라 도배 기록을 쓰기 전에 본다. 거부한 것은 한도에 세지 않는다
     const blockedReason = toBlockedReason(input);

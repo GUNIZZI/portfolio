@@ -44,13 +44,7 @@ export const GuestbookSubmitSchema = GuestbookInputSchema.extend({
     elapsedMs: z.number(),
 });
 
-/** AI 검수의 답. 공개해도 되면 allow, 안 되면 reject, 가리지 못하면 unsure */
-export const GuestbookVerdictSchema = z.object({
-    verdict: z.enum(['allow', 'reject', 'unsure']),
-});
-
 export type GuestbookInputType = z.infer<typeof GuestbookInputSchema>;
 /** 폼이 쥐고 있는 값. 정리하기 전의 글이다 */
 export type GuestbookFormType = z.input<typeof GuestbookInputSchema>;
 export type GuestbookSubmitType = z.input<typeof GuestbookSubmitSchema>;
-export type GuestbookVerdictType = z.infer<typeof GuestbookVerdictSchema>['verdict'];

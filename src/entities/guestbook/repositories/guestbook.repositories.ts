@@ -1,11 +1,9 @@
 import 'server-only';
 
-import Anthropic from '@anthropic-ai/sdk';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
+import { getModerationVerdict, type ModerationVerdictType } from '@/shared/util/aiModeration';
 import { getFirestoreDb } from '@/shared/util/firebaseAdmin';
-import { getServerEnv } from '@/shared/util/serverEnv';
 
 import {
     GUESTBOOK_COLLECTION,
@@ -14,11 +12,7 @@ import {
     GUESTBOOK_USAGE_COLLECTION,
     type GuestbookStatus,
 } from '../model/guestbook.constants';
-import {
-    type GuestbookInputType,
-    GuestbookVerdictSchema,
-    type GuestbookVerdictType,
-} from '../model/guestbook.schemas';
+import type { GuestbookInputType } from '../model/guestbook.schemas';
 import type {
     GuestbookCreateData,
     GuestbookResponse,
@@ -99,7 +93,7 @@ export interface GuestbookModerationRepository {
      * @returns 판정. API 키가 없으면 null
      * @throws 응답이 없거나 늦을 때, 답을 읽지 못할 때
      */
-    getVerdict(input: GuestbookInputType): Promise<GuestbookVerdictType | null>;
+    getVerdict(input: GuestbookInputType): Promise<ModerationVerdictType | null>;
 }
 
 /** 저장한 시각을 직렬화할 수 있는 문자열로 바꾼다. 캐시에는 Timestamp 를 담을 수 없다 */
@@ -267,32 +261,14 @@ Answer "allow" for ordinary greetings, compliments, short remarks, jokes, and cr
 Answer "unsure" only when you cannot tell which of the two applies.`;
 
 export const guestbookModerationRepository: GuestbookModerationRepository = {
-    async getVerdict(input) {
-        const apiKey = getServerEnv().ANTHROPIC_API_KEY;
-        if (!apiKey) {
-            return null;
-        }
-        // 방문자가 기다리는 요청이라 늦으면 다시 시도하지 않고 보류로 넘긴다
-        const client = new Anthropic({
-            apiKey,
-            timeout: GUESTBOOK_MODERATION.TIMEOUT_MS,
-            maxRetries: 0,
-        });
-        const response = await client.messages.parse({
-            model: GUESTBOOK_MODERATION.MODEL,
-            max_tokens: GUESTBOOK_MODERATION.MAX_TOKENS,
-            // 한 줄을 분류하는 일이라 생각하는 단계를 끈다. 응답이 빨라진다
-            thinking: { type: 'disabled' },
+    getVerdict(input) {
+        // 부르는 일은 댓글과 함께 쓰는 함수가 한다. 지시와 모델만 방명록의 것을 넘긴다
+        return getModerationVerdict({
             system: MODERATION_SYSTEM_PROMPT,
-            messages: [
-                {
-                    role: 'user',
-                    content: JSON.stringify({ name: input.name, message: input.message }),
-                },
-            ],
-            output_config: { format: zodOutputFormat(GuestbookVerdictSchema) },
+            content: { name: input.name, message: input.message },
+            model: GUESTBOOK_MODERATION.MODEL,
+            timeoutMs: GUESTBOOK_MODERATION.TIMEOUT_MS,
+            maxTokens: GUESTBOOK_MODERATION.MAX_TOKENS,
         });
-        // 모델이 답하기를 거절했거나 답이 형식에 맞지 않으면 가리지 못한 것으로 본다
-        return response.parsed_output?.verdict ?? 'unsure';
     },
 };

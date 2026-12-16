@@ -1,3 +1,5 @@
+import type { UsageData } from '@/shared/util/usageLimit';
+
 import type { GuestbookStatus } from './guestbook.constants';
 
 /** 저장소에서 읽은 낙서 1건. IP 해시는 화면으로 내보내지 않아 여기에 싣지 않는다 */
@@ -21,26 +23,8 @@ export interface GuestbookCreateData {
     ipHash: string;
 }
 
-/** 방문자 1명의 도배 기록. 시각은 모두 ms 다 */
-export interface GuestbookVisitorUsage {
-    /** 낙서를 남긴 시각. 하루가 지난 것은 지운다 */
-    postTimes: number[];
-    /** AI 검수를 부른 시각. 하루가 지난 것은 지운다 */
-    aiTimes: number[];
-    /** 최근에 남긴 글의 해시 */
-    messageHashes: string[];
-}
-
-/** 하루 동안 모든 방문자가 쓴 양 */
-export interface GuestbookDailyUsage {
-    posts: number;
-    aiCalls: number;
-}
-
-export interface GuestbookUsage {
-    visitor: GuestbookVisitorUsage;
-    daily: GuestbookDailyUsage;
-}
+/** 도배 기록. 모양은 댓글과 함께 쓴다.(src/shared/util/usageLimit.ts) */
+export type GuestbookUsage = UsageData;
 
 /** 낙서 벽이 그리는 낙서 1건 */
 export interface GuestbookNoteData {
