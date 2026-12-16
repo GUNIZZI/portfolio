@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import JsonLd from '@/_app/JsonLd';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
@@ -11,6 +12,7 @@ import { PostDetail } from '@/features/postDetail';
 import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { getPost, getPostIdList } from '@/entities/post/services/post.services';
 import LogoLoader from '@/shared/ui/logoLoader/LogoLoader';
+import { SITE, SITE_URL } from '@/config/site';
 
 /**
  * 공개한 글이 하나도 없을 때 대신 넘기는 id. 이 id 의 글은 없어 「찾을 수 없음」 을 그린다.
@@ -28,7 +30,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/blog/[id]'>): Promise<Metadata> {
     const { id } = await params;
     const post = await getPost(id);
-    return post ? { title: post.title, description: post.summary } : { title: '블로그' };
+    if (!post) {
+        return { title: '블로그' };
+    }
+    return {
+        title: post.title,
+        description: post.summary,
+        // openGraph 는 상위 값과 합쳐지지 않고 통째로 바뀐다. 루트의 항목을 다시 적는다 (src/app/layout.tsx)
+        openGraph: {
+            type: 'article',
+            locale: SITE.locale,
+            siteName: SITE.name,
+            url: './',
+            ...(post.dateTime ? { publishedTime: post.dateTime } : {}),
+        },
+    };
 }
 
 /**
@@ -41,7 +57,22 @@ async function BlogDetailContent({ params }: Pick<PageProps<'/blog/[id]'>, 'para
     const post = await getPost(id);
     if (!post) notFound();
 
-    return <PostDetail post={post} />;
+    return (
+        <>
+            <JsonLd
+                data={{
+                    '@context': 'https://schema.org',
+                    '@type': 'BlogPosting',
+                    headline: post.title,
+                    description: post.summary,
+                    url: `${SITE_URL}${post.href}`,
+                    ...(post.dateTime ? { datePublished: post.dateTime } : {}),
+                    author: { '@type': 'Person', name: SITE.name, url: SITE_URL },
+                }}
+            />
+            <PostDetail post={post} />
+        </>
+    );
 }
 
 /**

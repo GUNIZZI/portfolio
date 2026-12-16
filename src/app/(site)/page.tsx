@@ -1,3 +1,4 @@
+import JsonLd from '@/_app/JsonLd';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
@@ -12,6 +13,18 @@ import { getColophonTeaser } from '@/entities/colophon/services/colophon.service
 import { getFeaturedProjectList } from '@/entities/project/services/project.services';
 import ErrorBoundary from '@/shared/ui/errorBoundary/ErrorBoundary';
 import Panel from '@/shared/ui/panel/Panel';
+import { SITE, SITE_URL, SOCIAL_LINKS } from '@/config/site';
+
+/** 사이트의 주인을 알리는 구조화 데이터. 외부 프로필은 http 로 시작하는 링크만 넣는다 */
+const PERSON_JSON_LD = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.name,
+    jobTitle: SITE.role,
+    description: SITE.description,
+    url: SITE_URL,
+    sameAs: SOCIAL_LINKS.map((link) => link.href).filter((href) => href.startsWith('http')),
+};
 
 export default async function HomePage() {
     const [projects, about, colophonTeaser] = await Promise.all([
@@ -22,6 +35,7 @@ export default async function HomePage() {
 
     return (
         <>
+            <JsonLd data={PERSON_JSON_LD} />
             <Backdrop>
                 <HomeDoodles />
             </Backdrop>

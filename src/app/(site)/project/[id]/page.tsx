@@ -11,6 +11,7 @@ import { WorkDoodles } from '@/features/workDoodles';
 import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { getProject, getProjectIdList } from '@/entities/project/services/project.services';
 import LogoLoader from '@/shared/ui/logoLoader/LogoLoader';
+import { SITE } from '@/config/site';
 
 /**
  * 공개한 작업이 하나도 없을 때 대신 넘기는 id. 이 id 의 작업은 없어 「찾을 수 없음」 을 그린다.
@@ -28,9 +29,25 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/project/[id]'>): Promise<Metadata> {
     const { id } = await params;
     const project = await getProject(id);
-    return project
-        ? { title: project.title, description: project.summary }
-        : { title: '프로젝트 상세' };
+    if (!project) {
+        return { title: '프로젝트 상세' };
+    }
+    const { image } = project;
+    return {
+        title: project.title,
+        description: project.summary,
+        // openGraph 는 상위 값과 합쳐지지 않고 통째로 바뀐다. 루트의 항목을 다시 적는다 (src/app/layout.tsx)
+        openGraph: {
+            type: 'article',
+            locale: SITE.locale,
+            siteName: SITE.name,
+            url: './',
+            // 썸네일을 공유 미리보기의 이미지로 쓴다. 없으면 사이트 공통 이미지다 (src/app/opengraph-image.tsx)
+            images: image
+                ? [{ url: image.src, width: image.width, height: image.height, alt: image.alt }]
+                : ['/opengraph-image'],
+        },
+    };
 }
 
 /**
