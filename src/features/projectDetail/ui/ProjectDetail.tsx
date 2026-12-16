@@ -47,7 +47,7 @@ export default function ProjectDetail({ project }: OwnProps) {
                             height={project.image.height}
                             sizes="(max-width: 920px) 100vw, 560px"
                             loading="eager"
-                            className="aspect-[2/1] w-full rounded-card border border-border-card object-cover"
+                            className="aspect-[2/1] w-full rounded-card object-cover"
                         />
                     ) : (
                         <div
