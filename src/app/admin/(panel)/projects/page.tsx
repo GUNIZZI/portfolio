@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { ProjectError, ProjectList } from '@/features/projectEditor';
@@ -31,12 +32,25 @@ async function loadCommentCounts(): Promise<Record<string, CommentAdminCountData
     }
 }
 
-export default async function AdminProjectListPage() {
+/**
+ * 목록의 본문. 세션을 확인한 뒤에 그려지도록 AdminGuard 안에 둔다.
+ * 댓글의 수는 캐시하지 않고 요청마다 읽는다. 빌드에서 미리 그리는 중에 읽으면 저장소 SDK 가 난수를 만들어 빌드가 실패한다
+ */
+async function ProjectListContent() {
+    await connection();
     const [projects, commentCounts] = await Promise.all([
         loadProjectRowList(),
         loadCommentCounts(),
     ]);
 
+    return projects ? (
+        <ProjectList projects={projects} commentCounts={commentCounts} />
+    ) : (
+        <ProjectError retryHref="/admin/projects" />
+    );
+}
+
+export default function AdminProjectListPage() {
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
@@ -47,11 +61,7 @@ export default async function AdminProjectListPage() {
                             포트폴리오에 싣는 프로젝트를 관리한다
                         </p>
                     </div>
-                    {projects ? (
-                        <ProjectList projects={projects} commentCounts={commentCounts} />
-                    ) : (
-                        <ProjectError retryHref="/admin/projects" />
-                    )}
+                    <ProjectListContent />
                 </main>
             </AdminGuard>
         </Suspense>
