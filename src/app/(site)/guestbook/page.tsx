@@ -12,7 +12,10 @@ import { getGuestbookPage } from '@/entities/guestbook/services/guestbook.servic
 import { ConfirmDialogProvider } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { ToastProvider } from '@/shared/ui/toast/ToastProvider';
 
-export const metadata: Metadata = { title: '방명록' };
+export const metadata: Metadata = {
+    title: '방명록',
+    description: '들렀다 간 흔적을 낙서로 남기는 방명록입니다. 한마디만 적어도 좋아요.',
+};
 
 /**
  * 읽지 못하면 null 을 낸다. 화면은 낙서 벽의 자리에만 오류를 그리고 입력 폼은 그대로 둔다.

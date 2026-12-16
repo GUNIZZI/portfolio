@@ -17,7 +17,10 @@ import { getExperienceList } from '@/entities/experience/services/experience.ser
 import { getProjectIdList } from '@/entities/project/services/project.services';
 import ErrorBoundary from '@/shared/ui/errorBoundary/ErrorBoundary';
 
-export const metadata: Metadata = { title: '소개' };
+export const metadata: Metadata = {
+    title: '소개',
+    description: '웹 프론트엔드 개발자 GUNI 의 경력과 다루는 기술, 일하는 원칙을 소개합니다.',
+};
 
 export default async function AboutPage() {
     const [experiences, intro, principles, skillGroups] = await Promise.all([
