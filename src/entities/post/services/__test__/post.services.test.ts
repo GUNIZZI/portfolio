@@ -206,6 +206,16 @@ describe('sanitizePostBody', () => {
         expect(sanitizePostBody(body)).toBe(body);
     });
 
+    it('표의 열 폭은 % 로 적은 것만 남긴다', () => {
+        expect(
+            sanitizePostBody(
+                '<table style="width: 500px"><colgroup><col style="width: 30.00%"><col style="width: 300px"></colgroup><tbody><tr><td colwidth="3000"><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>',
+            ),
+        ).toBe(
+            '<table><colgroup><col style="width:30.00%" /><col /></colgroup><tbody><tr><td><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>',
+        );
+    });
+
     it('이미지 저장소의 이미지는 남긴다', () => {
         expect(sanitizePostBody(`<p>글</p>${IMG_A}`)).toBe(`<p>글</p>${IMG_A}`);
         expect(sanitizePostBody(IMG_A)).toBe(IMG_A);

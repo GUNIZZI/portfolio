@@ -1,6 +1,7 @@
 'use client';
 
 import '../tiptapViewer/tiptapContent.css';
+import './tiptapEditor.css';
 
 import {
     type ChangeEvent,
@@ -29,7 +30,6 @@ import {
     Quote,
     SquareCode,
     Strikethrough,
-    Table as TableIcon,
 } from 'lucide-react';
 
 import { cn } from '@/shared/util/cn';
@@ -37,6 +37,11 @@ import { cn } from '@/shared/util/cn';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { Separator } from '../separator/separator';
+import { toEditorTableHtml } from './tiptapTable.utils';
+import TiptapTableHandles from './TiptapTableHandles';
+import TiptapTableMenu from './TiptapTableMenu';
+import TiptapTableTool from './TiptapTableTool';
+import { TiptapTable } from './tiptapTableWidth';
 
 /** 본문에 넣을 이미지 1장. 올린 뒤의 주소와 크기다 */
 export interface TiptapImage {
@@ -44,9 +49,6 @@ export interface TiptapImage {
     width: number;
     height: number;
 }
-
-/** 표를 처음 넣을 때의 크기. 첫 줄은 머리 줄이다 */
-const TABLE_INITIAL = { rows: 3, cols: 3, withHeaderRow: true };
 
 interface OwnProps {
     /** 본문의 HTML. 바깥에서 값을 바꾸면 에디터의 내용도 그 값으로 바꾼다 */
@@ -75,8 +77,9 @@ const EXTENSIONS = [
     }),
     // 이미지는 문단 사이에 한 줄을 차지한다. 주소는 올린 파일의 것만 넣는다
     Image.configure({ inline: false, allowBase64: false }),
-    // 칸의 폭은 읽는 화면의 CSS 가 고르게 나눈다. 끌어서 폭을 바꾸지 않는다
-    TableKit.configure({ table: { resizable: false } }),
+    // 표는 열의 폭을 비율로 그리고 경계를 끌어 바꾸는 것으로 바꿔 넣는다(tiptapTableWidth.ts)
+    TableKit.configure({ table: false }),
+    TiptapTable,
 ];
 
 interface ToolAttributes {
@@ -111,7 +114,8 @@ interface ToolbarAttributes {
 
 /**
  * 서식 버튼의 줄. 링크는 주소를 적는 입력을 줄 아래에 펼친다.
- * 이미지를 골랐으면 대체 텍스트 입력을, 표 안에 있으면 줄 · 칸을 고치는 버튼을 줄 아래에 펼친다
+ * 이미지를 골랐으면 대체 텍스트 입력을 줄 아래에 펼친다.
+ * 표 버튼은 넣기만 한다. 표를 고치는 일은 표 옆의 선택 띠와 떠 있는 메뉴가 한다(TiptapTableHandles · TiptapTableMenu)
  */
 function Toolbar({ editor, onImageUpload, imageAccept }: ToolbarAttributes) {
     const active = useEditorState({
@@ -289,13 +293,7 @@ function Toolbar({ editor, onImageUpload, imageAccept }: ToolbarAttributes) {
                         </Button>
                     </>
                 ) : null}
-                <Tool
-                    label="표"
-                    isActive={active.table}
-                    onClick={() => editor.chain().focus().insertTable(TABLE_INITIAL).run()}
-                >
-                    <TableIcon aria-hidden="true" />
-                </Tool>
+                <TiptapTableTool editor={editor} isInTable={active.table} />
             </div>
             {active.image ? (
                 <div className="flex items-center gap-2 px-2 pb-2">
@@ -312,62 +310,6 @@ function Toolbar({ editor, onImageUpload, imageAccept }: ToolbarAttributes) {
                         }}
                         className="max-w-80"
                     />
-                </div>
-            ) : null}
-            {active.table ? (
-                <div
-                    role="toolbar"
-                    aria-label="표"
-                    className="flex flex-wrap items-center gap-1 px-2 pb-2"
-                >
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().addRowAfter().run()}
-                        className="items-center"
-                    >
-                        줄 더하기
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().deleteRow().run()}
-                        className="items-center"
-                    >
-                        줄 지우기
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().addColumnAfter().run()}
-                        className="items-center"
-                    >
-                        칸 더하기
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().deleteColumn().run()}
-                        className="items-center"
-                    >
-                        칸 지우기
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().toggleHeaderRow().run()}
-                        className="items-center"
-                    >
-                        머리 줄
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editor.chain().focus().deleteTable().run()}
-                        className="items-center"
-                    >
-                        표 지우기
-                    </Button>
                 </div>
             ) : null}
             {linkDraft === null ? null : (
@@ -412,6 +354,7 @@ function Toolbar({ editor, onImageUpload, imageAccept }: ToolbarAttributes) {
  * 편집 영역은 읽는 화면(TiptapViewer)과 같은 서식 클래스를 달아, 쓰면서 보던 모습 그대로 읽힌다.
  * 서식은 제목(h2 · h3) · 굵게 · 취소선 · 코드 · 링크 · 목록 · 인용 · 코드 블록 · 구분선 · 이미지 · 표다.
  * (docs/plan/admin/README.md 「등록 · 수정」, 이미지와 표는 2026-11-20 사용자 결정)
+ * 표를 고치는 화면은 Kozipsa 의 것을 가져왔다.(2026-12-16 사용자 결정)
  */
 export default function TiptapEditor({
     value,
@@ -422,15 +365,18 @@ export default function TiptapEditor({
     imageAccept,
     className,
 }: OwnProps) {
+    const containerRef = useRef<HTMLDivElement>(null);
     const editor = useEditor({
         extensions: EXTENSIONS,
-        content: value,
+        // 저장된 본문의 열 폭(`<col>` 의 %)을 에디터가 읽는 꼴로 옮긴다
+        content: toEditorTableHtml(value),
         // 서버에서는 그리지 않는다. 서버와 브라우저가 그린 HTML 이 어긋나지 않게 한다
         immediatelyRender: false,
         editorProps: {
             attributes: {
-                // 내용이 적어도 편집 영역을 채워, 빈 곳을 눌러도 커서가 들어간다
-                class: 'tiptap-content min-h-60 shrink-0 grow p-4 outline-none',
+                // 내용이 적어도 편집 영역을 채워, 빈 곳을 눌러도 커서가 들어간다.
+                // 여백은 표의 선택 띠 14px 와 간격 3px 가 들어갈 만큼 둔다(TiptapTableHandles.tsx 의 STRIP · GAP)
+                class: 'tiptap-content tiptap-editor-body min-h-60 shrink-0 grow p-6 outline-none',
                 role: 'textbox',
                 'aria-multiline': 'true',
                 'aria-label': label,
@@ -445,15 +391,16 @@ export default function TiptapEditor({
     // 바깥에서 값을 바꾸면(폼을 처음 값으로 되돌릴 때) 에디터의 내용도 맞춘다. 에디터가 낸 값이면 건드리지 않는다
     useEffect(() => {
         if (editor && value !== editor.getHTML()) {
-            editor.commands.setContent(value, { emitUpdate: false });
+            editor.commands.setContent(toEditorTableHtml(value), { emitUpdate: false });
         }
     }, [editor, value]);
 
     return (
         <div
+            ref={containerRef}
             className={cn(
-                // 배치와 모양. 입력과 같은 테두리와 바탕이다
-                'flex flex-col rounded-card border border-input bg-card',
+                // 배치와 모양. 입력과 같은 테두리와 바탕이다. 표의 선택 띠가 이 요소를 기준으로 놓인다
+                'relative flex flex-col rounded-card border border-input bg-card',
                 // 포커스. 편집 영역에 포커스가 있으면 테두리로 알린다
                 'focus-within:border-primary',
                 className,
@@ -467,6 +414,12 @@ export default function TiptapEditor({
                 editor={editor}
                 className="flex min-h-0 flex-1 flex-col overflow-y-auto"
             />
+            {editor ? (
+                <>
+                    <TiptapTableHandles editor={editor} containerRef={containerRef} />
+                    <TiptapTableMenu editor={editor} />
+                </>
+            ) : null}
         </div>
     );
 }

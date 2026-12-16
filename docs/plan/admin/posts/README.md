@@ -175,8 +175,10 @@
 - **본문은 저장하기 전에 정제한다.** 아래 태그만 남긴다. 프로젝트 본문의 태그와 같다.(`sanitizePostBody`)
 
     ```
-    h2 h3 p br hr strong em u s code pre blockquote ul ol li a img table tbody tr th td
+    h2 h3 p br hr strong em u s code pre blockquote ul ol li a img table colgroup col tbody tr th td
     ```
+
+    `col` 은 `width` 를 `%` 로 적은 것만 남긴다. 표의 열 폭이다.(`src/entities/post/services/post.services.ts` 의 `COL_WIDTH`)
 
     - 링크는 `http` · `https` · `mailto` 주소만 남긴다.
     - **이미지는 이미지 저장소의 주소만 남긴다.** 다른 곳의 주소를 가리키는 `img` 는 걷어 낸다. 작성 스킬은 아래 「이미지 올리기」 로 올린 주소를 적어 보낸다.(요구사항 9, `src/shared/util/image.ts` 의 `isStoredImageSrc`)

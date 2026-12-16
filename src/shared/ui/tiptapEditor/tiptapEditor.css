@@ -1,0 +1,43 @@
+/*
+ * 편집 화면에만 필요한 규칙. 본문의 서식은 ../tiptapViewer/tiptapContent.css 가 정본이고, 여기에는 서식을 두지 않는다.
+ * Kozipsa 의 tiptapEditor.css 에서 표의 선택 표시만 가져왔다.
+ * (Kozipsa packages/ui 의 custom/tiptapEditor/ui/tiptapEditor.css, 2026-12-16 사용자 결정)
+ */
+.tiptap-editor-body {
+    table {
+        th,
+        td {
+            /* 고른 칸의 칠(::after)이 칸을 기준으로 놓인다 */
+            position: relative;
+        }
+
+        /* 끌거나 선택 띠로 고른 칸. prosemirror-tables 가 selectedCell 클래스를 단다.
+           켜진 서식과 같은 primary 를 옅게 얹는다. 머리글의 바탕 위에서도 보이는 농도다 */
+        .selectedCell::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+        }
+    }
+}
+
+/* 열의 경계 위에 있거나 끄는 동안 편집 요소에 붙는 클래스(tiptapTableWidth.ts) */
+.tiptap-editor-body.resize-cursor {
+    cursor: col-resize;
+}
+
+/*
+ * 열의 폭을 끄는 동안의 가이드 선. 놓으면 이 자리로 경계가 옮겨진다.(tiptapTableWidth.ts)
+ * 편집 요소 밖(body)에 붙고, 자리와 높이는 스크립트가 표에 맞춰 적는다.
+ * 색은 고른 칸과 같은 primary 다. body 에 붙는 요소라 떠 있는 메뉴와 같은 층에 둔다
+ */
+.tiptap-column-guide {
+    position: fixed;
+    z-index: var(--z-index-overlay);
+    width: 2px;
+    margin-left: -1px;
+    pointer-events: none;
+    background-color: var(--primary);
+}

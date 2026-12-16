@@ -380,13 +380,29 @@ describe('sanitizeProjectBody', () => {
         ).toBe('<p>글</p>');
     });
 
-    it('표는 칸의 병합만 남기고 모양 속성을 걷어 낸다', () => {
+    it('표는 칸의 병합만 남기고 % 가 아닌 모양 속성을 걷어 낸다', () => {
         expect(
             sanitizeProjectBody(
                 '<table style="min-width: 50px"><colgroup><col style="min-width: 25px"></colgroup><tbody><tr><th colspan="2" rowspan="1"><p>머리</p></th></tr><tr><td><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>',
             ),
         ).toBe(
-            '<table><tbody><tr><th colspan="2" rowspan="1"><p>머리</p></th></tr><tr><td><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>',
+            '<table><colgroup><col /></colgroup><tbody><tr><th colspan="2" rowspan="1"><p>머리</p></th></tr><tr><td><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>',
+        );
+    });
+
+    it('표의 열 폭은 % 로 적은 것만 남긴다', () => {
+        const table = (cols: string) =>
+            `<table><colgroup>${cols}</colgroup><tbody><tr><td colwidth="3000"><p>칸</p></td><td colwidth="7000"><p>칸</p></td></tr></tbody></table>`;
+        const stored = (cols: string) =>
+            `<table><colgroup>${cols}</colgroup><tbody><tr><td><p>칸</p></td><td><p>칸</p></td></tr></tbody></table>`;
+
+        expect(
+            sanitizeProjectBody(
+                table('<col style="width: 30.00%"><col style="width: 70.00%; color: red">'),
+            ),
+        ).toBe(stored('<col style="width:30.00%" /><col style="width:70.00%" />'));
+        expect(sanitizeProjectBody(table('<col style="width: 300px"><col>'))).toBe(
+            stored('<col /><col />'),
         );
     });
 

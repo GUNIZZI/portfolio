@@ -241,11 +241,16 @@ const BODY_ALLOWED_TAGS = [
     'a',
     'img',
     'table',
+    'colgroup',
+    'col',
     'tbody',
     'tr',
     'th',
     'td',
 ];
+
+/** `<col>` 의 폭으로 받는 값. 에디터가 내는 꼴(`33.33%`)만 받는다. 열의 폭은 끌어서 바꾼다(2026-12-16 사용자 결정) */
+const COL_WIDTH = /^\d{1,3}(?:\.\d{1,2})?%$/;
 
 /** 본문의 이미지로 받는 주소인가. 썸네일과 같이 이미지 저장소의 주소만 받는다 */
 function isBodyImageSrc(src: string | undefined): boolean {
@@ -292,7 +297,10 @@ export function sanitizeProjectBody(body: string | undefined): string | null {
             img: ['src', 'alt', 'width', 'height'],
             th: ['colspan', 'rowspan'],
             td: ['colspan', 'rowspan'],
+            col: ['style'],
         },
+        // 표의 열 폭. 에디터가 `<col>` 에 % 로 적는다(src/shared/ui/tiptapEditor/tiptapTableWidth.ts)
+        allowedStyles: { col: { width: [COL_WIDTH] } },
         allowedSchemes: ['http', 'https', 'mailto'],
         exclusiveFilter: (frame) => frame.tag === 'img' && !isBodyImageSrc(frame.attribs['src']),
     }).trim();
