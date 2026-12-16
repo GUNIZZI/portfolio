@@ -15,7 +15,7 @@ interface FilterGroupProps {
     onSelect?: ((value: string | null) => void) | undefined;
 }
 
-/** 필터 한 줄. `전체` 와 글에 있는 값의 버튼 묶음이다. 좁은 화면에서는 가로로 민다 */
+/** 필터 한 줄. `전체` 와 글에 있는 값의 버튼 묶음이다. 넘치면 아래 줄로 내려간다 */
 function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
     const buttons: { label: string; value: string | null }[] = [
         { label: '전체', value: null },
@@ -23,15 +23,15 @@ function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
     ];
 
     return (
-        <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="w-8 shrink-0 text-caption text-muted-foreground">
+        <div className="flex items-start gap-2">
+            {/* 버튼이 여러 줄이 되어도 이름은 첫 줄 버튼과 높이를 맞춘다 */}
+            <span
+                aria-hidden="true"
+                className="flex min-h-8 w-8 shrink-0 items-center text-caption text-muted-foreground pointer-coarse:min-h-11"
+            >
                 {label}
             </span>
-            <div
-                role="group"
-                aria-label={`${label} 선택`}
-                className="flex min-w-0 gap-1 overflow-x-auto"
-            >
+            <div role="group" aria-label={`${label} 선택`} className="flex min-w-0 flex-wrap gap-1">
                 {buttons.map((button) => {
                     const isSelected = button.value === selected;
                     return (
