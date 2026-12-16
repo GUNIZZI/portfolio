@@ -5,8 +5,8 @@
  * (Kozipsa packages/ui 의 _type/size.ts 에서 가져옴)
  */
 export const CONTROL_SIZES = {
-    /** 24px */
-    '2xs': { height: 'min-h-6', text: 'text-2xs' },
+    /** 20px */
+    '2xs': { height: 'min-h-5', text: 'text-2xs' },
     /** 28px */
     xs: { height: 'min-h-7', text: 'text-xs' },
     /** 36px. 관리 화면의 폼 */
