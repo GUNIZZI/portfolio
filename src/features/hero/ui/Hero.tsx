@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { Button } from '@/shared/ui/button/button';
 import DrawnPath from '@/shared/ui/drawnPath/DrawnPath';
 import { cn } from '@/shared/util/cn';
@@ -47,7 +49,7 @@ export default function Hero() {
                 </svg>
 
                 <p className="font-marker text-role">{SITE.role}</p>
-                <p className="max-w-90 text-lead leading-normal text-foreground">
+                <p className="max-w-110 text-lead leading-normal text-foreground">
                     {SITE.description}
                 </p>
 
@@ -74,6 +76,9 @@ export default function Hero() {
                 <div className="mt-2 flex flex-wrap gap-4">
                     <Button asChild effect="sweep" arrow="end">
                         <a href="#projects">View My Projects</a>
+                    </Button>
+                    <Button asChild variant="outline" effect="sweep" arrow="end">
+                        <Link href="/about#experience">See My Career</Link>
                     </Button>
                 </div>
 

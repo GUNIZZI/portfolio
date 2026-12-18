@@ -1,9 +1,10 @@
 /** 사이트 정보의 단일 출처. 메타데이터 · 헤더 · 푸터 · 연락 섹션이 함께 읽는다. */
 export const SITE = {
     name: 'GUNI',
-    role: 'Web Frontend Developer',
-    title: 'GUNI — Web Frontend Developer',
-    description: '쓰는 재미가 있고, 기능을 하나씩 더해 가기 좋은 웹사이트를 만듭니다.',
+    role: 'Senior Frontend Developer',
+    title: 'GUNI — Senior Frontend Developer',
+    description:
+        '웹디자인으로 시작해 20년 넘게 웹 서비스를 만들어 왔습니다. 복잡한 업무를 쓰기 쉬운 화면으로 만들고, 팀이 오래 유지할 수 있는 프론트엔드 구조를 설계합니다.',
     email: 'h2dlhs@naver.com',
     locale: 'ko_KR',
 } as const;

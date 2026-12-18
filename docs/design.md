@@ -106,7 +106,7 @@ East Sea Dokdo 는 원본에 없다. 방명록의 그라피티 시안 4종을 �
 
 ```
 헤더      로고 · 메뉴 5개 · Contact 버튼 · 테마 버튼 · 관리 버튼
-히어로    Hey, I'm / GUNI / Web Frontend Developer / 태그 / 버튼 1개   ←→ 캐릭터와 낙서
+히어로    Hey, I'm / GUNI / Senior Frontend Developer / 태그 / 버튼 2개   ←→ 캐릭터와 낙서
 패널      FEATURED PROJECTS(카드 격자) + MY SKILLS(타일 격자)
 소개      캐릭터 · ABOUT ME · 숫자 3개
 연락      Get in Touch! · 버튼 1개 · 손글씨와 브이 캐릭터

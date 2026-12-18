@@ -1,9 +1,10 @@
 /** 히어로의 기술 태그. tone 은 앞에 붙는 + 기호의 색이다 */
 export const HERO_TAGS = [
-    { label: 'Next.js', tone: 'primary' },
     { label: 'React', tone: 'brand' },
+    { label: 'Next.js', tone: 'primary' },
     { label: 'TypeScript', tone: 'info' },
-    { label: 'Zustand', tone: 'neutral' },
+    { label: 'Design System', tone: 'neutral' },
+    { label: 'Architecture', tone: 'neutral' },
 ] as const;
 
 export type HeroTagTone = (typeof HERO_TAGS)[number]['tone'];
