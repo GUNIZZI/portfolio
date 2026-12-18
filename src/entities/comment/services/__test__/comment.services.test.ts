@@ -21,6 +21,7 @@ import {
     deleteCommentByAdmin,
     getCommentAdminCounts,
     getCommentCounts,
+    getCommentRecentList,
     isPasswordMatch,
     reportComment,
     setCommentStatus,
@@ -34,6 +35,8 @@ import {
 const repository = vi.hoisted(() => ({
     getTargetList: vi.fn<CommentRepository['getTargetList']>(),
     getTypeList: vi.fn<CommentRepository['getTypeList']>(),
+    getRecentList: vi.fn<CommentRepository['getRecentList']>(),
+    getReportHiddenList: vi.fn<CommentRepository['getReportHiddenList']>(),
     getComment: vi.fn<CommentRepository['getComment']>(),
     getPasswordHash: vi.fn<CommentRepository['getPasswordHash']>(),
     hasReplies: vi.fn<CommentRepository['hasReplies']>(),
@@ -93,6 +96,7 @@ function toComment(overrides: Partial<CommentResponse> = {}): CommentResponse {
         isDeleted: false,
         reportCount: 0,
         createdAt: '2026-12-16T03:00:00.000Z',
+        reportHiddenAt: null,
         ...overrides,
     };
 }
@@ -487,5 +491,37 @@ describe('관리자의 변경', () => {
         repository.getComment.mockResolvedValue(toComment({ status: COMMENT_STATUS.HELD }));
         const { result } = await submitAdminReply({ parentId: 'p', message: '고맙습니다.' });
         expect(result).toBe(COMMENT_CHANGE_STATUS.NOT_FOUND);
+    });
+});
+
+describe('getCommentRecentList', () => {
+    it('최근에 남긴 댓글과 신고로 숨겨진 댓글을 한 번씩만 싣고, 관리자의 답글과 지운 댓글은 뺀다', async () => {
+        const reported = toComment({
+            id: 'c2',
+            status: COMMENT_STATUS.HIDDEN,
+            reportHiddenAt: '2026-12-17T03:00:00.000Z',
+        });
+        repository.getRecentList.mockResolvedValue([
+            toComment(),
+            reported,
+            toComment({ id: 'c3', isAdmin: true }),
+            toComment({ id: 'c4', isDeleted: true, name: '', message: '' }),
+        ]);
+        repository.getReportHiddenList.mockResolvedValue([reported]);
+
+        const list = await getCommentRecentList(30);
+
+        expect(repository.getRecentList).toHaveBeenCalledWith(30);
+        expect(repository.getReportHiddenList).toHaveBeenCalledWith(30);
+        expect(list.map((comment) => comment.id)).toEqual(['c1', 'c2']);
+        expect(list[1]).toEqual({
+            id: 'c2',
+            ...TARGET,
+            name: '지나가던 개발자',
+            message: '잘 읽었습니다.',
+            status: COMMENT_STATUS.HIDDEN,
+            createdAt: '2026-12-16T03:00:00.000Z',
+            reportHiddenAt: '2026-12-17T03:00:00.000Z',
+        });
     });
 });

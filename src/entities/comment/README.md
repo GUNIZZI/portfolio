@@ -22,4 +22,5 @@
 - 맨 위의 댓글은 최근 것부터, 답글은 오래된 것부터 놓는다. 들여쓰기는 3단까지이고 그 아래의 답글에는 답글을 단 댓글의 이름을 붙인다.(`toCommentThread`)
 - 대상(`post` · `project`)의 entity 를 import 하지 않는다. 대상이 있는지는 페이지가 본다.(`docs/architecture.md` 3절)
 - 목록 화면의 댓글 수는 `getCommentCounts`(공개 화면, 캐시)와 `getCommentAdminCounts`(관리 화면)가 센다.
+- 신고가 쌓여 숨긴 댓글에는 그 시각(`reportHiddenAt`)을 적는다. 관리 화면의 알림이 `getCommentRecentList` 로 최근에 남긴 댓글과 함께 읽는다.(`docs/architecture.md` 4.8절)
 - 공개 화면은 `features/commentThread` 가, 관리 화면의 댓글 구역은 `features/commentManager` 가 읽는다.

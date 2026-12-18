@@ -44,6 +44,7 @@ import {
     type CommentChangeStatus,
     type CommentDeleteResult,
     type CommentNodeData,
+    type CommentRecentData,
     type CommentRemoved,
     type CommentReportResult,
     type CommentResponse,
@@ -278,6 +279,35 @@ export async function getCommentAdminCounts(
         }
     }
     return counts;
+}
+
+/**
+ * 관리 화면의 알림이 읽는 댓글. 최근에 남긴 것과 최근에 신고로 숨겨진 것을 한 번씩만 싣는다.
+ * 관리자가 단 답글과 지운 댓글은 싣지 않는다. 캐시하지 않는다. 순서는 정하지 않는다
+ * @param limit - 갈래마다 읽을 수
+ */
+export async function getCommentRecentList(limit: number): Promise<CommentRecentData[]> {
+    const [created, reportHidden] = await Promise.all([
+        commentRepository.getRecentList(limit),
+        commentRepository.getReportHiddenList(limit),
+    ]);
+    const comments = new Map<string, CommentRecentData>();
+    for (const comment of [...created, ...reportHidden]) {
+        if (comment.isAdmin || comment.isDeleted) {
+            continue;
+        }
+        comments.set(comment.id, {
+            id: comment.id,
+            targetType: comment.targetType,
+            targetId: comment.targetId,
+            name: comment.name,
+            message: comment.message,
+            status: comment.status,
+            createdAt: comment.createdAt,
+            reportHiddenAt: comment.reportHiddenAt,
+        });
+    }
+    return [...comments.values()];
 }
 
 /** 댓글 1건이 달린 곳 */

@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post, comment)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post, comment, notification)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -167,7 +167,7 @@ page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장
 
 **변경 요청은 `actions` 의 서버 액션으로 받는다.**(2026-11-12 사용자 결정, `docs/plan/admin/README.md` 요구사항 7)
 파일 첫 줄에 `'use server';` 를 둔다. 클라이언트 컴포넌트가 entity 에서 직접 가져올 수 있는 것은 서버 액션과 `model` 뿐이다.
-지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` · `post` · `comment` 에 있다.(`src/entities/comment/actions/`, `src/entities/post/actions/`, `src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
+지금은 `session` · `about` · `experience` · `project` · `colophon` · `guestbook` · `post` · `comment` · `notification` 에 있다.(`src/entities/notification/actions/`, `src/entities/comment/actions/`, `src/entities/post/actions/`, `src/entities/guestbook/actions/`, `src/entities/session/actions/` · `src/entities/about/actions/` · `src/entities/experience/actions/` · `src/entities/project/actions/` · `src/entities/colophon/actions/`)
 
 ```
 폼(클라이언트) → <e>.actions.ts → <e>.services.ts → <e>.repositories.ts → 저장소
@@ -318,6 +318,28 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 도배 기록은 컬렉션 `commentUsage` 에 둔다. 방명록의 기록과 따로 센다. 환경 변수는 방명록의 것을 그대로 쓴다.(`GUESTBOOK_IP_SALT` · `GUESTBOOK_SKIP_RATE_LIMIT` · `ANTHROPIC_API_KEY`, `docs/plan/comment/README.md` 요구사항 12)
 - 댓글 영역은 본문과 다른 `Suspense` 에 둔다. 본문은 미리 그린 그대로 두고 댓글만 따로 읽는다. 읽지 못한 화면은 요청마다 다시 읽는다.(`src/features/commentThread/ui/CommentThread.tsx` 의 `connection()`)
 
+### 4.8 알림
+
+관리 화면의 알림은 feature `notificationCenter` 가 만든다. 낙서와 댓글에 새로 생긴 일을 관리자에게 보여 준다.(2026-12-17 사용자 결정)
+
+| 하는 일                                           | 위치                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| 알림이 읽을 낙서를 낸다                           | `src/entities/guestbook/services/` 의 `getGuestbookRecentList`      |
+| 알림이 읽을 댓글을 낸다                           | `src/entities/comment/services/` 의 `getCommentRecentList`          |
+| 마지막으로 확인한 시각을 읽고 쓴다                | `src/entities/notification/`                                        |
+| 낙서와 댓글을 알림으로 바꾸고 새 알림을 가린다    | `src/features/notificationCenter/model/notificationCenter.utils.ts` |
+| 머리의 종에 새 알림의 수를 적는다                 | `src/features/notificationCenter/ui/NotificationBell.tsx`           |
+| 알림을 최근 것부터 보여 주고 확인한 것으로 적는다 | `src/features/notificationCenter/ui/NotificationCenter.tsx`         |
+
+- **알림 1건을 따로 저장하지 않는다.** 낙서와 댓글에서 바로 읽고, 저장하는 것은 마지막으로 확인한 시각 하나다. 낙서와 댓글을 남기는 서버 액션이 알림을 쓰려면 entity 끼리 import 해야 한다.(3절, `src/entities/notification/README.md`)
+- 알림은 3가지다. 새로 남긴 것, 보류된 것, 신고가 쌓여 숨겨진 것이다. 관리자가 단 답글과 지운 댓글은 알림이 아니다.(`model/notificationCenter.types.ts` 의 `NOTIFICATION_KIND`, `getCommentRecentList`)
+- 신고로 숨겨진 시각은 낙서와 댓글의 문서에 `reportHiddenAt` 으로 적는다. 관리자가 숨긴 것에는 적지 않고, 다시 공개하면 지운다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` · `src/entities/comment/repositories/comment.repositories.ts` 의 `addReport` · `updateStatus`)
+- **알림 화면을 열면 모두 확인한 것이 된다.** 화면이 알림을 읽은 시각을 서버 액션으로 보내 적는다. 그 뒤에 생긴 알림은 새 알림으로 남는다.(`src/features/notificationCenter/ui/NotificationList.tsx`, `src/entities/notification/services/notification.services.ts` 의 `toNextCheckedAt`)
+- 종은 머리에 있어 레이아웃이 한 번 그린다.(4.2절) 새 알림의 수는 화면을 새로 읽거나, 관리 화면이 무언가를 바꾸고 다시 그릴 때 바뀐다. 관리 화면을 열어 둔 동안 생긴 알림은 그때까지 수에 들지 않는다.(`src/widgets/adminHeader/AdminHeader.tsx`)
+- 낙서와 댓글에서 갈래마다 최근 30건을 읽고 목록에 30건을 싣는다. 캐시하지 않는다.(`model/notificationCenter.constants.ts` 의 `NOTIFICATION_LIST_SIZE`)
+- 복합 색인을 쓰지 않는다. 항목 하나(`createdAt` · `reportHiddenAt`)로만 정렬해 읽는다.(`getRecentList` · `getReportHiddenList`)
+- 알림이 가리키는 관리 화면의 주소는 feature 끼리 import 하지 않아 `notificationCenter` 에 다시 적었다. 함께 고친다.(`model/notificationCenter.constants.ts` 의 `NOTIFICATION_TARGET_ROUTE`)
+
 ## 금지사항
 
 | 금지                                       | 대신                                 | 근거                                                             |
@@ -331,13 +353,13 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` · `comment` 이다.
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16)까지 구현했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것(카카오톡 · 텔레그램)은 기획만 하고 만들지 않았다.(2026-12-17 사용자 결정) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

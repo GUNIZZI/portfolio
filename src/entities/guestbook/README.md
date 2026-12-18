@@ -19,5 +19,6 @@
 - AI 검수가 통과시킨 낙서만 공개로 저장한다. 가리지 못했거나 응답이 없으면 보류로 저장하고, 거부한 낙서는 저장하지 않는다.(`docs/plan/guestbook/README.md` 「AI 검수」)
 - IP 는 저장하지 않는다. 환경 변수 `GUESTBOOK_IP_SALT` 를 섞은 해시로 도배와 신고를 센다. 해시는 화면으로 내보내지 않는다.(`src/shared/util/moderation.ts` 의 `toIpHash`)
 - 공개된 낙서를 최근 것부터 읽는 조회는 Firestore 의 복합 색인(`status` 오름차순 · `createdAt` 내림차순)을 쓴다.(`repositories/guestbook.repositories.ts` 의 `getPublicList`)
+- 신고가 쌓여 숨긴 낙서에는 그 시각(`reportHiddenAt`)을 적는다. 관리 화면의 알림이 `getGuestbookRecentList` 로 최근에 남긴 낙서와 함께 읽는다.(`docs/architecture.md` 4.8절)
 - `src/app/(site)/guestbook/page.tsx` 가 읽어 `features/guestbookWall` 에 넘긴다. 관리 화면은 `features/guestbookManager` 가 읽는다.
 - 금칙어 · 연락처 검사 · IP 해시 · 도배 판정 · AI 판정은 댓글(entity `comment`)과 함께 쓴다. `src/shared/util/` 의 `moderation.ts` · `usageLimit.ts` · `aiModeration.ts` 에 있고, 이 entity 는 방명록의 값(한도 · 프롬프트 · 이유의 이름)만 정한다.(`docs/architecture.md` 4.7절)

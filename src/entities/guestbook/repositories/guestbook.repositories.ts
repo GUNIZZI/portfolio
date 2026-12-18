@@ -41,6 +41,12 @@ export interface GuestbookRepository {
     ): Promise<GuestbookResponse[]>;
 
     /**
+     * 신고가 쌓여 숨겨진 낙서를 숨겨진 시각이 늦은 것부터 읽는다. 다시 공개한 낙서는 읽지 않는다
+     * @param limit - 읽을 수
+     */
+    getReportHiddenList(limit: number): Promise<GuestbookResponse[]>;
+
+    /**
      * 낙서의 수를 센다
      * @param status - 셀 상태. null 이면 모든 낙서다
      */
@@ -53,7 +59,7 @@ export interface GuestbookRepository {
     createNote(note: GuestbookCreateData): Promise<GuestbookResponse>;
 
     /**
-     * 낙서 1건의 상태를 바꾼다. 공개로 바꿀 때는 신고 기록을 비운다
+     * 낙서 1건의 상태를 바꾼다. 공개로 바꿀 때는 신고 기록과 신고로 숨겨진 시각을 비운다
      * @returns 그 id 의 낙서가 없어 바꾸지 않았으면 false
      */
     updateStatus(id: string, status: GuestbookStatus): Promise<boolean>;
@@ -68,7 +74,7 @@ export interface GuestbookRepository {
      * 공개된 낙서 1건에 신고를 더한다. 같은 방문자는 1번만 센다
      * @param id - 신고할 낙서의 id
      * @param ipHash - 신고한 방문자의 IP 해시
-     * @param hideCount - 신고가 이 수에 닿으면 숨김으로 바꾼다
+     * @param hideCount - 신고가 이 수에 닿으면 숨김으로 바꾸고 그 시각을 적는다
      * @returns 이 신고로 낙서를 숨겼으면 true
      */
     addReport(id: string, ipHash: string, hideCount: number): Promise<boolean>;
@@ -123,6 +129,7 @@ function toResponse(id: string, data: FirebaseFirestore.DocumentData): Guestbook
         status: toStatus(data['status']),
         reportCount: toStringList(data['reporters']).length,
         createdAt: toIsoString(data['createdAt']),
+        reportHiddenAt: toIsoString(data['reportHiddenAt']),
     };
 }
 
@@ -155,6 +162,12 @@ export const guestbookRepository: GuestbookRepository = {
         return snapshot.docs.map((doc) => toResponse(doc.id, doc.data()));
     },
 
+    async getReportHiddenList(limit) {
+        // 이 항목이 없는 문서는 정렬하는 조회에 나오지 않는다. 항목 하나로 정렬해 복합 색인이 필요 없다
+        const snapshot = await getCollection().orderBy('reportHiddenAt', 'desc').limit(limit).get();
+        return snapshot.docs.map((doc) => toResponse(doc.id, doc.data()));
+    },
+
     async countList(status) {
         const snapshot = await getQuery(status).count().get();
         return snapshot.data().count;
@@ -177,7 +190,9 @@ export const guestbookRepository: GuestbookRepository = {
             return false;
         }
         await doc.update(
-            status === GUESTBOOK_STATUS.PUBLIC ? { status, reporters: [] } : { status },
+            status === GUESTBOOK_STATUS.PUBLIC
+                ? { status, reporters: [], reportHiddenAt: FieldValue.delete() }
+                : { status },
         );
         return true;
     },
@@ -207,7 +222,12 @@ export const guestbookRepository: GuestbookRepository = {
             const isHidden = reporters.length + 1 >= hideCount;
             transaction.update(doc, {
                 reporters: [...reporters, ipHash],
-                ...(isHidden ? { status: GUESTBOOK_STATUS.HIDDEN } : {}),
+                ...(isHidden
+                    ? {
+                          status: GUESTBOOK_STATUS.HIDDEN,
+                          reportHiddenAt: FieldValue.serverTimestamp(),
+                      }
+                    : {}),
             });
             return isHidden;
         });

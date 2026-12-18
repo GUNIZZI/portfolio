@@ -32,6 +32,18 @@ export interface CommentRepository {
     getTypeList(targetType: CommentTarget): Promise<CommentResponse[]>;
 
     /**
+     * 대상을 가리지 않고 댓글을 남긴 시각이 늦은 것부터 읽는다. 상태로 거르지 않는다
+     * @param limit - 읽을 수
+     */
+    getRecentList(limit: number): Promise<CommentResponse[]>;
+
+    /**
+     * 신고가 쌓여 숨겨진 댓글을 숨겨진 시각이 늦은 것부터 읽는다. 다시 공개했거나 지운 댓글은 읽지 않는다
+     * @param limit - 읽을 수
+     */
+    getReportHiddenList(limit: number): Promise<CommentResponse[]>;
+
+    /**
      * 댓글 1건을 읽는다
      * @returns 그 id 의 댓글이 없으면 null
      */
@@ -53,7 +65,7 @@ export interface CommentRepository {
     createComment(comment: CommentCreateData): Promise<CommentResponse>;
 
     /**
-     * 댓글 1건의 상태를 바꾼다. 공개로 바꿀 때는 신고 기록을 비운다
+     * 댓글 1건의 상태를 바꾼다. 공개로 바꿀 때는 신고 기록과 신고로 숨겨진 시각을 비운다
      * @returns 그 id 의 댓글이 없어 바꾸지 않았으면 false
      */
     updateStatus(id: string, status: CommentStatus): Promise<boolean>;
@@ -66,7 +78,7 @@ export interface CommentRepository {
 
     /**
      * 댓글 1건을 지운 댓글로 바꾼다. 답글이 있어 문서를 남길 때 쓴다.
-     * 이름 · 글 · 비밀번호 해시 · IP 해시 · 신고 기록을 비운다
+     * 이름 · 글 · 비밀번호 해시 · IP 해시 · 신고 기록 · 신고로 숨겨진 시각을 비운다
      * @returns 그 id 의 댓글이 없어 바꾸지 않았으면 false
      */
     markDeleted(id: string): Promise<boolean>;
@@ -81,7 +93,7 @@ export interface CommentRepository {
      * 공개된 댓글 1건에 신고를 더한다. 같은 방문자는 1번만 센다
      * @param id - 신고할 댓글의 id
      * @param ipHash - 신고한 방문자의 IP 해시
-     * @param hideCount - 신고가 이 수에 닿으면 숨김으로 바꾼다
+     * @param hideCount - 신고가 이 수에 닿으면 숨김으로 바꾸고 그 시각을 적는다
      * @returns 이 신고로 댓글을 숨겼으면 true
      */
     addReport(id: string, ipHash: string, hideCount: number): Promise<boolean>;
@@ -148,6 +160,7 @@ function toResponse(id: string, data: FirebaseFirestore.DocumentData): CommentRe
         isDeleted: data['isDeleted'] === true,
         reportCount: toStringList(data['reporters']).length,
         createdAt: toIsoString(data['createdAt']),
+        reportHiddenAt: toIsoString(data['reportHiddenAt']),
     };
 }
 
@@ -171,6 +184,17 @@ export const commentRepository: CommentRepository = {
 
     async getTypeList(targetType) {
         const snapshot = await getCollection().where('targetType', '==', targetType).get();
+        return snapshot.docs.map((doc) => toResponse(doc.id, doc.data()));
+    },
+
+    async getRecentList(limit) {
+        const snapshot = await getCollection().orderBy('createdAt', 'desc').limit(limit).get();
+        return snapshot.docs.map((doc) => toResponse(doc.id, doc.data()));
+    },
+
+    async getReportHiddenList(limit) {
+        // 이 항목이 없는 문서는 정렬하는 조회에 나오지 않는다. 항목 하나로 정렬해 복합 색인이 필요 없다
+        const snapshot = await getCollection().orderBy('reportHiddenAt', 'desc').limit(limit).get();
         return snapshot.docs.map((doc) => toResponse(doc.id, doc.data()));
     },
 
@@ -208,7 +232,11 @@ export const commentRepository: CommentRepository = {
         if (!snapshot.exists) {
             return false;
         }
-        await doc.update(status === COMMENT_STATUS.PUBLIC ? { status, reporters: [] } : { status });
+        await doc.update(
+            status === COMMENT_STATUS.PUBLIC
+                ? { status, reporters: [], reportHiddenAt: FieldValue.delete() }
+                : { status },
+        );
         return true;
     },
 
@@ -235,6 +263,7 @@ export const commentRepository: CommentRepository = {
             passwordHash: null,
             ipHash: null,
             reporters: [],
+            reportHiddenAt: FieldValue.delete(),
         });
         return true;
     },
@@ -272,7 +301,12 @@ export const commentRepository: CommentRepository = {
             const isHidden = reporters.length + 1 >= hideCount;
             transaction.update(doc, {
                 reporters: [...reporters, ipHash],
-                ...(isHidden ? { status: COMMENT_STATUS.HIDDEN } : {}),
+                ...(isHidden
+                    ? {
+                          status: COMMENT_STATUS.HIDDEN,
+                          reportHiddenAt: FieldValue.serverTimestamp(),
+                      }
+                    : {}),
             });
             return isHidden;
         });

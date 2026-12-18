@@ -35,6 +35,7 @@ import {
     type GuestbookChangeStatus,
     type GuestbookNoteData,
     type GuestbookPageData,
+    type GuestbookRecentData,
     type GuestbookReportResult,
     type GuestbookResponse,
     type GuestbookRowData,
@@ -317,6 +318,30 @@ export async function getGuestbookAdminPage(
     ]);
     const counts = { held, hidden, public: published, all: held + hidden + published };
     return { rows: list.map(toGuestbookRowData), totalElements: counts[filter], page, counts };
+}
+
+/**
+ * 관리 화면의 알림이 읽는 낙서. 최근에 남긴 것과 최근에 신고로 숨겨진 것을 한 번씩만 싣는다.
+ * 캐시하지 않는다. 순서는 정하지 않는다
+ * @param limit - 갈래마다 읽을 수
+ */
+export async function getGuestbookRecentList(limit: number): Promise<GuestbookRecentData[]> {
+    const [created, reportHidden] = await Promise.all([
+        guestbookRepository.getList(null, 0, limit),
+        guestbookRepository.getReportHiddenList(limit),
+    ]);
+    const notes = new Map<string, GuestbookRecentData>();
+    for (const note of [...created, ...reportHidden]) {
+        notes.set(note.id, {
+            id: note.id,
+            name: note.name,
+            message: note.message,
+            status: note.status,
+            createdAt: note.createdAt,
+            reportHiddenAt: note.reportHiddenAt,
+        });
+    }
+    return [...notes.values()];
 }
 
 /**

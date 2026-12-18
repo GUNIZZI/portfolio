@@ -14,6 +14,7 @@ import {
     addAiCall,
     addPost,
     getGuestbookPage,
+    getGuestbookRecentList,
     hasBlockedContent,
     isWithinLimit,
     normalizeForBannedWords,
@@ -31,6 +32,8 @@ import {
 
 const repository = vi.hoisted(() => ({
     getPublicList: vi.fn<GuestbookRepository['getPublicList']>(),
+    getList: vi.fn<GuestbookRepository['getList']>(),
+    getReportHiddenList: vi.fn<GuestbookRepository['getReportHiddenList']>(),
     createNote: vi.fn<GuestbookRepository['createNote']>(),
     updateStatus: vi.fn<GuestbookRepository['updateStatus']>(),
     addReport: vi.fn<GuestbookRepository['addReport']>(),
@@ -70,6 +73,7 @@ function toNote(overrides: Partial<GuestbookResponse> = {}): GuestbookResponse {
         status: GUESTBOOK_STATUS.PUBLIC,
         reportCount: 0,
         createdAt: '2026-12-01T03:00:00.000Z',
+        reportHiddenAt: null,
         ...overrides,
     };
 }
@@ -399,5 +403,41 @@ describe('관리 화면', () => {
     it('관리자는 보류로 되돌리지 못한다', async () => {
         expect(await setGuestbookStatus('note-1', GUESTBOOK_STATUS.HELD)).toBe('FAILED');
         expect(repository.updateStatus).not.toHaveBeenCalled();
+    });
+});
+
+describe('getGuestbookRecentList', () => {
+    it('최근에 남긴 낙서와 신고로 숨겨진 낙서를 한 번씩만 싣는다', async () => {
+        const reported = toNote({
+            id: 'note-2',
+            status: GUESTBOOK_STATUS.HIDDEN,
+            reportCount: 3,
+            reportHiddenAt: '2026-12-02T03:00:00.000Z',
+        });
+        repository.getList.mockResolvedValue([toNote(), reported]);
+        repository.getReportHiddenList.mockResolvedValue([reported]);
+
+        const list = await getGuestbookRecentList(30);
+
+        expect(repository.getList).toHaveBeenCalledWith(null, 0, 30);
+        expect(repository.getReportHiddenList).toHaveBeenCalledWith(30);
+        expect(list).toEqual([
+            {
+                id: 'note-1',
+                name: '지나가던 개발자',
+                message: '반가워요!',
+                status: GUESTBOOK_STATUS.PUBLIC,
+                createdAt: '2026-12-01T03:00:00.000Z',
+                reportHiddenAt: null,
+            },
+            {
+                id: 'note-2',
+                name: '지나가던 개발자',
+                message: '반가워요!',
+                status: GUESTBOOK_STATUS.HIDDEN,
+                createdAt: '2026-12-01T03:00:00.000Z',
+                reportHiddenAt: '2026-12-02T03:00:00.000Z',
+            },
+        ]);
     });
 });

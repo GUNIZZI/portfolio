@@ -13,6 +13,8 @@ export interface GuestbookResponse {
     reportCount: number;
     /** 남긴 시각(ISO 8601). 기록이 없으면 null */
     createdAt: string | null;
+    /** 신고가 쌓여 숨겨진 시각(ISO 8601). 그렇게 숨겨진 적이 없거나 다시 공개했으면 null */
+    reportHiddenAt: string | null;
 }
 
 /** 저장소에 새로 넣는 낙서 1건 */
@@ -51,6 +53,18 @@ export interface GuestbookRowData {
     reportCount: number;
     /** 남긴 일시. `2026.12.01 (10:12)`. 기록이 없으면 null */
     createdAtText: string | null;
+}
+
+/** 관리 화면의 알림이 읽는 낙서 1건. 시각을 문구로 바꾸지 않고 그대로 싣는다. 알림이 순서와 새것을 가린다 */
+export interface GuestbookRecentData {
+    id: string;
+    name: string;
+    message: string;
+    status: GuestbookStatus;
+    /** 남긴 시각(ISO 8601). 기록이 없으면 null */
+    createdAt: string | null;
+    /** 신고가 쌓여 숨겨진 시각(ISO 8601). 없으면 null */
+    reportHiddenAt: string | null;
 }
 
 /** 관리 화면이 걸러 보는 탭. 상태 3개와 전체다 */

@@ -22,6 +22,8 @@ export interface CommentResponse {
     reportCount: number;
     /** 남긴 시각(ISO 8601). 기록이 없으면 null */
     createdAt: string | null;
+    /** 신고가 쌓여 숨겨진 시각(ISO 8601). 그렇게 숨겨진 적이 없거나 다시 공개했으면 null */
+    reportHiddenAt: string | null;
 }
 
 /** 저장소에 새로 넣는 댓글 1건 */
@@ -119,6 +121,20 @@ export interface CommentAdminCountData {
     total: number;
     /** 그 가운데 관리자가 확인할 댓글의 수. 보류와 숨김이다 */
     pending: number;
+}
+
+/** 관리 화면의 알림이 읽는 댓글 1건. 시각을 문구로 바꾸지 않고 그대로 싣는다. 알림이 순서와 새것을 가린다 */
+export interface CommentRecentData {
+    id: string;
+    targetType: CommentTarget;
+    targetId: string;
+    name: string;
+    message: string;
+    status: CommentStatus;
+    /** 남긴 시각(ISO 8601). 기록이 없으면 null */
+    createdAt: string | null;
+    /** 신고가 쌓여 숨겨진 시각(ISO 8601). 없으면 null */
+    reportHiddenAt: string | null;
 }
 
 export const COMMENT_SUBMIT_STATUS = {
