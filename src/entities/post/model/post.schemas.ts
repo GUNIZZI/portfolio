@@ -41,13 +41,15 @@ export const PostDraftSchema = z.object({
         .transform((tags) => [...new Set(tags)]),
 });
 
-/** 관리 화면의 수정 폼이 저장하는 내용. 등록 API 가 받는 내용에 공개 여부가 붙는다 */
+/** 관리 화면의 수정 폼이 저장하는 내용. 등록 API 가 받는 내용에 공개 여부와 홈 노출이 붙는다 */
 export const PostContentSchema = PostDraftSchema.extend({
     /** 공개 화면에 보이는가 */
     published: z.boolean(),
+    /** 홈의 기술 글에도 보이는가. 공개일 때만 켤 수 있다 */
+    featured: z.boolean(),
 });
 
-/** 저장소의 글 1건. 태그는 문서에 없어도 빈 목록으로 읽는다 */
+/** 저장소의 글 1건. 태그는 문서에 없어도 빈 목록으로, 홈 노출은 없으면 꺼진 것으로 읽는다 */
 export const PostSchema = z.object({
     title: z.string().min(1),
     summary: z.string().min(1),
@@ -55,8 +57,12 @@ export const PostSchema = z.object({
     source: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
     published: z.boolean(),
+    // 홈 노출을 만들기 전에 등록한 글에는 이 값이 없다(docs/plan/admin/posts/README.md 「데이터」)
+    featured: z.boolean().default(false),
 });
 
 export type PostDraftType = z.infer<typeof PostDraftSchema>;
 export type PostContentType = z.infer<typeof PostContentSchema>;
 export type PostType = z.infer<typeof PostSchema>;
+/** 공개 여부와 홈 노출. 목록의 스위치가 바꾼다 */
+export type PostFlagsType = Pick<PostContentType, 'published' | 'featured'>;

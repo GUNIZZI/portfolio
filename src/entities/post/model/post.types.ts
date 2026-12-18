@@ -57,6 +57,8 @@ export interface PostRowData {
     source: string;
     tags: string[];
     isPublished: boolean;
+    /** 홈의 기술 글에 보이는가. 숨긴 글은 언제나 거짓이다 */
+    isFeatured: boolean;
     /** 작성 일시. 2026.12.08 (10:12) 형식이고, 기록이 없으면 null */
     createdAtText: string | null;
 }
@@ -70,6 +72,8 @@ export interface PostAdminPageData {
     page: number;
     /** 탭마다의 건수 */
     counts: Record<PostStatusFilter, number>;
+    /** 홈에 보이는 글의 건수. 탭과 상관없이 전체에서 센다 */
+    featuredCount: number;
 }
 
 /** 관리 화면의 글 수정 폼이 그리는 한 건 */

@@ -8,7 +8,12 @@ import { getFirestoreDb } from '@/shared/util/firebaseAdmin';
 import { IMAGE_RULE } from '@/shared/util/image';
 
 import { POST_COLLECTION } from '../model/post.constants';
-import { type PostContentType, type PostDraftType, PostSchema } from '../model/post.schemas';
+import {
+    type PostContentType,
+    type PostDraftType,
+    type PostFlagsType,
+    PostSchema,
+} from '../model/post.schemas';
 import type { PostResponse } from '../model/post.types';
 
 /** 이미지 저장소가 브라우저에 돌려주는 응답. 올릴 때 쓰는 토큰이 들어 있다 */
@@ -33,26 +38,26 @@ export interface PostRepository {
     /**
      * 글 1건을 등록한다. id 는 저장소가 발급하고, 등록 · 저장 시각은 서버가 기록한다
      * @param draft - 스키마로 검증하고 본문을 정제한 내용
-     * @param isPublished - 공개 화면에 보일 것인가. 등록 API 는 언제나 거짓을 넘긴다
+     * @param flags - 공개 여부와 홈 노출. 등록 API 는 언제나 둘 다 거짓을 넘긴다
      * @returns 발급한 id
      */
-    createPost(draft: PostDraftType, isPublished: boolean): Promise<string>;
+    createPost(draft: PostDraftType, flags: PostFlagsType): Promise<string>;
 
     /**
      * 글 1건의 내용을 바꾼다. 등록 시각은 남긴다
      * @param id - 고칠 글의 id
-     * @param content - 스키마로 검증하고 본문을 정제한 내용. 공개 여부가 없으면 공개 여부는 그대로 둔다
+     * @param content - 스키마로 검증하고 본문을 정제한 내용. 공개 여부와 홈 노출이 없으면 둘은 그대로 둔다
      * @returns 그 id 의 글이 없으면 false
      */
     updatePost(id: string, content: PostDraftType | PostContentType): Promise<boolean>;
 
     /**
-     * 글 1건의 공개 여부를 바꾼다
+     * 글 1건의 공개 여부나 홈 노출을 바꾼다
      * @param id - 바꿀 글의 id
-     * @param isPublished - 공개 화면에 보일 것인가
+     * @param flags - 바꿀 값. 빠진 값은 그대로 둔다
      * @returns 그 id 의 글이 없으면 false
      */
-    updatePostPublished(id: string, isPublished: boolean): Promise<boolean>;
+    updatePostFlags(id: string, flags: Partial<PostFlagsType>): Promise<boolean>;
 
     /**
      * 글 1건의 문서를 지운다
@@ -131,11 +136,12 @@ export const postRepository: PostRepository = {
         return data ? toPostResponse(id, data) : null;
     },
 
-    async createPost(draft, isPublished) {
+    async createPost(draft, flags) {
         const now = FieldValue.serverTimestamp();
         const doc = await getCollection().add({
             ...draft,
-            published: isPublished,
+            published: flags.published,
+            featured: flags.featured,
             createdAt: now,
             updatedAt: now,
         });
@@ -146,8 +152,8 @@ export const postRepository: PostRepository = {
         return updateIfExists(id, { ...content });
     },
 
-    updatePostPublished(id, isPublished) {
-        return updateIfExists(id, { published: isPublished });
+    updatePostFlags(id, flags) {
+        return updateIfExists(id, { ...flags });
     },
 
     async deletePost(id) {

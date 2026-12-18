@@ -18,7 +18,9 @@ import Panel from '@/shared/ui/panel/Panel';
 import { cn } from '@/shared/util/cn';
 
 import { MANAGER_MESSAGE, toEditHref, toListHref } from '../model/postManager.constants';
+import PostFeaturedSwitch from './PostFeaturedSwitch';
 import PostRowActions from './PostRowActions';
+import PostRowChangeProvider from './PostRowChangeProvider';
 
 /**
  * 글 목록의 열. 폭은 넓은 화면에서만 정하고, 좁은 화면에서는 내용에 맞춰 가로로 스크롤한다
@@ -71,6 +73,13 @@ const toColumns = (
                 {row.original.isPublished ? '공개' : '숨김'}
             </span>
         ),
+    },
+    {
+        id: 'featured',
+        // 공개한 글을 홈의 기술 글에도 보일지 고른다.(docs/plan/admin/posts/README.md 「홈 노출」)
+        header: '홈 노출',
+        meta: { className: 'px-4 md:w-20 text-center' },
+        cell: ({ row }) => <PostFeaturedSwitch row={row.original} />,
     },
     {
         id: 'comments',
@@ -130,16 +139,22 @@ export default function PostTable({ filter, data, commentCounts }: OwnProps) {
 
     return (
         <Panel>
-            <DataTable
-                columns={columns}
-                data={{ content: data.rows, totalElements: data.totalElements, page: data.page }}
-                opts={{ pageSize: POST_ADMIN_PAGE_SIZE, pagingLen: 5 }}
-                page={data.page}
-                hndlPage={(page) => {
-                    router.push(toListHref(filter, page));
-                }}
-                emptyMessage={MANAGER_MESSAGE.EMPTY}
-            />
+            <PostRowChangeProvider>
+                <DataTable
+                    columns={columns}
+                    data={{
+                        content: data.rows,
+                        totalElements: data.totalElements,
+                        page: data.page,
+                    }}
+                    opts={{ pageSize: POST_ADMIN_PAGE_SIZE, pagingLen: 5 }}
+                    page={data.page}
+                    hndlPage={(page) => {
+                        router.push(toListHref(filter, page));
+                    }}
+                    emptyMessage={MANAGER_MESSAGE.EMPTY}
+                />
+            </PostRowChangeProvider>
         </Panel>
     );
 }

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Save } from 'lucide-react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 
 import {
@@ -43,7 +43,7 @@ interface OwnProps {
     post: PostEditorData | null;
 }
 
-/** 등록 화면의 처음 값. 새 글은 숨김으로 시작한다 */
+/** 등록 화면의 처음 값. 새 글은 숨김이고 홈 노출이 꺼진 채 시작한다 */
 const EMPTY_CONTENT: PostFormValue = {
     title: '',
     summary: '',
@@ -51,6 +51,7 @@ const EMPTY_CONTENT: PostFormValue = {
     source: '',
     tags: [],
     published: false,
+    featured: false,
 };
 
 /**
@@ -74,6 +75,7 @@ function PostFormBody({ post }: OwnProps) {
         register,
         handleSubmit,
         reset,
+        setValue,
         formState: { errors, isValid, isDirty },
     } = useForm<PostFormValue, unknown, PostContentType>({
         resolver: zodResolver(PostContentSchema),
@@ -114,7 +116,16 @@ function PostFormBody({ post }: OwnProps) {
         [reset, initial],
     );
 
+    const isPublished = useWatch({ control, name: 'published' });
     const isBlocked = !isDirty || !isValid || bodyUpload.isUploading;
+
+    function hndlPublishedChange(checked: boolean) {
+        setValue('published', checked, { shouldDirty: true, shouldValidate: true });
+        // 숨기면 홈 노출도 끈다.(docs/plan/admin/posts/README.md 「홈 노출」)
+        if (!checked) {
+            setValue('featured', false, { shouldDirty: true, shouldValidate: true });
+        }
+    }
 
     /** 스키마를 통과한 내용을 받는다 */
     function hndlValid(content: PostContentType) {
@@ -185,6 +196,29 @@ function PostFormBody({ post }: OwnProps) {
                                         id={`${formId}-published`}
                                         ref={field.ref}
                                         checked={field.value}
+                                        onCheckedChange={hndlPublishedChange}
+                                        onBlur={field.onBlur}
+                                    />
+                                )}
+                            />
+                        </div>
+                        <div className="flex min-h-9 items-center gap-2 self-end pb-6">
+                            <label
+                                htmlFor={`${formId}-featured`}
+                                className="cursor-pointer text-caption font-medium text-muted-foreground"
+                            >
+                                홈 노출
+                            </label>
+                            <Controller
+                                control={control}
+                                name="featured"
+                                render={({ field }) => (
+                                    <Switch
+                                        id={`${formId}-featured`}
+                                        ref={field.ref}
+                                        // 숨긴 글은 홈에 나오지 않는다
+                                        checked={isPublished && field.value}
+                                        disabled={!isPublished}
                                         onCheckedChange={field.onChange}
                                         onBlur={field.onBlur}
                                     />

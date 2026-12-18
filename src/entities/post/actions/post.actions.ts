@@ -10,6 +10,7 @@ import {
     createPostFromForm,
     deletePost,
     discardPostImage,
+    setPostFeatured,
     setPostPublished,
     updatePost,
 } from '../services/post.services';
@@ -61,6 +62,18 @@ export async function setPostPublishedAction(
     isPublished: boolean,
 ): Promise<PostSaveStatus> {
     return runChange(() => setPostPublished(id, isPublished));
+}
+
+/**
+ * 글 1건의 홈 노출을 바꾼다
+ * @param id - 바꿀 글의 id
+ * @param isFeatured - 홈의 기술 글에 보일 것인가
+ */
+export async function setPostFeaturedAction(
+    id: string,
+    isFeatured: boolean,
+): Promise<PostSaveStatus> {
+    return runChange(() => setPostFeatured(id, isFeatured));
 }
 
 /**

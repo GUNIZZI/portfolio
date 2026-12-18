@@ -50,6 +50,8 @@ export function toListHref(filter: PostStatusFilter, page = 1): string {
 export const MANAGER_MESSAGE = {
     PUBLISHED: '글을 공개했습니다',
     HIDDEN: '글을 숨겼습니다',
+    FEATURED: '글을 홈에 표시했습니다',
+    UNFEATURED: '글을 홈에서 숨겼습니다',
     CREATED: '글을 등록했습니다',
     SAVED: '글을 저장했습니다',
     DELETED: '글을 삭제했습니다',

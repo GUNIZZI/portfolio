@@ -89,6 +89,7 @@ export function toPostRowData(post: PostResponse): PostRowData {
         source: post.source,
         tags: post.tags,
         isPublished: post.published,
+        isFeatured: post.published && post.featured,
         createdAtText: toUpdatedAtText(post.createdAt),
     };
 }
@@ -126,6 +127,15 @@ async function getPublishedResponseList(): Promise<PostResponse[]> {
 export async function getPostList(): Promise<PostData[]> {
     const list = await getPublishedResponseList();
     return list.map(toPostData);
+}
+
+/**
+ * 홈의 기술 글에 그릴 글. 공개하고 홈 노출을 켠 것만 최근 것부터 낸다. 건수는 자르지 않는다.
+ * (docs/plan/home/README.md 「기술 글 섹션」)
+ */
+export async function getFeaturedPostList(): Promise<PostData[]> {
+    const list = await getPublishedResponseList();
+    return list.filter((post) => post.featured).map(toPostData);
 }
 
 function toNeighbor(post: PostResponse | undefined): PostNeighborData | null {
@@ -209,6 +219,7 @@ export async function getPostAdminPage(
             public: byFilter.public.length,
             all: list.length,
         },
+        featuredCount: byFilter.public.filter((post) => post.featured).length,
     };
 }
 
@@ -232,6 +243,7 @@ export async function getPostEditor(id: string): Promise<PostEditorData | null> 
             source: post.source,
             tags: post.tags,
             published: post.published,
+            featured: post.published && post.featured,
         },
         createdAtText: toUpdatedAtText(post.createdAt),
     };
@@ -352,12 +364,14 @@ export async function createPost(draft: unknown): Promise<PostCreateResult> {
         return { status: POST_SAVE_STATUS.INVALID, message: POST_FIELD_ERROR.BODY };
     }
     const content: PostDraftType = { ...parsed.data, body };
-    // 요청은 공개 여부를 정할 수 없다. 언제나 숨김으로 등록한다
-    return { status: POST_SAVE_STATUS.SAVED, id: await postRepository.createPost(content, false) };
+    // 요청은 공개 여부와 홈 노출을 정할 수 없다. 언제나 숨김으로 등록한다
+    const id = await postRepository.createPost(content, { published: false, featured: false });
+    return { status: POST_SAVE_STATUS.SAVED, id };
 }
 
 /**
- * 관리 화면의 등록 폼이 보낸 글 1건을 검증하고 등록한다. 공개 여부는 폼에서 고른 대로다
+ * 관리 화면의 등록 폼이 보낸 글 1건을 검증하고 등록한다. 공개 여부와 홈 노출은 폼에서 고른 대로다.
+ * 숨긴 글은 홈 노출을 켜지 않는다
  * @param content - 폼이 보낸 내용
  */
 export async function createPostFromForm(content: unknown): Promise<PostSaveStatus> {
@@ -369,8 +383,11 @@ export async function createPostFromForm(content: unknown): Promise<PostSaveStat
     if (body === null) {
         return POST_SAVE_STATUS.INVALID;
     }
-    const { published, ...draft } = parsed.data;
-    await postRepository.createPost({ ...draft, body }, published);
+    const { published, featured, ...draft } = parsed.data;
+    await postRepository.createPost(
+        { ...draft, body },
+        { published, featured: published && featured },
+    );
     return POST_SAVE_STATUS.SAVED;
 }
 
@@ -398,7 +415,8 @@ async function removeDroppedImages(previousBody: string, body: string): Promise<
 }
 
 /**
- * 관리 화면의 수정 폼이 보낸 글 1건을 검증하고 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다
+ * 관리 화면의 수정 폼이 보낸 글 1건을 검증하고 고친다. 숨긴 글은 홈 노출을 끈다.
+ * 본문에서 뺀 이미지는 이미지 저장소에서도 지운다
  * @param id - 고칠 글의 id
  * @param content - 폼이 보낸 내용
  */
@@ -415,7 +433,11 @@ export async function updatePost(id: string, content: unknown): Promise<PostSave
     if (!previous) {
         return POST_SAVE_STATUS.NOT_FOUND;
     }
-    const next: PostContentType = { ...parsed.data, body };
+    const next: PostContentType = {
+        ...parsed.data,
+        body,
+        featured: parsed.data.published && parsed.data.featured,
+    };
     const isUpdated = await postRepository.updatePost(id, next);
     if (!isUpdated) {
         return POST_SAVE_STATUS.NOT_FOUND;
@@ -449,7 +471,7 @@ export async function getPostDraft(id: string): Promise<PostDraftData | null> {
 
 /**
  * 수정 API 가 받은 글 1건을 검증하고 고친다. 5개 항목을 통째로 바꾼다.
- * 공개 여부와 등록 시각은 바꾸지 않는다. 공개한 글도 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다.
+ * 공개 여부 · 홈 노출 · 등록 시각은 바꾸지 않는다. 공개한 글도 고친다. 본문에서 뺀 이미지는 이미지 저장소에서도 지운다.
  * (docs/plan/admin/posts/README.md 「조회 · 수정 API」)
  * @param id - 고칠 글의 id
  * @param draft - 요청의 본문. 타입을 믿지 않는다
@@ -470,7 +492,7 @@ export async function updatePostDraft(id: string, draft: unknown): Promise<PostU
     if (!previous) {
         return { status: POST_SAVE_STATUS.NOT_FOUND };
     }
-    // 스키마가 5개 항목만 남긴다. 요청에 공개 여부가 있어도 저장소에 넘기지 않는다
+    // 스키마가 5개 항목만 남긴다. 요청에 공개 여부나 홈 노출이 있어도 저장소에 넘기지 않는다
     const next: PostDraftType = { ...parsed.data, body };
     const isUpdated = await postRepository.updatePost(id, next);
     if (!isUpdated) {
@@ -481,12 +503,32 @@ export async function updatePostDraft(id: string, draft: unknown): Promise<PostU
 }
 
 /**
- * 글 1건의 공개 여부를 바꾼다
+ * 글 1건의 공개 여부를 바꾼다. 숨기면 홈 노출도 함께 끈다.
+ * (docs/plan/admin/posts/README.md 「홈 노출」)
  * @param id - 바꿀 글의 id
  * @param isPublished - 공개 화면에 보일 것인가
  */
 export async function setPostPublished(id: string, isPublished: boolean): Promise<PostSaveStatus> {
-    const isUpdated = await postRepository.updatePostPublished(id, isPublished);
+    const flags = isPublished ? { published: true } : { published: false, featured: false };
+    const isUpdated = await postRepository.updatePostFlags(id, flags);
+    return isUpdated ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
+}
+
+/**
+ * 글 1건의 홈 노출을 바꾼다. 숨긴 글은 켤 수 없다.
+ * (docs/plan/admin/posts/README.md 「홈 노출」)
+ * @param id - 바꿀 글의 id
+ * @param isFeatured - 홈의 기술 글에 보일 것인가
+ */
+export async function setPostFeatured(id: string, isFeatured: boolean): Promise<PostSaveStatus> {
+    const previous = await postRepository.getPost(id);
+    if (!previous) {
+        return POST_SAVE_STATUS.NOT_FOUND;
+    }
+    if (isFeatured && !previous.published) {
+        return POST_SAVE_STATUS.INVALID;
+    }
+    const isUpdated = await postRepository.updatePostFlags(id, { featured: isFeatured });
     return isUpdated ? POST_SAVE_STATUS.SAVED : POST_SAVE_STATUS.NOT_FOUND;
 }
 

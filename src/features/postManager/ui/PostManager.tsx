@@ -67,7 +67,12 @@ export default async function PostManager({ searchParams }: OwnProps) {
             {data ? (
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <StatusTabs filter={filter} counts={data.counts} />
+                        <div className="flex flex-wrap items-center gap-4">
+                            <StatusTabs filter={filter} counts={data.counts} />
+                            <p className="text-caption text-muted-foreground tabular-nums">
+                                홈 노출 {data.featuredCount}건
+                            </p>
+                        </div>
                         <Button asChild size="xs" className="items-center">
                             <Link href={POST_NEW_ROUTE}>+ 글 등록</Link>
                         </Button>

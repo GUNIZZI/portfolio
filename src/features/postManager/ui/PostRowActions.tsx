@@ -1,6 +1,5 @@
 'use client';
 
-import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { setPostPublishedAction } from '@/entities/post/actions/post.actions';
@@ -9,6 +8,7 @@ import { Button } from '@/shared/ui/button/button';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 
 import { MANAGER_MESSAGE } from '../model/postManager.constants';
+import { usePostRowChange } from '../model/usePostRowChange';
 import PostDeleteButton from './PostDeleteButton';
 
 interface OwnProps {
@@ -17,15 +17,15 @@ interface OwnProps {
 
 /**
  * 글 1건의 버튼. 숨긴 글의 행은 「공개」, 공개한 글의 행은 「숨김」 이다. 확인 창 없이 바로 바꾼다.
- * 삭제는 되돌릴 수 없어 확인 창(P-01)을 거친다. 바꾸는 동안에는 이 행의 버튼을 누를 수 없다.
+ * 삭제는 되돌릴 수 없어 확인 창(P-01)을 거친다. 바꾸는 동안에는 이 행의 버튼과 홈 노출 스위치를 누를 수 없다.
  */
 export default function PostRowActions({ row }: OwnProps) {
-    const [isPending, startTransition] = useTransition();
+    const { isPending, startRowChange } = usePostRowChange(row.id);
     const router = useRouter();
     const toast = useToast();
 
     function hndlToggle() {
-        startTransition(async () => {
+        startRowChange(async () => {
             const status = await setPostPublishedAction(row.id, !row.isPublished);
             if (status === POST_SAVE_STATUS.FAILED) {
                 toast.error(MANAGER_MESSAGE.FAILED);

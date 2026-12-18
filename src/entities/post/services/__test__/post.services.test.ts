@@ -6,6 +6,7 @@ import {
     createPostFromForm,
     deletePost,
     discardPostImage,
+    getFeaturedPostList,
     getPost,
     getPostAdminPage,
     getPostDraft,
@@ -16,6 +17,7 @@ import {
     parsePostPage,
     parsePostStatusFilter,
     sanitizePostBody,
+    setPostFeatured,
     setPostPublished,
     sortPostList,
     toImageContentType,
@@ -30,7 +32,7 @@ const repository = vi.hoisted(() => ({
     getPost: vi.fn<PostRepository['getPost']>(),
     createPost: vi.fn<PostRepository['createPost']>(),
     updatePost: vi.fn<PostRepository['updatePost']>(),
-    updatePostPublished: vi.fn<PostRepository['updatePostPublished']>(),
+    updatePostFlags: vi.fn<PostRepository['updatePostFlags']>(),
     deletePost: vi.fn<PostRepository['deletePost']>(),
     createImageUploadToken: vi.fn<PostRepository['createImageUploadToken']>(),
     uploadImage: vi.fn<PostRepository['uploadImage']>(),
@@ -60,6 +62,7 @@ const BASE: PostResponse = {
     source: 'portfolio',
     tags: ['Next.js'],
     published: true,
+    featured: false,
     createdAt: '2026-12-01T01:00:00.000Z',
     updatedAt: '2026-12-01T01:00:00.000Z',
 };
@@ -194,6 +197,7 @@ describe('관리 화면의 조회', () => {
             source: 'portfolio',
             tags: ['Next.js'],
             published: false,
+            featured: false,
         });
         expect(await getPostEditor('nope')).toBeNull();
     });
@@ -254,9 +258,9 @@ describe('isPostApiToken', () => {
 describe('createPost', () => {
     it('앞뒤 공백을 떼고 겹친 태그를 줄여 등록하고 id 를 낸다', async () => {
         repository.createPost.mockResolvedValue('new-id');
-        const result = await createPost({ ...DRAFT, published: true });
+        const result = await createPost({ ...DRAFT, published: true, featured: true });
         expect(result).toEqual({ status: POST_SAVE_STATUS.SAVED, id: 'new-id' });
-        // 요청이 공개 여부를 정할 수 없다. 저장소에는 넘기지 않는다
+        // 요청이 공개 여부와 홈 노출을 정할 수 없다. 저장소에는 넘기지 않는다
         expect(repository.createPost).toHaveBeenCalledWith(
             {
                 title: '제목',
@@ -265,7 +269,7 @@ describe('createPost', () => {
                 source: 'Kozipsa',
                 tags: ['React', 'Next.js'],
             },
-            false,
+            { published: false, featured: false },
         );
     });
 
@@ -273,10 +277,10 @@ describe('createPost', () => {
         repository.createPost.mockResolvedValue('new-id');
         const { tags: _tags, ...rest } = DRAFT;
         await createPost(rest);
-        expect(repository.createPost).toHaveBeenCalledWith(
-            expect.objectContaining({ tags: [] }),
-            false,
-        );
+        expect(repository.createPost).toHaveBeenCalledWith(expect.objectContaining({ tags: [] }), {
+            published: false,
+            featured: false,
+        });
     });
 
     it('본문을 정제해 등록한다', async () => {
@@ -284,7 +288,7 @@ describe('createPost', () => {
         await createPost({ ...DRAFT, body: '<p>글</p><script>alert(1)</script>' });
         expect(repository.createPost).toHaveBeenCalledWith(
             expect.objectContaining({ body: '<p>글</p>' }),
-            false,
+            { published: false, featured: false },
         );
     });
 
@@ -311,9 +315,9 @@ describe('createPost', () => {
 });
 
 describe('관리 화면에서 글 등록', () => {
-    it('폼에서 고른 공개 여부로 등록한다', async () => {
+    it('폼에서 고른 공개 여부와 홈 노출로 등록한다', async () => {
         repository.createPost.mockResolvedValue('new-id');
-        expect(await createPostFromForm({ ...DRAFT, published: true })).toBe(
+        expect(await createPostFromForm({ ...DRAFT, published: true, featured: true })).toBe(
             POST_SAVE_STATUS.SAVED,
         );
         expect(repository.createPost).toHaveBeenLastCalledWith(
@@ -324,11 +328,23 @@ describe('관리 화면에서 글 등록', () => {
                 source: 'Kozipsa',
                 tags: ['React', 'Next.js'],
             },
-            true,
+            { published: true, featured: true },
         );
 
-        await createPostFromForm({ ...DRAFT, published: false });
-        expect(repository.createPost).toHaveBeenLastCalledWith(expect.anything(), false);
+        await createPostFromForm({ ...DRAFT, published: false, featured: false });
+        expect(repository.createPost).toHaveBeenLastCalledWith(expect.anything(), {
+            published: false,
+            featured: false,
+        });
+    });
+
+    it('숨긴 글은 홈 노출을 켜도 끄고 등록한다', async () => {
+        repository.createPost.mockResolvedValue('new-id');
+        await createPostFromForm({ ...DRAFT, published: false, featured: true });
+        expect(repository.createPost).toHaveBeenLastCalledWith(expect.anything(), {
+            published: false,
+            featured: false,
+        });
     });
 
     it('본문을 정제해 등록한다', async () => {
@@ -336,29 +352,34 @@ describe('관리 화면에서 글 등록', () => {
         await createPostFromForm({
             ...DRAFT,
             published: false,
+            featured: false,
             body: '<p>글</p><script>alert(1)</script>',
         });
         expect(repository.createPost).toHaveBeenCalledWith(
             expect.objectContaining({ body: '<p>글</p>' }),
-            false,
+            { published: false, featured: false },
         );
     });
 
     it('규칙에 맞지 않으면 등록하지 않는다', async () => {
-        // 공개 여부가 없다
+        const FLAGS = { published: false, featured: false };
+        // 공개 여부와 홈 노출이 없다
         expect(await createPostFromForm(DRAFT)).toBe(POST_SAVE_STATUS.INVALID);
-        expect(await createPostFromForm({ ...DRAFT, published: false, title: ' ' })).toBe(
+        expect(await createPostFromForm({ ...DRAFT, published: false })).toBe(
             POST_SAVE_STATUS.INVALID,
         );
-        expect(
-            await createPostFromForm({ ...DRAFT, published: false, body: '<script>x()</script>' }),
-        ).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await createPostFromForm({ ...DRAFT, ...FLAGS, title: ' ' })).toBe(
+            POST_SAVE_STATUS.INVALID,
+        );
+        expect(await createPostFromForm({ ...DRAFT, ...FLAGS, body: '<script>x()</script>' })).toBe(
+            POST_SAVE_STATUS.INVALID,
+        );
         expect(repository.createPost).not.toHaveBeenCalled();
     });
 });
 
 describe('글 바꾸기', () => {
-    const CONTENT = { ...DRAFT, published: true };
+    const CONTENT = { ...DRAFT, published: true, featured: true };
 
     it('검증하고 정제한 내용으로 고친다', async () => {
         repository.getPost.mockResolvedValue(BASE);
@@ -371,7 +392,18 @@ describe('글 바꾸기', () => {
             source: 'Kozipsa',
             tags: ['React', 'Next.js'],
             published: true,
+            featured: true,
         });
+    });
+
+    it('숨긴 글은 홈 노출을 끄고 고친다', async () => {
+        repository.getPost.mockResolvedValue(BASE);
+        repository.updatePost.mockResolvedValue(true);
+        await updatePost('a', { ...CONTENT, published: false });
+        expect(repository.updatePost).toHaveBeenCalledWith(
+            'a',
+            expect.objectContaining({ published: false, featured: false }),
+        );
     });
 
     it('규칙에 맞지 않으면 고치지 않는다', async () => {
@@ -401,22 +433,71 @@ describe('글 바꾸기', () => {
     it('글이 없으면 NOT_FOUND 다', async () => {
         repository.getPost.mockResolvedValue(null);
         repository.updatePost.mockResolvedValue(false);
-        repository.updatePostPublished.mockResolvedValue(false);
+        repository.updatePostFlags.mockResolvedValue(false);
         repository.deletePost.mockResolvedValue(false);
         expect(await updatePost('nope', CONTENT)).toBe(POST_SAVE_STATUS.NOT_FOUND);
         expect(await setPostPublished('nope', true)).toBe(POST_SAVE_STATUS.NOT_FOUND);
+        expect(await setPostFeatured('nope', true)).toBe(POST_SAVE_STATUS.NOT_FOUND);
         expect(await deletePost('nope')).toBe(POST_SAVE_STATUS.NOT_FOUND);
     });
 
     it('공개 여부를 바꾸고, 지운다. 지운 글의 이미지도 지운다', async () => {
         repository.getPost.mockResolvedValue({ ...BASE, body: `<p>글</p>${IMG_A}${IMG_B}` });
-        repository.updatePostPublished.mockResolvedValue(true);
+        repository.updatePostFlags.mockResolvedValue(true);
         repository.deletePost.mockResolvedValue(true);
         expect(await setPostPublished('a', false)).toBe(POST_SAVE_STATUS.SAVED);
-        expect(repository.updatePostPublished).toHaveBeenCalledWith('a', false);
+        expect(repository.updatePostFlags).toHaveBeenCalledWith('a', {
+            published: false,
+            featured: false,
+        });
         expect(await deletePost('a')).toBe(POST_SAVE_STATUS.SAVED);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_A);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+});
+
+describe('홈 노출', () => {
+    const FEATURED: PostResponse = { ...BASE, id: 'f', title: 'F', featured: true };
+
+    it('홈에는 공개하고 홈 노출을 켠 글만 최근 것부터 낸다', async () => {
+        const OLD_FEATURED = { ...OLD, featured: true };
+        const HIDDEN_FEATURED = { ...HIDDEN, featured: true };
+        repository.getPostList.mockResolvedValue([OLD_FEATURED, HIDDEN_FEATURED, NEW, FEATURED]);
+        const list = await getFeaturedPostList();
+        expect(list.map((post) => post.id)).toEqual(['f', 'old']);
+    });
+
+    it('관리 목록에 홈 노출과 그 건수를 낸다. 숨긴 글은 세지 않는다', async () => {
+        repository.getPostList.mockResolvedValue([FEATURED, { ...HIDDEN, featured: true }, NEW]);
+        const page = await getPostAdminPage('all', 1);
+        expect(page.rows.map((row) => [row.id, row.isFeatured])).toEqual([
+            ['hidden', false],
+            ['new', false],
+            ['f', true],
+        ]);
+        expect(page.featuredCount).toBe(1);
+    });
+
+    it('공개로 바꾸면 홈 노출은 그대로 두고, 숨기면 함께 끈다', async () => {
+        repository.updatePostFlags.mockResolvedValue(true);
+        await setPostPublished('a', true);
+        expect(repository.updatePostFlags).toHaveBeenLastCalledWith('a', { published: true });
+        await setPostPublished('a', false);
+        expect(repository.updatePostFlags).toHaveBeenLastCalledWith('a', {
+            published: false,
+            featured: false,
+        });
+    });
+
+    it('공개한 글만 홈 노출을 켠다', async () => {
+        repository.updatePostFlags.mockResolvedValue(true);
+        repository.getPost.mockResolvedValue(BASE);
+        expect(await setPostFeatured('a', true)).toBe(POST_SAVE_STATUS.SAVED);
+        expect(repository.updatePostFlags).toHaveBeenCalledWith('a', { featured: true });
+
+        repository.getPost.mockResolvedValue(HIDDEN);
+        expect(await setPostFeatured('hidden', true)).toBe(POST_SAVE_STATUS.INVALID);
+        expect(await setPostFeatured('hidden', false)).toBe(POST_SAVE_STATUS.SAVED);
     });
 });
 
