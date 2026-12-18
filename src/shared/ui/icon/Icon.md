@@ -3,6 +3,7 @@
 선으로 그린 24px 아이콘이다. 모양은 디자인 원본(`sample/`)의 SVG 그대로다.
 `menu` · `close` 는 원본에 없어 같은 굵기와 끝 모양으로 더했다.(2026-11-12 사용자 결정, `docs/plan/home/README.md` 검토 필요 사항 18)
 `clock` · `layers` 도 원본에 없다. 홈 소개의 숫자를 연차 · 디자인 시스템으로 바꾸면서 더했다.(2026-12-18 사용자 결정, `src/features/about/model/about.constants.ts`)
+`pencil` 도 원본에 없다. 홈 기술 글 섹션의 제목 앞에 둔다. 대표 작업의 `star` 와 짝이다.(2026-12-18 사용자 결정, `src/features/featuredPosts/ui/FeaturedPosts.tsx`)
 
 | prop          | 값                                   | 기본 |
 | ------------- | ------------------------------------ | ---- |
