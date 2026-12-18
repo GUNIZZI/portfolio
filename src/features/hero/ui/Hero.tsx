@@ -68,9 +68,6 @@ export default function Hero() {
                             {tag.label}
                         </li>
                     ))}
-                    <li className="flex items-center px-1 py-1.5 text-muted-foreground">
-                        ... and more
-                    </li>
                 </ul>
 
                 <div className="mt-2 flex flex-wrap gap-4">

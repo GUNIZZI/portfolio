@@ -35,7 +35,7 @@
 15. **소개와 연락 사이에 `HOW THIS SITE IS BUILT` 섹션을 둔다.** 제목 · 한 줄 요약 · 4단계 · 버튼으로 구성하고, 버튼은 `/colophon` 으로 간다.(2026-11-26)
 16. **히어로에서 경력과 전문 분야가 먼저 보이게 한다.** 외부 평가에서 첫 화면이 경력에 비해 가볍다는 지적을 받아들였다.(2026-12-18)
     - 직함은 `Senior Frontend Developer` 다. 소개 문구는 웹디자인부터 20년 넘게 웹 서비스를 만든 경력과 하는 일을 적는다.(`src/config/site.ts`)
-    - 태그는 React · Next.js · TypeScript · Design System · Architecture 다. Zustand 를 뺐다.(`src/features/hero/model/hero.constants.ts`)
+    - 태그는 React · Next.js · TypeScript · Design System · Architecture 다. Zustand 를 뺐다.(`src/features/hero/model/hero.constants.ts`) 태그 뒤의 「... and more」 도 뺐다. 혼자 다음 줄로 넘어갔다.(2026-12-18 사용자 결정)
     - 버튼에 See My Career 를 더한다. 소개 페이지의 경력(`/about#experience`)으로 간다.
 17. **홈에 대표 기술 글 섹션을 둔다.** 블로그 글에 홈 노출 값을 두고, 관리 화면에서 고른 글만 보여 준다.(2026-12-18)
 18. **홈의 섹션 순서는 히어로 → 대표 작업 → 기술 글 → 소개 → 기술 → 제작 과정 → 연락이다.**(2026-12-18)
