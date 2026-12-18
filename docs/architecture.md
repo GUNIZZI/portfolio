@@ -279,7 +279,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 글을 읽고 쓴다                              | `src/entities/post/repositories/post.repositories.ts`   |
 | 검증하고 정제해 등록한다. 화면용으로 바꾼다 | `src/entities/post/services/post.services.ts`           |
 | 등록 토큰을 견준다                          | 같은 파일의 `isPostApiToken`                            |
-| 고치고 공개 여부를 바꾸고 지운다            | `src/entities/post/actions/post.actions.ts`             |
+| 고치고 공개 여부 · 홈 노출을 바꾸고 지운다  | `src/entities/post/actions/post.actions.ts`             |
 | 글 1건을 받는다                             | `src/app/api/posts/route.ts`                            |
 | 본문에 넣을 이미지 1장을 받는다             | `src/app/api/posts/images/route.ts`                     |
 | 글 1건을 내주고 고친다                      | `src/app/api/posts/[id]/route.ts`                       |
@@ -288,6 +288,8 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - **글은 2가지 길로 등록한다.** 작성 스킬(`/blog-write`)이 등록 API 로 보내거나, 관리 화면의 글 등록 폼에서 직접 쓴다.(2026-12-09 사용자 결정, `createPostFromForm`) 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
 - **등록 API 로 받은 글은 언제나 숨김이다.** `services` 가 공개 여부를 거짓으로 넘긴다. 요청은 공개 여부를 정할 수 없다.(`createPost`) 관리 화면의 등록 폼은 고른 공개 여부로 저장한다.
+- **홈 노출(`featured`)은 공개한 글만 켠다.** 숨기면 함께 끈다. 등록 · 수정 API 는 받지 않고 바꾸지 않는다. 값이 없는 글은 꺼진 것으로 읽는다.(2026-12-18 사용자 결정, `setPostPublished` · `setPostFeatured`, `docs/plan/admin/posts/README.md` 「홈 노출」)
+- 홈의 기술 글 섹션은 `features/featuredPosts` 가 `getFeaturedPostList` 를 직접 불러 읽는다. 읽지 못하면 그 섹션만 `ErrorBoundary` 의 오류 칸이 된다.(`src/app/(site)/page.tsx`)
 - 본문은 저장하기 전에 정제한다. 프로젝트 본문과 같은 태그를 남긴다. 이미지는 이미지 저장소의 주소만 남긴다. 등록 API 로 받은 글도 같다.(`sanitizePostBody`)
 - 작성 스킬은 이미지를 등록 API 로 올린다. 같은 등록 토큰을 검사한다. 파일이 서버를 거쳐 4MB 까지 받는다.(2026-12-09 사용자 결정, `uploadPostImage`, `docs/plan/admin/posts/README.md` 「이미지 올리기」)
 - **작성 스킬은 등록한 글을 조회 · 수정 API 로 다시 읽고 고친다.** 같은 등록 토큰을 검사한다. 조회는 숨긴 글도 저장소에서 바로 읽어 내주고, 수정은 5개 항목을 통째로 바꾼다. 공개한 글도 고치며 공개 여부와 등록 시각은 바꾸지 않는다.(2026-12-16 사용자 결정, `getPostDraft` · `updatePostDraft`, `docs/plan/admin/posts/README.md` 「조회 · 수정 API」)
@@ -353,7 +355,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `featuredPosts` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)

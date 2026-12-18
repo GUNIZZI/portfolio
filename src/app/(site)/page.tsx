@@ -4,6 +4,7 @@ import { Contact } from '@/widgets/contact';
 import { Footer } from '@/widgets/footer';
 import { About } from '@/features/about';
 import { ColophonTeaser } from '@/features/colophon';
+import { FeaturedPosts } from '@/features/featuredPosts';
 import { FeaturedProjects } from '@/features/featuredProjects';
 import { Hero } from '@/features/hero';
 import { HomeDoodles } from '@/features/homeDoodles';
@@ -46,12 +47,20 @@ export default async function HomePage() {
                         id="projects"
                         className="mx-auto max-w-page scroll-mt-header px-gutter"
                     >
-                        <Panel className="flex flex-col gap-15 p-[clamp(20px,5vw,48px)]">
+                        <Panel className="p-[clamp(20px,5vw,48px)]">
                             <ErrorBoundary message="프로젝트를 불러오지 못했어요.">
                                 <FeaturedProjects projects={projects} />
                             </ErrorBoundary>
-                            <ErrorBoundary message="기술 목록을 불러오지 못했어요.">
-                                <Skills />
+                        </Panel>
+                    </section>
+                    <section
+                        id="stories"
+                        className="mx-auto mt-5 max-w-page scroll-mt-header px-gutter"
+                    >
+                        <Panel className="p-[clamp(20px,5vw,48px)]">
+                            {/* 글은 섹션이 직접 읽는다. 읽지 못하면 이 자리만 오류 칸이 된다 */}
+                            <ErrorBoundary message="글을 불러오지 못했어요.">
+                                <FeaturedPosts />
                             </ErrorBoundary>
                         </Panel>
                     </section>
@@ -61,6 +70,13 @@ export default async function HomePage() {
                     >
                         <About about={about} />
                     </ErrorBoundary>
+                    <section className="mx-auto mt-5 max-w-page px-gutter">
+                        <Panel className="p-[clamp(20px,5vw,48px)]">
+                            <ErrorBoundary message="기술 목록을 불러오지 못했어요.">
+                                <Skills />
+                            </ErrorBoundary>
+                        </Panel>
+                    </section>
                     <ColophonTeaser teaser={colophonTeaser} />
                     <Contact />
                 </main>
