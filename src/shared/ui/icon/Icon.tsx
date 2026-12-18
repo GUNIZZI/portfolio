@@ -5,6 +5,7 @@ import { cn } from '@/shared/util/cn';
 /**
  * 선으로 그린 24px 아이콘. 모양은 원본 디자인(sample/)의 SVG 그대로다.
  * menu · close 는 원본에 없어 같은 굵기와 끝 모양으로 더했다 (모바일 메뉴 버튼).
+ * clock · layers 도 원본에 없다. 홈 소개의 숫자(연차 · 디자인 시스템)에 쓰려고 더했다.
  */
 const ICONS = {
     menu: (
@@ -76,6 +77,19 @@ const ICONS = {
             <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
             <circle cx="16.5" cy="7" r="2.8" />
             <path d="M17 12.5c2.8.3 4.5 2.4 4.5 5.5" />
+        </>
+    ),
+    clock: (
+        <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+        </>
+    ),
+    layers: (
+        <>
+            <path d="M12 3l9 4.5-9 4.5-9-4.5z" />
+            <path d="M3 12l9 4.5 9-4.5" />
+            <path d="M3 16.5l9 4.5 9-4.5" />
         </>
     ),
 } satisfies Record<string, ReactNode>;
