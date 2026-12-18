@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>알림 와이어프레임</title>
+<link rel="stylesheet" href="../../wireframe.css" />
+</head>
+<body>
+<header class="top">
+  <nav aria-label="화면 바로가기">
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 알림 목록</a><a href="#s02">S-02 예외 상태</a><a href="#s03">S-03 GNB 의 종</a>
+  </nav>
+</header>
+<main>
+
+<div class="intro">
+  <h1>알림 (/admin/notifications)</h1>
+  <p>방명록의 낙서와 글 · 프로젝트의 댓글에 새로 생긴 일을 최근 것부터 보여 준다. 이미 있는 화면의 기획이다.</p>
+  <p>화면의 배치와 순서, 상태별 동작을 보여 준다. 정책은 <span class="mono">README.md</span>에, 사용자 흐름은 <span class="mono">userflow.md</span>에 정리했다. 공통 메뉴는 대시보드 와이어프레임(<span class="mono">../dashboard/wireframe.html</span>)에 있다.</p>
+  <div class="legend">
+    <span><span class="m">1</span> 설명 번호</span>
+  </div>
+  <div class="spec-block">
+    <h4>화면 목록</h4>
+    <div class="spec-tw"><table class="spec-t">
+      <thead><tr><th>ID</th><th>화면</th><th>형태</th><th>라우트</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#s01">S-01</a></td><td>알림 목록</td><td>페이지</td><td><code>/admin/notifications</code></td></tr>
+        <tr><td><a href="#s02">S-02</a></td><td>예외 상태</td><td>S-01 의 상태</td><td><code>/admin/notifications</code></td></tr>
+        <tr><td><a href="#s03">S-03</a></td><td>GNB 의 종</td><td>공통 메뉴의 부분</td><td>로그인을 뺀 모든 관리 화면</td></tr>
+      </tbody>
+    </table></div>
+    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ · src/widgets/ · src/features/ 에 있는 것만 적었다. 확인 창과 토스트는 없다. 휴대폰 알림(제안)은 화면이 없어 README 「휴대폰 알림」 에만 있다.</p>
+  </div>
+</div>
+
+<!-- userflow:start -->
+<!-- scripts/build-plan-index.js 가 userflow.md 에서 넣은 구간이다. 손으로 고치지 않는다 -->
+<section class="flow" id="flow">
+  <div class="screen-h"><h2>유저 플로우</h2><span class="route">userflow.md</span></div>
+  <div class="flow-body">유저 플로우를 불러오는 중이다.</div>
+</section>
+<script type="text/markdown" id="userflow-src">
+# 알림 — 유저 플로우
+
+[README.md](./README.md) 의 정책을 기준으로 관리자 동작을 흐름으로 옮겼다.
+화면 ID(`S-01` 등)는 [wireframe.html](./wireframe.html) 의 ID 와 같다.
+
+## 1. 전체 흐름
+
+```mermaid
+flowchart TD
+    IN["관리 화면에 들어옴"]:::step --> SS{"세션이 있는가"}:::decision
+    SS -->|"아니요"| LG(["로그인으로"]):::done
+    SS -->|"예"| BELL["S-03 GNB 의 종"]:::screen
+    BELL -->|"종"| LS["S-01 알림 목록"]:::screen
+    LS -->|"화면이 열림"| CK[/"확인한 시각을 적음"/]:::api
+    CK -.->|"종의 수가 없어짐"| BELL
+    LS -->|"알림 1줄"| OUT(["그 낙서 · 댓글의 관리 화면으로"]):::done
+    LS -->|"GNB 의 메뉴 · 로고"| NAV(["누른 화면으로"]):::done
+```
+
+- 세션 검사와 로그인은 [로그인의 흐름](../login/userflow.md)과 같다.
+- 종은 로그인을 뺀 모든 관리 화면에 있다.
+- 알림이 없거나 목록을 불러오지 못하면 S-02 에서 해당 상태를 표시한다.
+
+## 2. 알림 확인하기
+
+```mermaid
+flowchart TD
+    BELL["S-03 GNB 의 종"]:::screen --> CNT[/"낙서 · 댓글 · 확인한 시각"/]:::api
+    CNT --> HAS{"새 알림이 있는가"}:::decision
+    HAS -->|"예"| NUM["종에 수를 적음"]:::step
+    HAS -->|"아니요"| NONE["수 없는 종"]:::step
+    NUM -->|"종"| LS["S-01 알림 목록"]:::screen
+    NONE -->|"종"| LS
+    LS --> L[/"최근 알림 30건"/]:::api
+    L --> OK{"불러왔는가"}:::decision
+    OK -->|"아니요"| ERR["S-02 불러오지 못함"]:::warn
+    ERR -.->|"다시 시도"| L
+    OK -->|"예"| N{"알림이 있는가"}:::decision
+    N -->|"아니요"| EMPTY["S-02 알림이 없음"]:::screen
+    N -->|"예"| ROW["알림을 읽음. 새 알림은 점과 굵은 글자"]:::step
+    ROW --> NEW{"새 알림이 있는가"}:::decision
+    NEW -->|"예"| SV[/"서버 액션으로 확인한 시각을 적음"/]:::api
+    SV -.->|"종을 다시 그림"| BELL
+    NEW -->|"아니요"| STAY["그대로 둠"]:::step
+    ROW -->|"알림 1줄"| OUT(["그 낙서 · 댓글의 관리 화면으로"]):::done
+```
+
+- 종의 수는 실시간으로 바뀌지 않는다. 화면을 새로 읽거나 관리 화면에서 무언가를 바꿀 때 다시 읽는다.
+- 수를 읽지 못하면 수 없는 종을 그린다. 오류를 알리지 않는다.
+- 확인한 시각은 화면이 알림을 읽은 시각이다. 그 뒤에 생긴 알림은 다음에 새 알림으로 보인다.
+- 확인한 것으로 적은 뒤에도 이 화면을 떠나기 전까지는 새 알림의 표시가 남는다.
+- 낙서의 알림은 방명록 관리의 그 상태의 탭으로, 댓글의 알림은 글이나 프로젝트의 수정 화면으로 간다.
+- 세션이 만료된 뒤에 화면을 열면 로그인 화면으로 이동한다.
+
+## 3. 알림이 생기는 때
+
+```mermaid
+flowchart TD
+    V["방문자가 낙서 · 댓글을 남김"]:::step --> AI{"AI 검수의 판정"}:::decision
+    AI -->|"통과"| PUB[/"공개로 저장"/]:::api
+    AI -->|"가리지 못함 · 응답 없음"| HELD[/"보류로 저장"/]:::api
+    AI -->|"거부"| REJ(["저장하지 않음. 알림 없음"]):::done
+    PUB --> A1(["알림: 새로 남김"]):::done
+    HELD --> A2(["알림: 보류됨"]):::done
+    R["방문자가 신고함"]:::step --> C{"신고가 3번 쌓였는가"}:::decision
+    C -->|"아니요"| NO(["알림 없음"]):::done
+    C -->|"예"| HID[/"숨김으로 바꾸고 그 시각을 적음"/]:::api
+    HID --> A3(["알림: 신고로 숨겨짐"]):::done
+```
+
+- 알림을 따로 저장하지 않는다. 종과 알림 화면이 낙서와 댓글을 읽을 때 알림으로 바꾼다.
+- 형식 · 자동 입력 · 금지한 내용 · 도배 한도에 걸린 것은 저장하지 않아 알림도 없다.([방명록 기획](../../guestbook/README.md) 「검증」)
+- 관리자가 단 답글과 관리자가 숨긴 것은 알림이 아니다.
+- 신고로 숨겨진 것을 관리자가 다시 공개하면 그 알림은 없어진다.
+
+## 4. 휴대폰 알림 (제안)
+
+```mermaid
+flowchart TD
+    A["알림이 생김"]:::step --> ENV{"환경 변수가 있는가"}:::decision
+    ENV -->|"아니요"| SKIP(["보내지 않음"]):::done
+    ENV -->|"예"| SEND[/"메시지 1건을 보냄"/]:::api
+    SEND --> OK{"보냈는가"}:::decision
+    OK -->|"예"| PHONE(["관리자의 휴대폰"]):::done
+    OK -->|"아니요"| LOG["서버 로그에 남김"]:::warn
+    LOG --> KEEP(["낙서 · 댓글의 저장은 그대로 끝냄"]):::done
+```
+
+- 만들지 않았다. 2차로 만들 때의 기획안이다.
+- 채널과 메시지의 문구는 정하지 않았다.([README.md](./README.md) 검토 필요 사항 16 · 17)
+- 관리 화면의 알림과 따로 동작한다. 메시지를 보냈는지는 확인한 시각과 상관없다.
+</script>
+<script src="../../userflow.js"></script>
+<!-- userflow:end -->
+
+<!-- ============ S-01 알림 목록 ============ -->
+<section class="screen" id="s01">
+  <div class="screen-h"><span class="id">S-01</span><h2>알림 목록</h2><span class="route">/admin/notifications</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="tabs rel"><span class="m abs">1</span><b>GUNI</b><span class="t">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t">방명록</span><span class="t">블로그</span><span class="sp"></span><span class="btn ghost">종</span><span class="btn ghost">테마</span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
+      <div class="ph"><div><h4>알림</h4><p>방명록과 댓글에 새로 생긴 일을 확인한다</p></div></div>
+      <div class="tw rel"><span class="m abs">2</span>
+        <table>
+          <thead><tr><th>알림</th><th class="c">생긴 곳</th><th>이름</th><th>글</th><th class="c">생긴 일시</th></tr></thead>
+          <tbody>
+            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">3</span><span class="chg">●</span></span> <b>보류된 댓글</b></td><td class="c"><span class="badge b-type">블로그</span></td><td>지나가던 개발자</td><td><span class="rel"><span class="m abs">4</span>이 부분은 어떻게 처리하셨나요</span></td><td><div class="cell2">2026.12.17<small>(11:00)</small></div></td></tr>
+            <tr><td class="title"><span class="chg">●</span> <b>신고로 숨겨진 낙서</b></td><td class="c"><span class="badge b-type">방명록</span></td><td>김토끼</td><td>잘 보고 갑니다</td><td><div class="cell2">2026.12.17<small>(10:12)</small></div></td></tr>
+            <tr><td class="title">새 댓글</td><td class="c"><span class="badge b-type">프로젝트</span></td><td>옆자리 동료</td><td>구조가 깔끔하네요</td><td><div class="cell2">2026.12.16<small>(21:40)</small></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>명세는 대시보드 와이어프레임(../dashboard/wireframe.html)의 「GNB」 표가 갖는다. 종은 <a href="#s03">S-03</a>. 이 화면에서 강조하는 메뉴는 없다</p></div></li>
+      <li><span class="m">2</span><div><b>NotificationList</b> <code>features/notificationCenter</code> · <b>Panel</b> <code>shared/ui/panel</code><p>생긴 시각이 늦은 것부터 30건. 낙서와 댓글의 알림을 섞는다. 페이지를 나누지 않는다. 표가 아니라 목록이고, 한 줄은 위에 이름 · 생긴 곳 · 남긴 사람 · 일시, 아래에 글이다. 항목의 명세는 아래 표. 예시의 글은 그림용이다</p></div></li>
+      <li><span class="m">3</span><div><b>새 알림 표시</b><p>확인한 시각보다 늦게 생긴 알림에 점을 붙이고 알림의 이름을 굵게 적는다. 화면을 열면 모두 확인한 것으로 적지만, 이 화면을 떠나기 전까지는 표시가 남는다. 값은 README 「확인」</p></div></li>
+      <li><span class="m">4</span><div><b>줄 전체가 링크</b><p>그 낙서나 댓글을 처리하는 관리 화면으로 간다. 주소는 README 「알림이 가리키는 곳」. 이 화면에는 공개 · 숨김 · 삭제 버튼이 없다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>한 줄의 항목</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>항목</th><th>값</th><th>동작</th></tr></thead>
+        <tbody>
+          <tr><td>알림</td><td>알림의 이름. 생긴 곳과 지금의 상태로 정한다</td><td>—</td></tr>
+          <tr><td>생긴 곳</td><td>방명록 · 블로그 · 프로젝트. 글 · 프로젝트의 제목은 적지 않는다</td><td>—</td></tr>
+          <tr><td>이름</td><td><code>name</code></td><td>—</td></tr>
+          <tr><td>글</td><td><code>message</code>. 줄이지 않는다. 줄바꿈을 그대로 둔다</td><td>—</td></tr>
+          <tr><td>생긴 일시</td><td>남긴 알림은 <code>createdAt</code>, 신고로 숨겨진 알림은 <code>reportHiddenAt</code>. <code>2026.12.17 (11:00)</code></td><td>—</td></tr>
+          <tr><td>줄</td><td>—</td><td>관리 화면으로 이동</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="spec-block">
+      <h4>알림의 이름</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>알림</th><th>방명록</th><th>블로그 · 프로젝트</th></tr></thead>
+        <tbody>
+          <tr><td>새로 남김</td><td>새 낙서</td><td>새 댓글</td></tr>
+          <tr><td>보류됨</td><td>보류된 낙서</td><td>보류된 댓글</td></tr>
+          <tr><td>신고로 숨겨짐</td><td>신고로 숨겨진 낙서</td><td>신고로 숨겨진 댓글</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">관리자가 단 답글과 지운 댓글은 알림으로 만들지 않는다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-02 예외 상태 ============ -->
+<section class="screen" id="s02">
+  <div class="screen-h"><span class="id">S-02</span><h2>예외 상태</h2><span class="route">/admin/notifications</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">알림 0건</div>
+      <div class="empty"><div class="ic"></div>알림이 없습니다.</div>
+      <div class="help">페이지 제목은 그대로 둔다</div>
+    </div>
+    <div class="state">
+      <div class="lab">조회 실패</div>
+      <div class="err-page">
+        <b>알림을 불러오지 못했습니다</b>잠시 뒤에 다시 시도해 주세요.
+        <div class="row"><span class="btn sm">다시 시도</span></div>
+      </div>
+      <div class="help">GNB 는 그대로 둔다. 다시 시도는 이 화면을 새로 읽는다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-03 GNB 의 종 ============ -->
+<section class="screen" id="s03">
+  <div class="screen-h"><span class="id">S-03</span><h2>GNB 의 종</h2><span class="route">로그인을 뺀 모든 관리 화면</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="tabs rel"><b>GUNI</b><span class="t on">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t">방명록</span><span class="t">블로그</span><span class="sp"></span><span class="rel"><span class="m abs">1</span><span class="btn ghost">종 <span class="cnt">3</span></span></span><span class="btn ghost">테마</span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
+      <p class="muted">화면 내용</p>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>NotificationBell</b> <code>features/notificationCenter</code><p>테마 버튼의 왼쪽에 둔다. 알림 화면(<a href="#s01">S-01</a>)으로 가는 링크다. 새 알림의 수를 종의 오른쪽 위에 겹쳐 적는다. 상태의 명세는 아래 표</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>종의 상태</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>상태</th><th>표시</th></tr></thead>
+        <tbody>
+          <tr><td>새 알림 1~99건</td><td>그 수</td></tr>
+          <tr><td>새 알림 100건 이상</td><td>99+</td></tr>
+          <tr><td>새 알림 없음</td><td>수 없는 종</td></tr>
+          <tr><td>수를 읽는 중</td><td>수 없는 종</td></tr>
+          <tr><td>수를 읽지 못함</td><td>수 없는 종. 오류를 알리지 않는다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">수는 실시간으로 바뀌지 않는다. 화면을 새로 읽거나 관리 화면에서 무언가를 바꾸고 다시 그릴 때 바뀐다. 알림 화면을 열어 확인한 것으로 적으면 수가 없어진다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
