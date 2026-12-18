@@ -22,6 +22,10 @@ export interface ProjectData {
     summary: string;
     href: string;
     image: ProjectImageType | null;
+    /** 팀에서의 자리. 적지 않았으면 null */
+    role: string | null;
+    /** `2025.03 – 2026.01` · `2025.06 – 진행 중`. 적지 않았으면 null */
+    periodText: string | null;
 }
 
 /** 상세 아래에서 옆 작업으로 가는 링크 */
@@ -44,12 +48,8 @@ export interface ProjectScopeData {
 export interface ProjectDetailData extends ProjectData {
     /** `프론트엔드 2명 · 디자이너 1명`. 적지 않았으면 null */
     teamText: string | null;
-    /** 팀에서의 자리. 적지 않았으면 null */
-    role: string | null;
     /** 맡은 범위. 기획 → 디자인 → 퍼블리싱 → 개발 순서다 */
     scope: ProjectScopeData[];
-    /** `2025.03 – 2026.01` · `2025.06 – 진행 중`. 적지 않았으면 null */
-    periodText: string | null;
     stack: string[];
     links: ProjectLinkType[];
     /** 케이스 스터디 본문(HTML). 적지 않았으면 null */

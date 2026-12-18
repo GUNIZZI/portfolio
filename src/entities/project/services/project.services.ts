@@ -41,6 +41,11 @@ function toDetailHref(id: string): string {
     return `/project/${id}`;
 }
 
+function toPeriodText(period: ProjectResponse['period']): string | null {
+    if (!period) return null;
+    return `${period.start} – ${period.end ?? '진행 중'}`;
+}
+
 export function toProjectData(project: ProjectResponse): ProjectData {
     return {
         id: project.id,
@@ -49,6 +54,8 @@ export function toProjectData(project: ProjectResponse): ProjectData {
         summary: project.summary,
         href: project.href ?? toDetailHref(project.id),
         image: project.image,
+        role: project.role ?? null,
+        periodText: toPeriodText(project.period),
     };
 }
 
@@ -136,11 +143,6 @@ function toBody(body: string | undefined): string | null {
     return trimmed === '' ? null : trimmed;
 }
 
-function toPeriodText(period: ProjectResponse['period']): string | null {
-    if (!period) return null;
-    return `${period.start} – ${period.end ?? '진행 중'}`;
-}
-
 /**
  * 목록에서 한 건을 상세 화면용으로 바꾼다. 앞뒤 작업은 목록의 순서를 따른다
  * @param list 공개한 프로젝트 전체. 순서가 화면의 순서다
@@ -156,9 +158,7 @@ export function toProjectDetailData(
     return {
         ...toProjectData(project),
         teamText: toTeamText(project.team),
-        role: project.role ?? null,
         scope: toScope(project.scope),
-        periodText: toPeriodText(project.period),
         stack: project.stack,
         links: project.links,
         body: toBody(project.body),
