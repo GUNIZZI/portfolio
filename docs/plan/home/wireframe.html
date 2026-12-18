@@ -64,13 +64,15 @@ flowchart TD
     ST -.->|"맨 위로"| H
     H -->|"View All Projects"| WL(["작업 목록 /project"]):::done
     H -->|"카드 열기 아이콘"| WD(["작업 상세 /project/id"]):::done
-    H -->|"More About Me"| AB(["소개 /about"]):::done
+    H -->|"More About Me · See My Career"| AB(["소개 /about"]):::done
     H -->|"See How It's Built"| CO(["제작 과정 /colophon"]):::done
+    H -->|"기술 글 카드"| PD(["글 상세 /blog/id"]):::done
+    H -->|"Read All Posts"| BL(["블로그 /blog"]):::done
     H -->|"GitHub"| EXT[/"외부 프로필 새 탭"/]:::api
     H -->|"연락"| C["연락하기"]:::step
 ```
 
-- 작업 목록 · 상세 · 소개 · 제작 과정은 다른 기획 문서에 있다. [work/](../work/README.md) · [about/](../about/README.md) · [colophon/](../colophon/README.md)
+- 작업 목록 · 상세 · 소개 · 제작 과정 · 블로그는 다른 기획 문서에 있다. [work/](../work/README.md) · [about/](../about/README.md) · [colophon/](../colophon/README.md) · [blog/](../blog/README.md)
 - 같은 페이지 안의 이동은 `scroll-behavior: smooth` 로 부드럽게 이동한다. 동작 줄이기면 바로 이동한다.(`src/style/global.css`)
 
 ## 2. 처음 들어옴
@@ -157,10 +159,10 @@ flowchart TD
             <span class="pf-hand">Hey, I'm ♛</span>
             <span class="pf-display">GUNI</span>
             <span class="pf-under"></span>
-            <b>Frontend Developer</b>
-            <span class="muted small">I build modern, scalable and delightful web experiences.</span>
-            <div class="pf-chips"><span class="pf-chip">+ Next.js</span><span class="pf-chip">+ React</span><span class="pf-chip">+ TypeScript</span><span class="pf-chip">+ Zustand</span><span class="muted small">... and more</span></div>
-            <div class="row rel"><span class="m abs">3</span><span class="btn pri">View My Projects →</span></div>
+            <b>Senior Frontend Developer</b>
+            <span class="muted small">웹디자인으로 시작해 20년 넘게 웹 서비스를 만들어 왔습니다. …</span>
+            <div class="pf-chips"><span class="pf-chip">+ React</span><span class="pf-chip">+ Next.js</span><span class="pf-chip">+ TypeScript</span><span class="pf-chip">+ Design System</span><span class="pf-chip">+ Architecture</span><span class="muted small">... and more</span></div>
+            <div class="row rel"><span class="m abs">3</span><span class="btn pri">View My Projects →</span><span class="btn">See My Career →</span></div>
             <span class="muted small">Scroll Down</span>
           </div>
           <div class="img-ph pf-hero-img rel"><span class="m abs">4</span><span class="mo abs">포인터 시차</span>캐릭터 일러스트 · 말풍선 · 왕관 · 번개 · 손글씨</div>
@@ -175,15 +177,31 @@ flowchart TD
             <div class="pf-card"><div class="img-ph">썸네일</div><div class="b"><span class="pf-chip">Dashboard</span><b>사내 통합 대시보드 ↗</b><span class="muted">Next.js · Recharts</span></div></div>
             <div class="pf-card"><div class="img-ph">썸네일</div><div class="b"><span class="pf-chip">Web App</span><b>아파트 관리 시스템 ↗</b><span class="muted">React · TypeScript</span></div></div>
           </div>
-          <div class="row rel"><span class="m abs">6</span><span class="pf-h">MY SKILLS</span><span class="sp"></span><span class="small">Tools I work with</span></div>
-          <div class="pf-tiles"><span class="pf-tile">Next.js</span><span class="pf-tile">React</span><span class="pf-tile">TS</span><span class="pf-tile">Zustand</span><span class="pf-tile">Tailwind</span><span class="pf-tile">Shadcn</span><span class="pf-tile">TanStack</span><span class="pf-tile">Git</span><span class="pf-tile">HTML</span><span class="pf-tile">CSS</span><span class="pf-tile">JS</span><span class="pf-tile">Vue 2</span><span class="pf-tile">Vuex</span><span class="pf-tile">Notion</span></div>
+        </div>
+      </div>
+
+      <div class="pf-sec rel"><span class="pf-lab">#stories</span><span class="m abs">11</span>
+        <div class="pf-panel pf-stack">
+          <div class="row"><span class="pf-h">ENGINEERING STORIES</span><span class="sp"></span><span class="small">Read All Posts →</span></div>
+          <span class="muted small">Problems I solved in real projects.</span>
+          <div class="pf-grid rel"><span class="mo abs">차례로 등장</span>
+            <div class="pf-card"><div class="b"><span class="muted small">날짜 · 출처</span><b>한글을 입력하면 maxLength 보다 1글자가 더 들어가는 문제</b><span class="muted">요약</span><span class="pf-chip">React</span></div></div>
+            <div class="pf-card"><div class="b"><span class="muted small">날짜 · 출처</span><b>웹과 앱이 전화번호를 같은 규칙으로 표시하게 맞추기</b><span class="muted">요약</span><span class="pf-chip">React Hook Form</span></div></div>
+          </div>
         </div>
       </div>
 
       <div class="pf-sec rel"><span class="pf-lab">#about</span><span class="m abs">7</span>
         <div class="pf-split">
           <div class="pf-stack"><span class="pf-h">ABOUT ME</span><span class="muted small">안녕하세요! 프론트엔드 개발자 GUNI입니다. …</span><span class="btn">More About Me →</span></div>
-          <div class="pf-stats rel"><span class="mo abs">숫자 세기</span><div><b>40+</b>Years Old</div><div><b>20+</b>Projects</div><div><b>7+</b>Years of Experience</div></div>
+          <div class="pf-stats rel"><span class="mo abs">숫자 세기</span><div><b>20+</b>Years in Web</div><div><b>100+</b>Projects</div><div><b>2</b>Design Systems</div></div>
+        </div>
+      </div>
+
+      <div class="pf-sec rel"><span class="pf-lab">#skills</span>
+        <div class="pf-panel pf-stack">
+          <div class="row rel"><span class="m abs">6</span><span class="pf-h">MY SKILLS</span><span class="sp"></span><span class="small">Tools I work with</span></div>
+          <div class="pf-tiles"><span class="pf-tile">Next.js</span><span class="pf-tile">React</span><span class="pf-tile">TS</span><span class="pf-tile">Zustand</span><span class="pf-tile">Tailwind</span><span class="pf-tile">Shadcn</span><span class="pf-tile">TanStack</span><span class="pf-tile">Git</span><span class="pf-tile">HTML</span><span class="pf-tile">CSS</span><span class="pf-tile">JS</span><span class="pf-tile">Vue 2</span><span class="pf-tile">Vuex</span><span class="pf-tile">Notion</span></div>
         </div>
       </div>
 
@@ -206,14 +224,15 @@ flowchart TD
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>Header</b> <code>widgets/header</code><p>메뉴 3개(Home · Projects · About)는 각 페이지로 간다. 지금 있는 페이지의 메뉴에 밑줄. Contact 버튼 → <code>#contact</code>. 그 오른쪽의 테마 버튼(<b>ThemeToggle</b> <code>shared/ui/themeToggle</code>)으로 다크와 라이트를 바꾼다. 테마 버튼 오른쪽의 자물쇠 버튼 → <code>/admin</code>. 처음 방문은 다크이고, 정책은 README 「테마」</p></div></li>
       <li><span class="m">2</span><div><b>Hero</b> <code>features/hero</code><p>이름은 <code>h1</code>. 등장 연출은 <a href="#s04">S-04</a>, 값은 README 「모션」 표</p></div></li>
-      <li><span class="m">3</span><div><b>Button</b> <code>shared/ui/button</code><p>View My Projects → <code>#projects</code>. 이력서 버튼은 두지 않는다</p></div></li>
+      <li><span class="m">3</span><div><b>Button</b> <code>shared/ui/button</code><p>View My Projects → <code>#projects</code>. See My Career → <code>/about#experience</code>. 이력서 버튼은 두지 않는다</p></div></li>
       <li><span class="m">4</span><div><b>HeroVisual</b><p>캐릭터는 처음 화면 이미지라 미리 불러온다(<code>loading="eager"</code>). 손글씨는 <code>aria-hidden</code>. 낙서는 포인터 반대쪽으로 밀린다</p></div></li>
-      <li><span class="m">5</span><div><b>FeaturedProjects · ProjectCard</b><p>카드는 <code>content/projects.ts</code> 순서. 카드 어디를 눌러도 <code>/project/&lt;slug&gt;</code>. View All Projects → <code>/project</code></p></div></li>
-      <li><span class="m">6</span><div><b>Skills</b><p>타일 14개. hover 때 아이콘이 흔들린다</p></div></li>
-      <li><span class="m">7</span><div><b>About</b><p>숫자 3개는 원본 값이고 나중에 바꾼다. More About Me → <code>/about</code></p></div></li>
+      <li><span class="m">5</span><div><b>FeaturedProjects · ProjectCard</b><p>홈 노출을 켠 작업만 관리 화면의 순서대로 놓는다. 카드 어디를 눌러도 <code>/project/&lt;id&gt;</code>. View All Projects → <code>/project</code>. 이 패널에는 대표 작업만 둔다</p></div></li>
+      <li><span class="m">6</span><div><b>Skills</b><p>소개 다음의 패널에 따로 둔다(README 요구사항 18). 타일 14개. hover 때 아이콘이 흔들린다</p></div></li>
+      <li><span class="m">7</span><div><b>About</b><p>문장과 숫자 3개는 관리 화면의 소개에서 바꾼다. More About Me → <code>/about</code></p></div></li>
       <li><span class="m">8</span><div><b>Contact</b><p>버튼은 Get in Touch 1개 → <code>mailto:</code>. 마우스 오버 · 초점 때 문구가 메일 주소로 바뀐다.</p></div></li>
       <li><span class="m">9</span><div><b>Footer</b> <code>widgets/footer</code><p>GitHub 는 프로필 주소로 새 탭. 메뉴는 Home · Projects · About · Contact</p></div></li>
       <li><span class="m">10</span><div><b>ColophonTeaser</b> <code>features/colophon</code><p>소개와 연락 사이에 둔다. 4단계와 역할은 콜로폰 페이지의 「과정 한눈에」 와 같은 값이고 누를 수 없다. See How It's Built → <code>/colophon</code>. 4단계는 화면에 처음 들어올 때 왼쪽부터 하나씩 나타난다. 값은 README 「모션」 표. 버튼은 <code>shared/ui/button</code>. 정책은 README 「제작 과정 섹션」</p></div></li>
+      <li><span class="m">11</span><div><b>FeaturedPosts (제안)</b> <code>features/featuredPosts</code><p>홈 노출을 켠 글만 최근 글부터 놓는다. 카드 어디를 눌러도 <code>/blog/&lt;id&gt;</code>. Read All Posts → <code>/blog</code>. 넓은 화면 2열, 좁은 화면 1열. 정책은 README 「기술 글 섹션」</p></div></li>
     </ol></aside>
   </div>
 </section>
@@ -249,6 +268,9 @@ flowchart TD
       <div class="pf-sec rel"><span class="pf-lab">#projects</span><span class="m abs">3</span>
         <div class="pf-stack"><div class="pf-card"><div class="img-ph">썸네일</div><div class="b"><b>작업 이름</b></div></div><span class="muted small">카드가 한 열로 쌓인다</span></div>
       </div>
+      <div class="pf-sec rel"><span class="pf-lab">#stories</span><span class="m abs">5</span>
+        <div class="pf-stack"><span class="pf-h">ENGINEERING STORIES</span><div class="pf-card"><div class="b"><b>글 제목</b><span class="muted">요약</span></div></div><span class="muted small">카드가 한 열로 쌓인다</span></div>
+      </div>
       <div class="pf-sec rel"><span class="pf-lab">#colophon</span><span class="m abs">4</span>
         <div class="pf-stack"><span class="pf-h">HOW THIS SITE IS BUILT</span><span class="pf-chip">1 콘셉트 정하기 · 나</span><span class="pf-chip">2 참고 이미지 전달하기 · 나</span><span class="pf-chip">3 시안 만들기 · GPT</span><span class="pf-chip">4 구현하기 · Claude</span><span class="btn">See How It's Built →</span></div>
       </div>
@@ -256,8 +278,9 @@ flowchart TD
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>헤더</b><p>768px 미만에서는 로고와 테마 버튼 · 관리 버튼 · 메뉴 버튼만 한 줄에 둔다. 메뉴 버튼 → <a href="#p01">P-01</a></p></div></li>
       <li><span class="m">2</span><div><b>히어로</b><p>캐릭터가 글 아래로 내려간다</p></div></li>
-      <li><span class="m">3</span><div><b>작업 · 기술</b><p>카드는 한 열, 기술 타일은 세 열</p></div></li>
-      <li><span class="m">4</span><div><b>제작 과정</b><p>4단계가 위에서 아래로 쌓인다. 소개와 연락 사이에 있고, 그 사이의 섹션은 그리지 않았다</p></div></li>
+      <li><span class="m">3</span><div><b>작업 · 기술</b><p>카드는 한 열, 기술 타일은 세 열. 기술은 소개 다음에 있고 그리지 않았다</p></div></li>
+      <li><span class="m">4</span><div><b>제작 과정</b><p>단계가 위에서 아래로 쌓인다. 기술과 연락 사이에 있고, 그 사이의 섹션은 그리지 않았다</p></div></li>
+      <li><span class="m">5</span><div><b>기술 글</b><p>대표 작업 다음에 있다. 카드가 한 열로 쌓인다. 누르면 <code>/blog/&lt;id&gt;</code></p></div></li>
     </ol></aside>
   </div>
 </section>

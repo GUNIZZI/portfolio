@@ -16,13 +16,15 @@ flowchart TD
     ST -.->|"맨 위로"| H
     H -->|"View All Projects"| WL(["작업 목록 /project"]):::done
     H -->|"카드 열기 아이콘"| WD(["작업 상세 /project/id"]):::done
-    H -->|"More About Me"| AB(["소개 /about"]):::done
+    H -->|"More About Me · See My Career"| AB(["소개 /about"]):::done
     H -->|"See How It's Built"| CO(["제작 과정 /colophon"]):::done
+    H -->|"기술 글 카드"| PD(["글 상세 /blog/id"]):::done
+    H -->|"Read All Posts"| BL(["블로그 /blog"]):::done
     H -->|"GitHub"| EXT[/"외부 프로필 새 탭"/]:::api
     H -->|"연락"| C["연락하기"]:::step
 ```
 
-- 작업 목록 · 상세 · 소개 · 제작 과정은 다른 기획 문서에 있다. [work/](../work/README.md) · [about/](../about/README.md) · [colophon/](../colophon/README.md)
+- 작업 목록 · 상세 · 소개 · 제작 과정 · 블로그는 다른 기획 문서에 있다. [work/](../work/README.md) · [about/](../about/README.md) · [colophon/](../colophon/README.md) · [blog/](../blog/README.md)
 - 같은 페이지 안의 이동은 `scroll-behavior: smooth` 로 부드럽게 이동한다. 동작 줄이기면 바로 이동한다.(`src/style/global.css`)
 
 ## 2. 처음 들어옴
