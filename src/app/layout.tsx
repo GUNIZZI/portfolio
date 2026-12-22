@@ -9,7 +9,7 @@ import { SITE, SITE_URL } from '@/config/site';
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: { default: SITE.title, template: `%s — ${SITE.name}` },
-    description: SITE.description,
+    description: SITE.metaDescription,
     // './' 는 지금 페이지의 경로로 풀린다. 쿼리스트링이 붙은 주소도 같은 페이지로 묶인다
     alternates: { canonical: './' },
     openGraph: { type: 'website', locale: SITE.locale, siteName: SITE.name, url: './' },

@@ -2,9 +2,14 @@
 export const SITE = {
     name: 'GUNI',
     role: 'Senior Frontend Developer',
-    title: 'GUNI — Senior Frontend Developer',
+    /** 브라우저 탭과 검색 결과의 제목. 화면에는 표시하지 않는다 */
+    title: 'GUNI — 프론트엔드 개발자 포트폴리오 · Frontend Developer Portfolio',
+    /** 히어로와 공유 이미지에 표시하는 소개 문구 */
     description:
         '웹디자인으로 시작해 20년 넘게 웹 서비스를 만들어 왔습니다. 복잡한 업무를 쓰기 쉬운 화면으로 만들고, 팀이 오래 유지할 수 있는 프론트엔드 구조를 설계합니다.',
+    /** 검색 결과의 제목 아래에 나오는 설명. 검색어를 앞에 둔다. 화면에는 표시하지 않는다 */
+    metaDescription:
+        '프론트엔드 개발자 GUNI의 포트폴리오입니다. 웹디자인으로 시작해 20년 넘게 웹 서비스를 만들어 왔고, 복잡한 업무를 쓰기 쉬운 화면으로 만드는 프론트엔드 구조를 설계합니다.',
     email: 'h2dlhs@naver.com',
     locale: 'ko_KR',
 } as const;

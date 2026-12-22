@@ -1,3 +1,5 @@
+import type { Metadata, ResolvingMetadata } from 'next';
+
 import JsonLd from '@/_app/JsonLd';
 import { Backdrop } from '@/widgets/backdrop';
 import { Contact } from '@/widgets/contact';
@@ -15,6 +17,23 @@ import { getFeaturedProjectList } from '@/entities/project/services/project.serv
 import ErrorBoundary from '@/shared/ui/errorBoundary/ErrorBoundary';
 import Panel from '@/shared/ui/panel/Panel';
 import { SITE, SITE_URL, SOCIAL_LINKS } from '@/config/site';
+
+/**
+ * 홈의 대표 주소를 '/' 로 고정한다.
+ * 루트 레이아웃의 './' 는 홈에서 '/index' 로 풀려 canonical 과 og:url 이 sitemap 의 주소와 어긋난다.
+ * openGraph 는 통째로 덮이므로 루트 레이아웃의 값(공유 이미지 포함)을 이어받고 주소만 바꾼다
+ */
+export async function generateMetadata(
+    _props: unknown,
+    parent: ResolvingMetadata,
+): Promise<Metadata> {
+    const { openGraph } = await parent;
+
+    return {
+        alternates: { canonical: '/' },
+        openGraph: { ...openGraph, url: '/' },
+    };
+}
 
 /** 사이트의 주인을 알리는 구조화 데이터. 외부 프로필은 http 로 시작하는 링크만 넣는다 */
 const PERSON_JSON_LD = {
