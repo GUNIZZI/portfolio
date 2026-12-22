@@ -11,11 +11,13 @@ flowchart TD
     A -->|"스크롤"| TL["경력 타임라인"]:::step
     A -->|"연락"| C(["메일 앱"]):::done
     A -->|"헤더 · 푸터 메뉴"| HS(["홈 · 작업 페이지"]):::done
+    A -->|"기술 섹션의 See What I Use"| US(["사용 도구 /uses"]):::done
     A -.->|"로고"| HOME
 ```
 
 - 연락의 흐름은 홈과 같다.([home/userflow.md](../home/userflow.md) 4절)
 - 헤더의 About 이 이 페이지다. 홈의 More About Me 로도 들어온다.
+- 사용 도구 페이지로 가는 곳은 기술 섹션의 버튼 하나다.([uses/](../uses/README.md))
 
 ## 2. 경력 보기
 

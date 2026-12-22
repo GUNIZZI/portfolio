@@ -17,6 +17,7 @@ Kozipsa(`admin-next/apps/kozipsa/docs/plan/`)의 기획 체계를 가져왔다.(
 | 작업 목록 · 상세 (`/project`) | [work/](./work/README.md)           |
 | 소개 (`/about`)               | [about/](./about/README.md)         |
 | 제작 과정 (`/colophon`)       | [colophon/](./colophon/README.md)   |
+| 사용 도구 (`/uses`)           | [uses/](./uses/README.md)           |
 | 방명록 (`/guestbook`)         | [guestbook/](./guestbook/README.md) |
 | 블로그 목록 · 상세 (`/blog`)  | [blog/](./blog/README.md)           |
 | 댓글 (글 상세 · 작업 상세)    | [comment/](./comment/README.md)     |

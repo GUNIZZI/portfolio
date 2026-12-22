@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>사용 도구 와이어프레임</title>
+<link rel="stylesheet" href="../wireframe.css" />
+</head>
+<body>
+<header class="top">
+  <nav aria-label="화면 바로가기">
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 사용 도구</a><a href="#s02">S-02 모바일 배치</a>
+  </nav>
+</header>
+<main>
+
+<div class="intro">
+  <h1>사용 도구 (/uses)</h1>
+  <p>사용 도구 페이지는 머리와 묶음 3개, 연락 섹션으로 구성한다. 정책과 모션 값은 README.md에, 사용자 흐름은 userflow.md에 정리했다. 공개 사이트의 (site) 레이아웃과 홈과 같은 헤더를 사용한다.</p>
+  <p>도구의 이름과 한 줄 설명은 임시 값이다. 대괄호로 적은 곳은 사용자가 채운다.</p>
+  <div class="legend">
+    <span><span class="m">1</span> 설명 번호</span>
+    <span class="mo">모션</span>
+  </div>
+  <div class="spec-block">
+    <h4>화면 목록</h4>
+    <div class="spec-tw"><table class="spec-t">
+      <thead><tr><th>ID</th><th>화면</th><th>형태</th><th>라우트</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#s01">S-01</a></td><td>사용 도구</td><td>페이지</td><td><code>/uses</code></td></tr>
+        <tr><td><a href="#s02">S-02</a></td><td>모바일 배치</td><td>S-01 의 390px 상태</td><td><code>/uses</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ 와 src/features/ 에 있는 것만 적었다. 없는 것은 (제안) 을 붙였다.</p>
+  </div>
+</div>
+
+<!-- userflow:start -->
+<!-- scripts/build-plan-index.js 가 userflow.md 에서 넣은 구간이다. 손으로 고치지 않는다 -->
+<section class="flow" id="flow">
+  <div class="screen-h"><h2>유저 플로우</h2><span class="route">userflow.md</span></div>
+  <div class="flow-body">유저 플로우를 불러오는 중이다.</div>
+</section>
+<script type="text/markdown" id="userflow-src">
+# 사용 도구 — 유저 플로우
+
+[README.md](./README.md) 의 정책을 기준으로 방문자가 사용 도구 페이지를 탐색하는 순서를 정리했다.
+화면 ID(`S-01` 등)는 [wireframe.html](./wireframe.html) 의 ID 와 같다.
+
+## 1. 전체 흐름
+
+```mermaid
+flowchart TD
+    AB["소개의 기술 섹션 · See What I Use"]:::step --> U["S-01 사용 도구"]:::screen
+    URL["주소를 직접 입력 · 검색 결과"]:::step --> U
+    U -->|"Get in Touch"| MAIL[/"메일 앱"/]:::api
+    U -->|"헤더 · 푸터 메뉴"| P(["다른 페이지"]):::done
+    U -.->|"로고"| HOME(["홈"]):::done
+```
+
+- 들어오는 곳은 소개 페이지의 기술 섹션 한 곳이다. 헤더 · 푸터 메뉴에는 이 페이지가 없다.([README.md](./README.md) 「페이지의 틀」 · 「들어오는 곳」)
+- 연락의 흐름은 홈과 같다.([home/userflow.md](../home/userflow.md) 4절)
+- 항목은 누를 수 없다. 이 페이지에서 나가는 길은 헤더 · 푸터 · 연락 섹션이다.
+
+## 2. 도구 보기
+
+```mermaid
+flowchart TD
+    U["S-01 사용 도구"]:::screen --> I["머리 · 제목과 한 줄 소개"]:::step
+    I --> G["장비"]:::step
+    G --> A["개발 앱"]:::step
+    A --> AI["AI 도구"]:::step
+    AI --> C["연락 섹션"]:::step
+```
+
+- 세 묶음을 위에서 아래로 읽는 흐름 하나다. 방문자가 고르는 갈래가 없다.
+- 묶음의 순서는 장비 · 개발 앱 · AI 도구다.([README.md](./README.md) 「구성」)
+- 좁은 화면의 배치는 [wireframe.html](./wireframe.html) 의 S-02 에, 동작 줄이기에서 보일 상태는 [README.md](./README.md) 「모션」 표에 있다.
+</script>
+<script src="../userflow.js"></script>
+<!-- userflow:end -->
+
+<!-- ============ S-01 사용 도구 ============ -->
+<section class="screen" id="s01">
+  <div class="screen-h"><span class="id">S-01</span><h2>사용 도구</h2><span class="route">/uses</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <span class="vp">데스크톱 1280</span>
+      <div class="pf-sec rel"><span class="pf-lab">head</span><span class="m abs">1</span><span class="mo abs">밑줄 그려짐</span>
+        <div class="pf-stack"><span class="pf-h">WHAT I USE</span><span class="pf-under"></span><span class="muted small">매일 쓰는 장비와 앱, AI 도구를 모았습니다.</span></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">#gear</span><span class="m abs">2</span><span class="mo abs">밑줄 그려짐 · 항목 차례로 올라옴</span>
+        <div class="pf-split">
+          <div class="pf-stack"><span class="pf-h">GEAR</span><span class="pf-under"></span></div>
+          <div class="pf-stack">
+            <div class="pf-stack rel"><span class="m abs r">5</span><b>[노트북 이름]</b><span class="muted small">노트북</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+            <div class="pf-stack"><b>[모니터 이름]</b><span class="muted small">모니터</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">#apps</span><span class="m abs">3</span><span class="mo abs">밑줄 그려짐 · 항목 차례로 올라옴</span>
+        <div class="pf-split">
+          <div class="pf-stack"><span class="pf-h">DEV APPS</span><span class="pf-under"></span></div>
+          <div class="pf-stack">
+            <div class="pf-stack"><b>[편집기 이름]</b><span class="muted small">편집기</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+            <div class="pf-stack"><b>[터미널 이름]</b><span class="muted small">터미널</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">#ai</span><span class="m abs">4</span><span class="mo abs">밑줄 그려짐 · 항목 차례로 올라옴</span>
+        <div class="pf-split">
+          <div class="pf-stack"><span class="pf-h">AI TOOLS</span><span class="pf-under"></span></div>
+          <div class="pf-stack">
+            <div class="pf-stack"><b>Claude Code</b><span class="muted small">코딩 에이전트</span><span class="small">기능 구현과 문서 작성을 맡깁니다.</span></div>
+            <div class="pf-stack"><b>Codex</b><span class="muted small">코딩 에이전트</span><span class="small">기획과 문장, 구현 방식을 교차 검증받습니다.</span></div>
+            <div class="pf-stack"><b>Orca</b><span class="muted small">에이전트 IDE</span><span class="small">여러 에이전트에 작업을 나눠 맡깁니다.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pf-sec"><span class="pf-lab">#contact</span><span class="muted small">홈과 같다</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>머리</b> UsesIntro (제안) <code>features/uses</code><p>페이지 제목 「WHAT I USE」 와 한 줄 소개를 왼쪽 정렬로 둔다. 제목 아래의 밑줄은 보라색이다. 캐릭터 그림은 넣지 않는다. 한 줄 소개는 임시 문구다</p></div></li>
+      <li><span class="m">2</span><div><b>장비</b> UseGroup (제안) <code>features/uses</code><p>섹션 id 는 <code>gear</code>. 패널이 없는 2열이다. 왼쪽 열에 묶음 제목과 라임색 밑줄, 오른쪽 열에 항목 목록을 둔다. 목록은 <code>ul</code> 이고 상수에 적은 순서대로 그린다. 항목이 없으면 제목도 그리지 않는다. 열의 폭 비율은 이 그림이 아니라 아래 표를 따른다</p></div></li>
+      <li><span class="m">3</span><div><b>개발 앱</b> UseGroup (제안)<p>섹션 id 는 <code>apps</code>. 장비와 같은 컴포넌트에 제목과 항목만 다르게 넘긴다</p></div></li>
+      <li><span class="m">4</span><div><b>AI 도구</b> UseGroup (제안)<p>섹션 id 는 <code>ai</code>. 장비와 같은 컴포넌트다. Claude Code · Codex 는 제작 과정 페이지에도 있다</p></div></li>
+      <li><span class="m">5</span><div><b>항목</b> UseItem (제안) <code>features/uses</code><p>글자 3줄이다. 이름 · 종류 · 한 줄 설명 순서다. 항목 사이에 가는 구분선을 두고 마지막 항목 아래에는 두지 않는다. 구분선은 이 그림에 그리지 않았다. 칩 · 그림 · 링크가 없고 누를 수 없다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>요소 · 토큰 · 컴포넌트</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>요소</th><th>태그</th><th>컴포넌트</th><th>유틸리티</th></tr></thead>
+        <tbody>
+          <tr><td>머리 섹션</td><td><code>section</code></td><td>—</td><td><code>mx-auto flex max-w-page flex-col gap-6 px-gutter pt-10</code></td></tr>
+          <tr><td>페이지 제목</td><td><code>h1</code></td><td><code>MarkerHeading</code> <code>as="h1"</code></td><td><code>className="text-hero-sub"</code>. 폰트 <code>font-marker</code> 는 컴포넌트가 준다</td></tr>
+          <tr><td>페이지 제목의 밑줄</td><td>—</td><td><code>MarkerHeading</code> <code>underline="brand"</code></td><td><code>underlineClassName="w-60 md:w-80"</code></td></tr>
+          <tr><td>한 줄 소개</td><td><code>p</code></td><td>—</td><td><code>text-lead leading-relaxed text-foreground</code></td></tr>
+          <tr><td>묶음 섹션(열의 폭 · 간격)</td><td><code>section</code></td><td>—</td><td><code>mx-auto mt-16 grid max-w-page scroll-mt-header gap-x-10 gap-y-6 px-gutter lg:grid-cols-[260px_minmax(0,1fr)]</code></td></tr>
+          <tr><td>묶음 제목</td><td><code>h2</code></td><td><code>MarkerHeading</code></td><td>컴포넌트의 기본값(<code>font-marker text-section</code>)</td></tr>
+          <tr><td>묶음 제목의 밑줄</td><td>—</td><td><code>MarkerHeading</code> <code>underline="primary"</code></td><td>컴포넌트의 기본값(<code>w-42.5</code>)</td></tr>
+          <tr><td>항목 목록</td><td><code>ul</code></td><td>—</td><td><code>flex min-w-0 flex-col</code></td></tr>
+          <tr><td>항목</td><td><code>li</code></td><td>UseItem (제안)</td><td><code>flex flex-col gap-1.5 py-6 first:pt-0 last:pb-0</code></td></tr>
+          <tr><td>구분선</td><td>—</td><td>쓰지 않는다. 항목의 아래 테두리다</td><td><code>border-b border-line last:border-b-0</code></td></tr>
+          <tr><td>이름</td><td><code>h3</code></td><td>—</td><td><code>text-lead leading-snug font-bold text-strong md:text-stat</code></td></tr>
+          <tr><td>종류</td><td><code>p</code></td><td>—</td><td><code>text-body text-muted-foreground</code></td></tr>
+          <tr><td>한 줄 설명</td><td><code>p</code></td><td>—</td><td><code>text-body leading-relaxed text-foreground</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">근거가 되는 코드: 머리는 src/features/colophon/ui/Colophon.tsx 의 머리, 큰 페이지 제목은 src/features/projectExplorer/ui/ProjectExplorer.tsx, 묶음 섹션은 src/features/colophon/ui/ColophonSection.tsx, 구분선은 src/features/experienceTimeline/ui/ExperienceTimeline.tsx, 이름의 크기는 src/features/postExplorer/ui/PostRow.tsx 다. 새 토큰과 새 공통 컴포넌트는 없다.</p>
+    </div>
+    <div class="spec-block">
+      <h4>모션</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>요소</th><th>계기</th><th>연출</th><th>토큰</th><th>동작 줄이기</th></tr></thead>
+        <tbody>
+          <tr><td>섹션 제목 밑줄</td><td>화면에 처음 들어옴</td><td>선으로 그려진다</td><td><code>DURATION.slow</code> · <code>EASE.enter</code></td><td>다 그려진 상태</td></tr>
+          <tr><td>항목</td><td>화면에 처음 들어옴</td><td>아래에서 차례로 올라온다(한 번만)</td><td><code>DURATION.base</code> · <code>STAGGER.base</code></td><td>보이는 상태</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">배경에는 이 페이지의 낙서(UsesDoodles (제안), features/usesDoodles)를 소개 페이지처럼 적게 둔다. 작은 장식 몇 개와 화면 양옆의 붓 자국이다. 배경의 모션은 홈의 표에 있다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-02 모바일 배치 ============ -->
+<section class="screen" id="s02">
+  <div class="screen-h"><span class="id">S-02</span><h2>모바일 배치</h2><span class="route">/uses · 390px</span></div>
+  <div class="wrap">
+    <div class="frame phone">
+      <span class="vp">모바일 390</span>
+      <div class="pf-sec"><span class="pf-lab">head</span><span class="muted small">데스크톱과 같다</span></div>
+      <div class="pf-sec rel"><span class="pf-lab">#gear</span><span class="m abs">1</span>
+        <div class="pf-stack">
+          <div class="pf-stack"><span class="pf-h">GEAR</span><span class="pf-under"></span></div>
+          <div class="pf-stack"><b>[노트북 이름]</b><span class="muted small">노트북</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+          <div class="pf-stack"><b>[모니터 이름]</b><span class="muted small">모니터</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
+        </div>
+      </div>
+      <div class="pf-sec"><span class="pf-lab">#apps · #ai</span><span class="muted small">장비와 같이 한 열이다</span></div>
+      <div class="pf-sec"><span class="pf-lab">#contact</span><span class="muted small">홈과 같다</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>묶음</b><p><code>lg</code> 미만에서 묶음이 한 열이 된다. 묶음 제목과 밑줄이 위, 항목 목록이 아래다. 사이의 간격은 <code>gap-y-6</code> 이다. 항목의 3줄과 구분선, 묶음의 순서는 데스크톱과 같다. 헤더는 홈의 모바일 헤더와 같다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
