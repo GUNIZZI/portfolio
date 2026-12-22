@@ -11,6 +11,7 @@ import LayerDiagram from './LayerDiagram';
 import ProcessSteps from './ProcessSteps';
 import RoleBadge from './RoleBadge';
 
+const COLLABORATION_TOOLS = new Set(['Claude Code', 'GPT', 'Codex']);
 const CARD_CLASS = 'rounded-card border border-border-card bg-card';
 
 interface OwnProps {
@@ -234,16 +235,33 @@ export default function Colophon({ data }: OwnProps) {
                 underline="primary"
             >
                 <div className="flex flex-col gap-8">
-                    <ul className="flex flex-wrap gap-1.5">
-                        {stack.techs.map((tech) => (
-                            <li
-                                key={tech}
-                                className="rounded-md bg-chip px-3 py-1.5 text-caption text-foreground"
-                            >
-                                {tech}
-                            </li>
-                        ))}
-                    </ul>
+                    {[
+                        {
+                            label: '개발 기술',
+                            items: stack.techs.filter((tech) => !COLLABORATION_TOOLS.has(tech)),
+                        },
+                        {
+                            label: 'AI 협업 도구',
+                            items: stack.techs.filter((tech) => COLLABORATION_TOOLS.has(tech)),
+                        },
+                    ].map(
+                        ({ label, items }) =>
+                            items.length > 0 && (
+                                <div key={label} className="flex flex-col gap-2">
+                                    <h3 className="font-semibold">{label}</h3>
+                                    <ul className="flex flex-wrap gap-1.5">
+                                        {items.map((tech) => (
+                                            <li
+                                                key={tech}
+                                                className="rounded-md bg-chip px-3 py-1.5 text-caption text-foreground"
+                                            >
+                                                {tech}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ),
+                    )}
                     <Panel className="p-[clamp(20px,5vw,48px)]">
                         <div className="mx-auto max-w-2xl">
                             <LayerDiagram />

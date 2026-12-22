@@ -76,7 +76,12 @@ describe('제작 과정 폼의 검증', () => {
         await userEvent.click(screen.getByRole('button', { name: '단계 추가' }));
         expect(screen.getByRole('button', { name: '전체 과정 저장' })).toBeDisabled();
 
-        await userEvent.type(screen.getByRole('textbox', { name: '5단계 이름' }), '배포한다');
+        await userEvent.type(
+            screen.getByRole('textbox', {
+                name: `${COLOPHON_DEFAULT_CONTENT.process.items.length + 1}단계 이름`,
+            }),
+            '배포한다',
+        );
         await userEvent.click(screen.getByRole('button', { name: '전체 과정 저장' }));
 
         expect(saveColophonSectionAction).toHaveBeenCalledExactlyOnceWith('process', {
@@ -94,9 +99,9 @@ describe('제작 과정 폼의 검증', () => {
         await userEvent.click(screen.getByRole('button', { name: '3단계 위로' }));
         await userEvent.click(screen.getByRole('button', { name: '전체 과정 저장' }));
 
-        const [concept, , design, develop] = COLOPHON_DEFAULT_CONTENT.process.items;
+        const [first, , third, fourth, ...rest] = COLOPHON_DEFAULT_CONTENT.process.items;
         expect(saveColophonSectionAction).toHaveBeenCalledExactlyOnceWith('process', {
-            items: [concept, develop, design],
+            items: [first, fourth, third, ...rest],
         });
     });
 

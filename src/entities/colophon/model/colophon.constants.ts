@@ -110,24 +110,49 @@ const REPOSITORY_TREE_URL = `${REPOSITORY_URL}/tree/main`;
  */
 export const COLOPHON_DEFAULT_CONTENT = {
     head: {
-        summary: '사이트의 콘셉트는 제가 정했고, GPT가 디자인을, Claude가 개발을 맡았습니다.',
+        summary:
+            'Claude Code와 함께 사이트를 만들면서 반복 작업을 자동화하고 프로젝트 규칙을 문서로 정리했습니다. 코드와 화면은 제가 직접 검토했습니다. 문서는 GPT의 검토 의견을 원문과 대조해 다듬었습니다.',
         stats: [
-            { label: '시작한 날', value: '2026.11.12' },
-            { label: '커밋', value: '126개' },
-            { label: '테스트', value: '398개' },
+            { label: '작업 시작일', value: '2026.11.12' },
+            { label: '커밋', value: '173개' },
+            { label: '테스트', value: '540개' },
         ],
-        statsDate: '2026.12.08',
+        statsDate: '2026.12.22',
     },
     process: {
         items: [
-            { title: '콘셉트 정하기', role: COLOPHON_ROLE.ME, sectionId: COLOPHON_SECTION.DESIGN },
             {
-                title: '참고 이미지 전달하기',
+                title: '기획과 방향 설정',
                 role: COLOPHON_ROLE.ME,
                 sectionId: COLOPHON_SECTION.DESIGN,
             },
-            { title: '시안 만들기', role: COLOPHON_ROLE.GPT, sectionId: COLOPHON_SECTION.DESIGN },
-            { title: '구현하기', role: COLOPHON_ROLE.CLAUDE, sectionId: COLOPHON_SECTION.DEVELOP },
+            {
+                title: '디자인 시안 만들기',
+                role: COLOPHON_ROLE.GPT,
+                sectionId: COLOPHON_SECTION.DESIGN,
+            },
+            {
+                title: '구조와 규칙 설계',
+                role: COLOPHON_ROLE.ME,
+                sectionId: COLOPHON_SECTION.DEVELOP,
+            },
+            {
+                title: 'AI 개발 환경 구축',
+                role: COLOPHON_ROLE.ME,
+                sectionId: COLOPHON_SECTION.GUARDS,
+            },
+            { title: '기능 구현', role: COLOPHON_ROLE.CLAUDE, sectionId: COLOPHON_SECTION.DEVELOP },
+            {
+                title: '문서 교차 검토',
+                role: COLOPHON_ROLE.GPT,
+                sectionId: COLOPHON_SECTION.GUARDS,
+            },
+            {
+                title: '코드 검토와 품질 검증',
+                role: COLOPHON_ROLE.ME,
+                sectionId: COLOPHON_SECTION.HUMAN,
+            },
+            { title: '배포와 운영', role: COLOPHON_ROLE.ME, sectionId: COLOPHON_SECTION.STACK },
         ],
     },
     design: {
@@ -211,9 +236,9 @@ export const COLOPHON_DEFAULT_CONTENT = {
         items: [
             {
                 name: '규칙 문서',
-                count: 'CLAUDE.md 와 9개',
+                count: '10개',
                 prevents: '사람과 Claude가 같은 프로젝트 규칙을 참고하는지',
-                example: 'CLAUDE.md와 규칙 문서 9개를 함께 참고합니다.',
+                example: 'CLAUDE.md와 주제별 규칙 문서 10개를 함께 참고합니다.',
             },
             {
                 name: '훅',
@@ -241,6 +266,13 @@ export const COLOPHON_DEFAULT_CONTENT = {
                 prevents: '코드가 계층별 의존성 규칙을 따르는지',
                 example: 'entities에서 features를 가져오면 ESLint 오류가 발생합니다.',
             },
+            {
+                name: 'GPT 교차 검토',
+                count: '3개 분야',
+                prevents: '한국어 문법과 표현, 기획의 타당성, 구현 방식',
+                example:
+                    '문서와 와이어프레임을 GPT로 검토했습니다. 기획안과 코드도 언제 검토할지 절차를 정했습니다.',
+            },
         ],
     },
     human: {
@@ -256,6 +288,11 @@ export const COLOPHON_DEFAULT_CONTENT = {
                     '구현 계획과 작업 범위를 검토했습니다. 범위를 바꿔야 할 때는 변경 방향을 확인하고 승인했습니다.',
             },
             {
+                title: 'AI의 역할과 검토 범위 정하기',
+                description:
+                    'Claude가 작성한 문서를 GPT가 검토하도록 했습니다. GPT는 수정 의견만 제시하고, 어떤 의견을 반영할지는 제가 원문과 프로젝트 규칙을 확인한 뒤 결정했습니다.',
+            },
+            {
                 title: '화면 다듬기',
                 description:
                     '화면의 세부 요소는 직접 수정하거나, 원하는 방향을 구체적으로 설명해 수정을 요청했습니다.',
@@ -267,13 +304,19 @@ export const COLOPHON_DEFAULT_CONTENT = {
             'Next.js 16',
             'React 19',
             'TypeScript',
-            'Tailwind CSS 4',
+            'Tailwind CSS v4',
             'framer-motion',
             'GSAP',
             'Firebase',
-            'Claude SDK',
+            'Vercel Blob',
+            'Tiptap',
+            'Zod',
             'Vitest',
             'Playwright',
+            'Claude API',
+            'Claude Code',
+            'GPT',
+            'Codex',
         ],
         // 라이선스는 google/fonts 저장소에서 확인했다(2026-11-26). East Sea Dokdo 는 2026-12-02 에 확인했다
         fonts: [
