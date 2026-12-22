@@ -333,7 +333,7 @@ export function sanitizePostBody(body: string): string | null {
 /**
  * 요청의 Authorization 값이 등록 토큰과 같은가. 등록 API 가 글을 받기 전에 부른다.
  * 환경 변수 POST_API_TOKEN 이 없으면 모든 요청을 거절한다.
- * 걸린 시간으로 값을 짐작할 수 없게 견준다.(docs/plan/admin/posts/README.md 「등록 API」)
+ * 비교 시간으로 값을 추측하기 어렵도록 상수 시간 비교를 사용한다.(docs/plan/admin/posts/README.md 「등록 API」)
  * @param authorization - 요청의 Authorization 헤더. `Bearer <등록 토큰>`
  */
 export function isPostApiToken(authorization: string | null): boolean {

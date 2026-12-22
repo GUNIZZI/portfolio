@@ -19,8 +19,8 @@ interface OwnProps {
 }
 
 /**
- * 새로 고침 버튼. 간직한 값을 버리고 GA 에서 다시 받는다. 받는 동안에는 누른 것을 버린다.
- * 받지 못하면 간직하던 값을 그대로 두고 알린다. 결과는 토스트(role="status")로 알린다.
+ * 새로 고침을 누르면 GA 에서 데이터를 다시 불러온다. 요청이 끝날 때까지 추가 클릭은 무시한다.
+ * 요청이 실패하면 기존 캐시를 유지한다. 결과는 토스트(role="status")로 알린다.
  * (docs/plan/admin/dashboard/README.md 「갱신」 · 「받지 못했을 때」)
  */
 export default function RefreshButton({ days }: OwnProps) {

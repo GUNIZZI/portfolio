@@ -75,7 +75,7 @@ export function toWaitMinutes(since: number, windowMs: number, now: number): num
 }
 
 /**
- * 도배 기록으로 글을 더 받아도 되는지 보고, 받지 않으면 그 이유를 낸다.
+ * 작성 기록을 바탕으로 추가 작성이 가능한지 확인하고, 제한에 걸리면 그 이유를 반환한다.
  * 방문자가 스스로 풀 수 있는 이유를 먼저 본다
  * @param usage - 지금까지의 기록
  * @param messageHash - 남기려는 글의 해시

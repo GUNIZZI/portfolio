@@ -2,7 +2,7 @@ import { Caveat, East_Sea_Dokdo, Noto_Sans_KR, Permanent_Marker } from 'next/fon
 
 import { cn } from '@/shared/util/cn';
 
-// 서체 선택의 근거는 docs/design.md 2절이 갖는다
+// 서체 선택의 근거는 docs/design.md 2절에 정리했다
 const notoSansKr = Noto_Sans_KR({
     variable: '--font-noto-sans-kr',
     subsets: ['latin'],

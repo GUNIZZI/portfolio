@@ -19,7 +19,7 @@ export interface ModerationRequestData {
     /** 판정할 글. JSON 으로 바꿔 보낸다 */
     content: Record<string, string>;
     model: string;
-    /** 응답을 기다리는 시간(ms). 넘으면 던진다 */
+    /** 응답 대기 시간(ms). 이 시간을 초과하면 예외를 던진다 */
     timeoutMs: number;
     maxTokens: number;
 }

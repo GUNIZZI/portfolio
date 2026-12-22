@@ -27,7 +27,7 @@ type FontType = (typeof FONT)[keyof typeof FONT];
 
 /**
  * 구글 폰트에서 적을 글자만 담은 서체 파일을 받는다. 한글 서체 전체는 이미지 생성이 받을 수 있는 크기를 넘는다.
- * 같은 글자는 다시 받지 않게 캐시한다. 캐시에 담으려고 base64 글자로 돌려준다
+ * 같은 글자를 다시 요청하지 않도록 캐시한다. 캐시에 저장할 수 있도록 Base64 문자열로 반환한다
  */
 async function loadFontBase64(font: FontType, text: string): Promise<string> {
     'use cache';
@@ -46,7 +46,7 @@ async function loadFontBase64(font: FontType, text: string): Promise<string> {
     return Buffer.from(await response.arrayBuffer()).toString('base64');
 }
 
-/** 서체를 받지 못하면 빈 목록을 낸다. 이미지는 기본 서체로 그려진다 */
+/** 글꼴을 불러오지 못하면 빈 목록을 반환한다. 이미지는 기본 서체로 그려진다 */
 async function loadFontList(bodyText: string) {
     try {
         const [body, marker] = await Promise.all([

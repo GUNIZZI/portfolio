@@ -260,7 +260,7 @@ export async function getCommentCounts(targetType: CommentTarget): Promise<Recor
 }
 
 /**
- * 대상마다 댓글의 수와 그 가운데 관리자가 확인할 수. 관리 화면의 목록이 줄마다 보여 준다. 캐시하지 않는다
+ * 대상별 전체 댓글 수와 관리자가 확인해야 할 댓글 수를 관리 목록의 각 행에 표시한다. 캐시하지 않는다
  * @param targetType - 대상의 종류
  * @returns 대상의 id 가 키인 수. 댓글이 없는 대상은 싣지 않는다
  */

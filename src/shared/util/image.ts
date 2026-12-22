@@ -24,7 +24,7 @@ export const IMAGE_ERROR = {
     UPLOAD: '파일을 올리지 못했습니다. 다시 시도해 주세요.',
 } as const;
 
-/** 올린 파일. 대체 텍스트는 부르는 쪽이 따로 입력받는다 */
+/** 올린 파일. 대체 텍스트는 호출하는 쪽이 따로 입력받는다 */
 export interface UploadedImage {
     /** 이미지 저장소의 주소 */
     src: string;
@@ -61,7 +61,7 @@ export function toImageFileError(file: Pick<File, 'type' | 'size'>): string | nu
 }
 
 /**
- * 긴 변이 제한을 넘지 않게 줄인 크기를 낸다. 비율은 그대로다.(docs/plan/admin/README.md 요구사항 31)
+ * 원본 비율을 유지하면서 긴 변이 제한을 넘지 않도록 조정한 크기를 반환한다.(docs/plan/admin/README.md 요구사항 31)
  * @returns 줄인 가로 · 세로. 제한보다 작으면 원래 크기 그대로다
  */
 export function toResizedSize(width: number, height: number): { width: number; height: number } {

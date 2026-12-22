@@ -171,7 +171,7 @@ export const postRepository: PostRepository = {
     createImageUploadToken(request, body) {
         return handleUpload({
             request,
-            // 모양은 handleUpload 가 검사하고, 맞지 않으면 던진다
+            // handleUpload 가 요청 형식을 검사하고 형식이 잘못되면 예외를 던진다
             body: body as HandleUploadBody,
             onBeforeGenerateToken: () =>
                 Promise.resolve({

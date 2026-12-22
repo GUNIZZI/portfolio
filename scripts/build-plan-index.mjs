@@ -51,7 +51,7 @@ const parseTableRows = (lines) =>
                 .map((cell) => cell.trim()),
         );
 
-// 제목 줄 다음부터 다음 제목 전까지를 돌려준다
+// 제목 줄 다음부터 다음 제목 전까지를 반환한다
 const sectionLines = (markdown, heading) => {
     const lines = markdown.split('\n');
     const start = lines.findIndex((line) => line.replace(/^#+\s*(\d+\.\s*)?/, '') === heading);

@@ -9,7 +9,7 @@ interface OwnProps {
 
 /**
  * 블록 하나만 받지 못했을 때(S-03). 그 블록의 자리에만 그리고 나머지 블록은 그대로 둔다.
- * 받지 못한 값은 간직하지 않아, 화면을 다시 열면 그 블록만 다시 받는다.
+ * 조회에 실패한 결과는 캐시하지 않으므로 화면을 다시 열면 해당 블록만 다시 조회한다.
  */
 export default function BlockError({ retryHref }: OwnProps) {
     return (

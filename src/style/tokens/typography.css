@@ -1,5 +1,5 @@
 /*
- * 글자 토큰. 서체와 크기의 출처는 docs/design.md 2절이 갖는다.
+ * 글자 토큰. 서체와 크기의 출처는 docs/design.md 2절에 정리했다.
  * 서체 파일은 _app/fonts.ts 가 next/font 로 불러온다.
  */
 

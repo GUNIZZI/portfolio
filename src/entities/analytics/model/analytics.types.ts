@@ -131,7 +131,7 @@ export interface AnalyticsRealtimeData {
 
 export const ANALYTICS_REFRESH_STATUS = {
     REFRESHED: 'REFRESHED',
-    /** GA 에서 받지 못했다. 간직하던 값은 그대로다 */
+    /** GA 조회에 실패해 기존 캐시를 유지한다 */
     FAILED: 'FAILED',
 } as const;
 export type AnalyticsRefreshStatus =

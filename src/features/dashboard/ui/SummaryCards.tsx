@@ -55,7 +55,7 @@ function SummaryCard({ label, valueText, unit, change, days }: CardProps) {
     );
 }
 
-/** 받지 못하면 null 을 낸다. 화면은 이 블록만 오류로 그린다 */
+/** 조회에 실패하면 null 을 반환하고 이 블록에만 오류를 표시한다 */
 async function loadSummary(days: AnalyticsPeriodDays): Promise<AnalyticsSummaryData | null> {
     try {
         return await getAnalyticsSummary(days);

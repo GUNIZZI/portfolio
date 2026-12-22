@@ -12,7 +12,7 @@ import { getProjectRowList } from '@/entities/project/services/project.services'
 
 export const metadata: Metadata = { title: '프로젝트 관리' };
 
-/** 읽지 못하면 null 을 낸다. 화면은 오류 상태를 그린다 */
+/** 데이터를 불러오지 못하면 null 을 반환하고 화면에 오류를 표시한다 */
 async function loadProjectRowList(): Promise<ProjectRowData[] | null> {
     try {
         return await getProjectRowList();
@@ -22,7 +22,7 @@ async function loadProjectRowList(): Promise<ProjectRowData[] | null> {
     }
 }
 
-/** 프로젝트마다 댓글의 수와 확인할 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+/** 프로젝트마다 전체 댓글 수와 관리자가 확인해야 할 댓글 수. 조회에 실패하면 빈 값을 반환하되 목록은 그대로 표시한다 */
 async function loadCommentCounts(): Promise<Record<string, CommentAdminCountData>> {
     try {
         return await getCommentAdminCounts(COMMENT_TARGET.PROJECT);

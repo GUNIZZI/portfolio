@@ -15,7 +15,7 @@ import { toTrendChart } from '../model/dashboard.utils';
 import BlockError from './BlockError';
 import TrendChart from './TrendChart';
 
-/** 받지 못하면 null 을 낸다. 화면은 이 블록만 오류로 그린다 */
+/** 조회에 실패하면 null 을 반환하고 이 블록에만 오류를 표시한다 */
 async function loadTrend(days: AnalyticsPeriodDays): Promise<AnalyticsTrendData | null> {
     try {
         return await getAnalyticsTrend(days);

@@ -1,7 +1,7 @@
 /**
  * 모션 토큰 — JS 쪽 (framer-motion · GSAP).
  * CSS 쪽은 같은 폴더의 motion.css 다. 값은 __test__/motion.test.ts 가 맞춰 본다.
- * 규칙 전문은 docs/motion.md 가 갖는다.
+ * 전체 규칙은 docs/motion.md 에 정리했다.
  */
 
 /** 지속시간(초). framer-motion 과 GSAP 모두 초 단위를 쓴다. */

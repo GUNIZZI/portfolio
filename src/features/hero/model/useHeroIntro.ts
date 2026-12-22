@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 const intro = { hasPlayed: false };
 
 /**
- * 등장 연출의 시작 상태를 돌려준다.
+ * 등장 연출의 시작 상태를 반환한다.
  * 처음 그릴 때는 'hidden' 에서 시작하고, 다른 페이지에 갔다 돌아오면 false 로 최종 상태를 바로 그린다.
  */
 export function useHeroIntro(): 'hidden' | false {

@@ -259,7 +259,7 @@ function isBodyImageSrc(src: string | undefined): boolean {
 
 /**
  * 본문에 든 이미지의 주소. 정제한 본문에서 읽는다
- * @param body - 저장된 본문. 없으면 빈 목록을 낸다
+ * @param body - 저장된 본문. 없으면 빈 목록을 반환한다
  */
 export function toBodyImageList(body: string | undefined): string[] {
     if (!body) {

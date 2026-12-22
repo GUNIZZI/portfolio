@@ -15,7 +15,7 @@ import { usePathname } from 'next/navigation';
 
 import ConfirmDialog from './ConfirmDialog';
 
-/** 확인 창 하나에 넘기는 값. 여닫는 상태는 ConfirmDialogProvider 가 갖는다 */
+/** 확인 창 하나에 넘기는 값. 확인 창의 열림 상태는 ConfirmDialogProvider 가 관리한다 */
 export type ConfirmDialogData = Omit<
     ComponentProps<typeof ConfirmDialog>,
     'open' | 'onOpenChange' | 'onExitComplete' | 'onCloseAutoFocus'
@@ -30,7 +30,7 @@ interface EntryData {
     isOpen: boolean;
     /** 띄운 화면의 경로. 화면이 바뀌면 닫는다 */
     pathname: string;
-    /** 띄울 때 포커스가 있던 요소. 닫으면 포커스를 여기로 돌려준다 */
+    /** 창이 열리기 직전에 포커스가 있던 요소. 창을 닫으면 이 요소로 포커스를 되돌린다 */
     opener: HTMLElement | null;
 }
 
@@ -70,7 +70,7 @@ function ConfirmDialogList({ entries, onClose, onDrop }: ListAttributes) {
                 onDrop(id);
             }}
             onCloseAutoFocus={(event) => {
-                // 여는 버튼이 Radix 의 Trigger 가 아니라, 포커스를 직접 돌려준다
+                // 창을 여는 버튼이 Radix 의 Trigger 가 아니므로 직접 포커스를 복원한다
                 event.preventDefault();
                 if (opener?.isConnected) opener.focus();
             }}

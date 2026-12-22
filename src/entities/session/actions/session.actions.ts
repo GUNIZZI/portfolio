@@ -14,7 +14,7 @@ import { createAdminSession } from '../services/session.services';
 
 /**
  * 로그인한다. 성공하면 세션 쿠키를 심고 대시보드로 보낸다.
- * 실패하면 세션을 만들지 않고 상태만 돌려준다. 이메일과 비밀번호 중 무엇이 틀렸는지는 알리지 않는다.
+ * 실패하면 세션을 만들지 않고 상태만 반환한다. 이메일과 비밀번호 중 무엇이 틀렸는지는 알리지 않는다.
  */
 export async function login(_prev: LoginStateData, formData: FormData): Promise<LoginStateData> {
     const form = LoginFormSchema.safeParse({

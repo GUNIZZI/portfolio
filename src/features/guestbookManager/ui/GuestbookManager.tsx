@@ -16,7 +16,7 @@ interface OwnProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-/** 읽지 못하면 null 을 낸다. 화면은 오류 상태를 그린다 */
+/** 데이터를 불러오지 못하면 null 을 반환하고 화면에 오류를 표시한다 */
 async function loadAdminPage(
     ...args: Parameters<typeof getGuestbookAdminPage>
 ): Promise<GuestbookAdminPageData | null> {

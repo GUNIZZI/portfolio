@@ -13,7 +13,7 @@ import {
 import { DASHBOARD_MESSAGE, PAGE_LABEL, toPeriodHref } from '../model/dashboard.constants';
 import BlockError from './BlockError';
 
-/** 받지 못하면 null 을 낸다. 화면은 이 블록만 오류로 그린다 */
+/** 조회에 실패하면 null 을 반환하고 이 블록에만 오류를 표시한다 */
 async function loadPageViewList(
     days: AnalyticsPeriodDays,
 ): Promise<AnalyticsPageViewData[] | null> {

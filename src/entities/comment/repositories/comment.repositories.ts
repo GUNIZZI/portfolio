@@ -102,7 +102,7 @@ export interface CommentRepository {
      * 도배 기록을 읽어 다음 기록으로 바꾼다. 읽고 쓰는 사이에 다른 요청이 끼어들지 못한다
      * @param ipHash - 방문자의 IP 해시
      * @param dayKey - 하루를 가리키는 값. `2026-12-16`
-     * @param decide - 지금 기록을 받아 다음 기록을 낸다. null 을 내면 쓰지 않는다
+     * @param decide - 현재 기록을 바탕으로 다음 기록을 반환한다. null 을 반환하면 저장하지 않는다
      * @returns 기록을 바꿨으면 true
      */
     updateUsage(

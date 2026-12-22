@@ -1,7 +1,7 @@
 /*
  * 모션 토큰 — CSS 쪽. JS 쪽은 같은 폴더의 motion.ts 다.
  * 두 파일의 값은 __test__/motion.test.ts 가 같은지 검사한다. 한쪽만 고치면 테스트가 깨진다.
- * 규칙 전문은 docs/motion.md 가 갖는다.
+ * 전체 규칙은 docs/motion.md 에 정리했다.
  */
 
 @theme {

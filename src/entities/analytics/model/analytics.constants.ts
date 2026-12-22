@@ -24,7 +24,7 @@ export const ANALYTICS_PLAN_PATH_PREFIX = '/plan/';
 /** 수집하지 않는 주소의 앞부분. 관리 화면이다.(docs/plan/admin/dashboard/README.md 요구사항 9) */
 export const ANALYTICS_EXCLUDED_PATH_PREFIX = '/admin';
 
-/** 통계의 캐시 태그. 기간마다 따로 간직하므로 새로 고침은 그 기간의 캐시만 지운다 */
+/** 통계의 캐시 태그. 기간별로 캐시하므로 새로 고침을 누르면 선택한 기간의 캐시만 지운다 */
 export function toAnalyticsCacheTag(days: AnalyticsPeriodDays): string {
     return `analytics-${days}`;
 }

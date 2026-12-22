@@ -30,7 +30,7 @@ export type ServerEnvType = z.infer<typeof ServerEnvSchema>;
 let cached: ServerEnvType | null = null;
 
 /**
- * 서버 전용 환경 변수를 검증해 돌려준다.
+ * 서버 전용 환경 변수를 검증해 반환한다.
  * 처음 부를 때 읽는다. 모듈을 불러올 때 읽으면 환경 변수가 없는 곳에서 빌드가 실패한다.
  */
 export function getServerEnv(): ServerEnvType {

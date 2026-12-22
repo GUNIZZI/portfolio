@@ -16,7 +16,7 @@ interface OwnProps {
     targetId: string;
 }
 
-/** 읽지 못하면 null 을 낸다. 화면은 구역 안에만 오류를 그리고 위의 폼은 그대로 둔다 */
+/** 조회에 실패하면 null 을 반환한다. 화면은 구역 안에만 오류를 그리고 위의 폼은 그대로 둔다 */
 async function loadThread(
     targetType: CommentTarget,
     targetId: string,

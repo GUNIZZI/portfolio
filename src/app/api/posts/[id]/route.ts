@@ -9,7 +9,7 @@ import {
 } from '@/entities/post/services/post.services';
 
 /**
- * 블로그의 글 1건을 내준다. 숨긴 글도 낸다. 작성 스킬(/blog-write)이 글을 고치기 전에 지금의 내용을 읽는다.
+ * 공개 여부와 관계없이 블로그 글 한 편을 반환한다. 작성 스킬(/blog-write)이 수정 전에 원문을 조회할 때 사용한다.
  * 글 등록과 같은 등록 토큰을 검사한다.(docs/plan/admin/posts/README.md 「조회 · 수정 API」)
  */
 export async function GET(

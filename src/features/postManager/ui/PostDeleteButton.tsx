@@ -30,7 +30,7 @@ interface OwnProps {
 }
 
 /**
- * 글 삭제 버튼. 누르면 확인 창(P-01)을 띄운다. 확인 창은 처음 포커스를 취소에 두고, 닫으면 이 버튼으로 돌려준다.
+ * 글 삭제 버튼. 누르면 확인 창(P-01)을 띄운다. 확인 창이 열리면 취소 버튼에 포커스를 두고, 닫히면 삭제 버튼으로 포커스를 되돌린다.
  * 삭제는 되돌릴 수 없다.(docs/plan/admin/posts/README.md 「삭제」)
  */
 export default function PostDeleteButton({

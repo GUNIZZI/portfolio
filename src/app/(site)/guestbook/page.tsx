@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * 읽지 못하면 null 을 낸다. 화면은 낙서 벽의 자리에만 오류를 그리고 입력 폼은 그대로 둔다.
- * 읽지 못한 화면은 미리 그려 두지 않는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다
+ * 조회에 실패하면 null 을 반환한다. 낙서 목록에만 오류를 표시하고 입력 폼은 그대로 둔다.
+ * 조회에 실패한 화면은 사전 렌더링하지 않는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다
  */
 async function loadGuestbookPage(): Promise<GuestbookPageData | null> {
     try {

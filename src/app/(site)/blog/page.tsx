@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     description: '업무 중 겪은 문제와 해결 과정을 정리한 글',
 };
 
-/** 글마다 공개한 댓글의 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+/** 글마다 공개한 댓글의 수. 조회에 실패하면 빈 값을 반환하되 목록은 그대로 표시한다 */
 async function loadCommentCounts(): Promise<Record<string, number>> {
     try {
         return await getCommentCounts(COMMENT_TARGET.POST);

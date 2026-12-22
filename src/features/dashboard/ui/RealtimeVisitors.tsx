@@ -3,7 +3,7 @@ import { getAnalyticsRealtime } from '@/entities/analytics/services/analytics.se
 
 import { DASHBOARD_MESSAGE } from '../model/dashboard.constants';
 
-/** 받지 못하면 null 을 낸다. 화면은 이 줄만 오류로 그린다 */
+/** 조회에 실패하면 null 을 반환하고 이 줄에만 오류를 표시한다 */
 async function loadRealtime(): Promise<AnalyticsRealtimeData | null> {
     try {
         return await getAnalyticsRealtime();
@@ -15,7 +15,7 @@ async function loadRealtime(): Promise<AnalyticsRealtimeData | null> {
 
 /**
  * 지금 접속자. 최근 30분에 사이트를 본 사람 수를 한 줄로 적는다. 기간과 상관없다.
- * 간직하지 않아 화면을 열 때마다 받는다. 접속자가 없으면 0명으로 적는다.
+ * 캐시하지 않으므로 화면을 열 때마다 조회한다. 접속자가 없으면 0명으로 표시한다.
  * (docs/plan/admin/dashboard/README.md 「블록별 규칙」 · 「갱신」)
  */
 export default async function RealtimeVisitors() {

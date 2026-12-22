@@ -21,7 +21,7 @@ interface ResizedImage {
 /**
  * 이미지를 긴 변 1000px 이하로 줄이고 WebP 로 바꾼다.(docs/plan/admin/README.md 요구사항 31)
  * 제한보다 작은 이미지는 크기를 그대로 두고 형식만 바꾼다.
- * WebP 로 바꾸지 못하는 브라우저(Safari)는 PNG 를 낸다. 형식은 낸 파일에서 읽는다
+ * WebP 변환을 지원하지 않는 브라우저(Safari)는 PNG 를 반환하므로 결과 파일에서 형식을 확인한다
  * @throws 이미지로 읽지 못하거나 그리지 못할 때
  */
 async function resizeImage(file: File): Promise<ResizedImage> {
@@ -55,7 +55,7 @@ interface ImageUpload {
     error: string | null;
     /**
      * 파일을 검사하고, 크기를 줄여 이미지 저장소에 올린다
-     * @returns 올린 파일. 제한에 맞지 않거나 올리지 못했으면 null 이고, 이유는 error 에 남는다
+     * @returns 올린 파일. 제한에 맞지 않거나 업로드에 실패하면 null 이고, 이유는 error 에 남는다
      */
     uploadImage: (file: File) => Promise<UploadedImage | null>;
     /** 오류 문구를 지운다. 썸네일을 지웠을 때 부른다 */

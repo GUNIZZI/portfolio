@@ -92,7 +92,7 @@ export async function reportGuestbookAction(id: unknown): Promise<GuestbookRepor
 
 /**
  * 세션을 다시 검사하고 변경 1건을 실행한다. 저장소가 바뀌었으면 낙서 벽의 캐시를 지운다
- * @param change - 실행할 변경. 저장소에 쓰지 못하면 던진다
+ * @param change - 실행할 변경. 저장에 실패하면 예외를 던진다
  */
 async function runChange(
     change: () => Promise<GuestbookChangeStatus>,

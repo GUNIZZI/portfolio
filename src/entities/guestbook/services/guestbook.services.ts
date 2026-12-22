@@ -108,7 +108,7 @@ const LIMIT_REASON: Record<UsageBlockReason, GuestbookSubmitReason> = {
 };
 
 /**
- * 이름이나 글에 금지한 내용이 있으면 그 이유를 낸다. 금칙어와 링크 · 전화번호 · 메일 주소다.
+ * 이름이나 본문에 금칙어, 링크, 전화번호 또는 이메일 주소가 있으면 거부 사유를 반환한다.
  * (docs/plan/guestbook/README.md 「검증」 4단계, src/shared/util/moderation.ts)
  * @returns 금지한 내용이 없으면 null
  */
@@ -130,7 +130,7 @@ export interface GuestbookLimitBlock {
 }
 
 /**
- * 도배 기록으로 낙서를 더 받아도 되는지 보고, 받지 않으면 그 이유를 낸다.
+ * 작성 기록을 바탕으로 낙서를 더 남길 수 있는지 확인하고, 제한에 걸리면 그 이유를 반환한다.
  * 판정은 댓글과 함께 쓰는 함수가 한다.(src/shared/util/usageLimit.ts)
  * @returns 한도 안이면 null
  */

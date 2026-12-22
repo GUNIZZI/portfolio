@@ -85,7 +85,7 @@ export function toAnalyticsPeriod(days: AnalyticsPeriodDays, now: Date): Analyti
 
 /**
  * 직전 기간 대비 증감을 비율로 적는다
- * @returns 직전 기간의 값이 0이면 견줄 수 없어 「—」 를 낸다
+ * @returns 직전 기간의 값이 0이면 증감률을 계산할 수 없으므로 「—」 를 반환한다
  */
 export function toChangeData(current: number, previous: number): AnalyticsChangeData {
     if (previous === 0) {
@@ -259,7 +259,7 @@ export function isAnalyticsConfigured(): boolean {
 }
 
 /**
- * 기간의 구간과 기준 시각을 정해 1시간 간직한다. 그동안 모든 블록이 같은 구간을 쓴다.
+ * 조회 구간과 기준 시각을 한 시간 동안 캐시한다. 이 시간 동안 모든 블록이 같은 구간을 사용한다.
  * 새로 고침하면 그 기간의 캐시가 지워져 지금 시각으로 다시 정한다.
  * (docs/plan/admin/dashboard/README.md 「갱신」)
  */
@@ -273,7 +273,7 @@ export async function getAnalyticsPeriod(days: AnalyticsPeriodDays): Promise<Ana
 }
 
 /**
- * 요약 카드. GA 에서 받은 값을 1시간 간직한다. 받지 못해 던진 것은 간직하지 않는다
+ * 요약 카드에 표시할 GA 데이터를 한 시간 동안 캐시한다. 조회 중 발생한 예외는 캐시하지 않는다
  * @throws GA 에서 받지 못했을 때
  */
 export async function getAnalyticsSummary(
@@ -350,7 +350,7 @@ export async function getAnalyticsPlanViewList(
 }
 
 /**
- * 지금 접속자. 간직하지 않고 부를 때마다 GA 에서 받는다.
+ * 현재 접속자 수는 캐시하지 않고 호출할 때마다 GA 에서 조회한다.
  * (docs/plan/admin/dashboard/README.md 「갱신」)
  * @throws GA 에서 받지 못했을 때
  */
@@ -360,7 +360,7 @@ export async function getAnalyticsRealtime(): Promise<AnalyticsRealtimeData> {
 
 /**
  * 새로 고침해도 되는지 GA 를 한 번 불러 확인한다.
- * 받지 못하면 캐시를 지우지 않는다. 지우고 나서 받지 못하면 간직하던 값까지 잃는다.
+ * 조회에 실패해도 기존 데이터를 표시할 수 있도록 새 데이터를 받은 뒤에만 캐시를 비운다.
  * (docs/plan/admin/dashboard/README.md 「받지 못했을 때」)
  */
 export async function checkAnalyticsRefresh(

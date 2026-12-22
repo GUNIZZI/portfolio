@@ -21,7 +21,7 @@ interface OwnProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-/** 읽지 못하면 null 을 낸다. 화면은 오류 상태를 그린다 */
+/** 데이터를 불러오지 못하면 null 을 반환하고 화면에 오류를 표시한다 */
 async function loadAdminPage(
     ...args: Parameters<typeof getPostAdminPage>
 ): Promise<PostAdminPageData | null> {
@@ -33,7 +33,7 @@ async function loadAdminPage(
     }
 }
 
-/** 글마다 댓글의 수와 확인할 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */
+/** 글마다 전체 댓글 수와 관리자가 확인해야 할 댓글 수. 조회에 실패하면 빈 값을 반환하되 목록은 그대로 표시한다 */
 async function loadCommentCounts(): Promise<Record<string, CommentAdminCountData>> {
     try {
         return await getCommentAdminCounts(COMMENT_TARGET.POST);

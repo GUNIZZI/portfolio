@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: '프로젝트 수정' };
 
 const LOAD_FAILED = 'LOAD_FAILED';
 
-/** 읽지 못하면 LOAD_FAILED 를, 그 id 의 프로젝트가 없으면 null 을 낸다 */
+/** 조회에 실패하면 LOAD_FAILED 를 반환한다. 요청한 id 에 해당하는 프로젝트가 없으면 null 을 반환한다 */
 async function loadProjectEditor(
     id: string,
 ): Promise<ProjectEditorData | typeof LOAD_FAILED | null> {

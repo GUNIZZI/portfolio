@@ -48,7 +48,7 @@ export async function getAboutHome(): Promise<AboutHomeData> {
     return (await getAbout()).home.content;
 }
 
-/** 관리 화면이 그릴 소개 내용. 섹션마다 내용과 수정 일시 문구를 낸다 */
+/** 관리 화면에 표시할 소개 내용과 수정 일시 문구를 섹션별로 반환한다 */
 export async function getAboutEditor(): Promise<AboutEditorData> {
     const about = await getAbout();
     return {
