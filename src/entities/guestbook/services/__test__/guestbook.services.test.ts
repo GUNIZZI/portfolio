@@ -391,9 +391,9 @@ describe('낙서 벽과 신고', () => {
 describe('관리 화면', () => {
     it('주소의 값을 탭과 페이지로 읽고, 틀린 값은 처음 값으로 본다', () => {
         expect(parseGuestbookStatusFilter('hidden')).toBe('hidden');
-        expect(parseGuestbookStatusFilter('all')).toBe('all');
-        expect(parseGuestbookStatusFilter('nope')).toBe('held');
-        expect(parseGuestbookStatusFilter(undefined)).toBe('held');
+        expect(parseGuestbookStatusFilter('held')).toBe('held');
+        expect(parseGuestbookStatusFilter('nope')).toBe('all');
+        expect(parseGuestbookStatusFilter(undefined)).toBe('all');
         expect(parseGuestbookPage('3')).toBe(3);
         expect(parseGuestbookPage('0')).toBe(1);
         expect(parseGuestbookPage('1.5')).toBe(1);

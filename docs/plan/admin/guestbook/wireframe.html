@@ -70,7 +70,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    LS["S-01 낙서 목록. 처음 탭은 보류"]:::screen --> L[/"고른 탭의 낙서 20건"/]:::api
+    LS["S-01 낙서 목록. 처음 탭은 전체"]:::screen --> L[/"고른 탭의 낙서 20건"/]:::api
     L --> OK{"불러왔는가"}:::decision
     OK -->|"아니요"| ERR["S-02 불러오지 못함"]:::warn
     ERR -.->|"다시 시도"| L
@@ -122,7 +122,7 @@ flowchart TD
     <div class="frame">
       <div class="tabs rel"><span class="m abs">1</span><b>GUNI</b><span class="t">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t on">방명록</span><span class="sp"></span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
       <div class="ph"><div><h4>방명록</h4><p>방문자가 남긴 낙서를 확인한다</p></div></div>
-      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">보류 <span class="cnt">2</span></span><span class="t">숨김 <span class="cnt">1</span></span><span class="t">공개 <span class="cnt">58</span></span><span class="t">전체 <span class="cnt">61</span></span></div>
+      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">전체 <span class="cnt">61</span></span><span class="t">공개 <span class="cnt">58</span></span><span class="t">숨김 <span class="cnt">1</span></span><span class="t">보류 <span class="cnt">2</span></span></div>
       <div class="tw rel"><span class="m abs">3</span>
         <table>
           <thead><tr><th>글</th><th>이름</th><th class="c">상태</th><th class="c">신고</th><th class="c">남긴 일시</th><th class="c">동작</th></tr></thead>
@@ -136,7 +136,7 @@ flowchart TD
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>명세는 대시보드 와이어프레임(../dashboard/wireframe.html)의 「GNB」 표가 갖는다. 메뉴에 「방명록」 을 6번째로 추가하고(제안) 이 화면에서 강조한다</p></div></li>
-      <li><span class="m">2</span><div><b>상태 탭</b> (제안, 컴포넌트 없음)<p>보류 · 숨김 · 공개 · 전체. 탭마다 건수. 처음은 보류. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
+      <li><span class="m">2</span><div><b>상태 탭</b> (제안, 컴포넌트 없음)<p>전체 · 공개 · 숨김 · 보류. 탭마다 건수. 처음은 전체. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
       <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>남긴 일시가 늦은 것부터 20건. 글은 줄이지 않는다. 행을 눌러도 옮겨 가는 화면이 없다. 열의 명세는 아래 표. 예시의 글과 숫자는 그림용이다</p></div></li>
       <li><span class="m">4</span><div><b>Button</b> <code>shared/ui/button</code><p>보류 · 숨김의 행은 「공개」, 공개의 행은 「숨김」. 확인 창 없이 바로 바꾸고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 버튼이 비활성이다</p></div></li>
       <li><span class="m">5</span><div><b>Button</b> <code>shared/ui/button</code><p>삭제 → <a href="#p01">P-01</a></p></div></li>

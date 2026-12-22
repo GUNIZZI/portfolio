@@ -7,15 +7,15 @@ import type { GuestbookStatusFilter } from '@/entities/guestbook/model/guestbook
 /** 방명록 관리 화면의 주소 */
 export const GUESTBOOK_MANAGER_ROUTE = '/admin/guestbook';
 
-/** 처음 탭. 관리자가 확인할 낙서가 보류에 있다.(docs/plan/admin/guestbook/README.md 「상태로 걸러 보기」) */
-const DEFAULT_FILTER: GuestbookStatusFilter = GUESTBOOK_STATUS.HELD;
+/** 처음 탭. 모든 낙서를 먼저 보여 준다.(docs/plan/admin/guestbook/README.md 「상태로 걸러 보기」) */
+const DEFAULT_FILTER: GuestbookStatusFilter = 'all';
 
 /** 탭의 순서와 이름 */
 export const STATUS_TABS: readonly { filter: GuestbookStatusFilter; label: string }[] = [
-    { filter: GUESTBOOK_STATUS.HELD, label: '보류' },
-    { filter: GUESTBOOK_STATUS.HIDDEN, label: '숨김' },
-    { filter: GUESTBOOK_STATUS.PUBLIC, label: '공개' },
     { filter: 'all', label: '전체' },
+    { filter: GUESTBOOK_STATUS.PUBLIC, label: '공개' },
+    { filter: GUESTBOOK_STATUS.HIDDEN, label: '숨김' },
+    { filter: GUESTBOOK_STATUS.HELD, label: '보류' },
 ];
 
 /** 상태의 이름. 색만으로 구분하지 않게 글자로 적는다 */
@@ -27,7 +27,7 @@ export const STATUS_LABEL: Record<GuestbookStatus, string> = {
 
 /**
  * 탭과 페이지를 고른 목록의 주소. 고른 값은 주소에 남긴다.
- * 보류와 1페이지는 처음 값이라 적지 않는다. 대시보드의 기간과 같은 방식이다
+ * 전체와 1페이지는 처음 값이라 적지 않는다. 대시보드의 기간과 같은 방식이다
  */
 export function toListHref(filter: GuestbookStatusFilter, page = 1): string {
     const params = new URLSearchParams();
