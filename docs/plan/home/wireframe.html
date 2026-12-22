@@ -206,8 +206,8 @@ flowchart TD
       </div>
 
       <div class="pf-sec rel"><span class="pf-lab">#colophon</span><span class="m abs">10</span><span class="mo abs">하나씩 나타남</span>
-        <div class="pf-stack"><span class="pf-h">HOW THIS SITE IS BUILT</span><span class="muted small">사이트의 콘셉트는 제가 정했고, GPT가 디자인을, Claude가 개발을 맡았습니다.</span>
-          <div class="row"><span class="pf-chip">1 콘셉트 정하기 · 나</span><span>→</span><span class="pf-chip">2 참고 이미지 전달하기 · 나</span><span>→</span><span class="pf-chip">3 시안 만들기 · GPT</span><span>→</span><span class="pf-chip">4 구현하기 · Claude</span></div>
+        <div class="pf-stack"><span class="pf-h">HOW THIS SITE IS BUILT</span><span class="muted small">Claude Code와 함께 사이트를 만들면서 반복 작업을 자동화하고 프로젝트 규칙을 문서로 정리했습니다. 코드와 화면은 제가 직접 검토했습니다. 문서는 GPT의 검토 의견을 원문과 대조해 다듬었습니다.</span>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><span class="pf-chip">1 기획과 방향 설정 · 나</span><span class="pf-chip">2 디자인 시안 만들기 · GPT</span><span class="pf-chip">3 구조와 규칙 설계 · 나</span><span class="pf-chip">4 AI 개발 환경 구축 · 나</span><span class="pf-chip">5 기능 구현 · Claude</span><span class="pf-chip">6 문서 교차 검토 · GPT</span><span class="pf-chip">7 코드 검토와 품질 검증 · 나</span><span class="pf-chip">8 배포와 운영 · 나</span></div>
           <div class="row"><span class="btn">See How It's Built →</span></div>
         </div>
       </div>
@@ -231,7 +231,7 @@ flowchart TD
       <li><span class="m">7</span><div><b>About</b><p>문장과 숫자 3개는 관리 화면의 소개에서 바꾼다. More About Me → <code>/about</code></p></div></li>
       <li><span class="m">8</span><div><b>Contact</b><p>버튼은 Get in Touch 1개 → <code>mailto:</code>. 마우스 오버 · 초점 때 문구가 메일 주소로 바뀐다.</p></div></li>
       <li><span class="m">9</span><div><b>Footer</b> <code>widgets/footer</code><p>GitHub 는 프로필 주소로 새 탭. 메뉴는 Home · Projects · About · Contact</p></div></li>
-      <li><span class="m">10</span><div><b>ColophonTeaser</b> <code>features/colophon</code><p>소개와 연락 사이에 둔다. 4단계와 역할은 콜로폰 페이지의 「과정 한눈에」 와 같은 값이고 누를 수 없다. See How It's Built → <code>/colophon</code>. 4단계는 화면에 처음 들어올 때 왼쪽부터 하나씩 나타난다. 값은 README 「모션」 표. 버튼은 <code>shared/ui/button</code>. 정책은 README 「제작 과정 섹션」</p></div></li>
+      <li><span class="m">10</span><div><b>ColophonTeaser</b> <code>features/colophon</code><p>기술과 연락 사이에 둔다. 제작 단계와 역할은 콜로폰 페이지의 「과정 한눈에」 와 같은 값이고 누를 수 없다. See How It's Built → <code>/colophon</code>. 제작 단계는 화면에 처음 들어올 때 왼쪽부터 하나씩 나타난다. 값은 README 「모션」 표. 버튼은 <code>shared/ui/button</code>. 정책은 README 「제작 과정 섹션」</p></div></li>
       <li><span class="m">11</span><div><b>FeaturedPosts</b> <code>features/featuredPosts</code><p>홈 노출을 켠 글만 최근 글부터 놓는다. 카드 어디를 눌러도 <code>/blog/&lt;id&gt;</code>. Read All Posts → <code>/blog</code>. 넓은 화면 2열, 좁은 화면 1열. 정책은 README 「기술 글 섹션」</p></div></li>
     </ol></aside>
   </div>
@@ -272,7 +272,7 @@ flowchart TD
         <div class="pf-stack"><span class="pf-h">ENGINEERING STORIES</span><div class="pf-card"><div class="b"><b>글 제목</b><span class="muted">요약</span></div></div><span class="muted small">카드가 한 열로 쌓인다</span></div>
       </div>
       <div class="pf-sec rel"><span class="pf-lab">#colophon</span><span class="m abs">4</span>
-        <div class="pf-stack"><span class="pf-h">HOW THIS SITE IS BUILT</span><span class="pf-chip">1 콘셉트 정하기 · 나</span><span class="pf-chip">2 참고 이미지 전달하기 · 나</span><span class="pf-chip">3 시안 만들기 · GPT</span><span class="pf-chip">4 구현하기 · Claude</span><span class="btn">See How It's Built →</span></div>
+        <div class="pf-stack"><span class="pf-h">HOW THIS SITE IS BUILT</span><span class="muted small">Claude Code와 함께 사이트를 만들면서 반복 작업을 자동화하고 프로젝트 규칙을 문서로 정리했습니다. 코드와 화면은 제가 직접 검토했습니다. 문서는 GPT의 검토 의견을 원문과 대조해 다듬었습니다.</span><span class="pf-chip">1 기획과 방향 설정 · 나</span><span class="pf-chip">2 디자인 시안 만들기 · GPT</span><span class="pf-chip">3 구조와 규칙 설계 · 나</span><span class="pf-chip">4 AI 개발 환경 구축 · 나</span><span class="pf-chip">5 기능 구현 · Claude</span><span class="pf-chip">6 문서 교차 검토 · GPT</span><span class="pf-chip">7 코드 검토와 품질 검증 · 나</span><span class="pf-chip">8 배포와 운영 · 나</span><span class="btn">See How It's Built →</span></div>
       </div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
