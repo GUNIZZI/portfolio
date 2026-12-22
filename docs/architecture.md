@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, analytics, guestbook, post, comment, notification)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, uses, analytics, guestbook, post, comment, notification)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -125,7 +125,7 @@ flowchart TD
 
 **배경은 공통과 페이지 전용으로 나눈다.**(2026-11-16 사용자 결정)
 점 무늬와 가장자리 붓 자국은 모든 페이지가 같아 `widgets/backdrop` 에 둔다.
-낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles`, 방명록은 `features/guestbookDoodles`, 블로그는 `features/blogDoodles` 다.
+낙서는 페이지의 섹션 배치에 맞춰 자리를 잡으므로 페이지마다 따로 둔다. 홈은 `features/homeDoodles`, 소개는 `features/aboutDoodles`, 작업은 `features/workDoodles`, 제작 과정은 `features/colophonDoodles`, 방명록은 `features/guestbookDoodles`, 블로그는 `features/blogDoodles`, 사용 도구는 `features/usesDoodles` 다.
 `app` 의 페이지가 `<Backdrop>` 안에 그 페이지의 낙서를 넣어 조합한다. 배경은 `(site)` 레이아웃의 틀에 기대어 헤더 뒤까지 깔린다. 낙서 하나를 그리는 것은 `shared/ui/doodle` 이다.
 
 ### 3.2 공통 컴포넌트를 두는 곳
@@ -150,6 +150,8 @@ features/*/ui   ← 특정 기능에서만 쓰는 UI
 
 목적은 **원문을 읽는 위치를 `repositories` 한 곳으로 고정**하는 것이다. 원문은 외부 저장소에 있다.
 원문 형식이 바뀌어도 `repositories` 만 고치면 된다.
+
+**예외는 `uses` 하나다.** 원문이 외부 저장소가 아니라 코드의 상수라 `repositories` 를 두지 않고, `services` 가 상수를 바로 읽는다.(2026-12-22 사용자 결정, `src/entities/uses/services/uses.services.ts`)
 
 ```
 page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장소
@@ -355,11 +357,11 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `featuredPosts` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `featuredPosts` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 사용 도구의 `uses` · `usesDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
 - 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것(카카오톡 · 텔레그램)은 기획만 하고 만들지 않았다.(2026-12-17 사용자 결정) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
@@ -373,6 +375,6 @@ pnpm lint
 # 최상위 디렉터리. 기대: _app app asset config entities features shared style types widgets
 ls -d src/*/ | sed 's|src/||;s|/||' | tr '\n' ' '
 
-# entity 3계층. 기대: 출력 없음
-for d in src/entities/*/; do n=$(ls "$d" | grep -cE "^(model|services|repositories)$"); [ "$n" -lt 3 ] && echo "$d ($n/3)"; done
+# entity 3계층. uses 는 repositories 가 없어 뺀다. 기대: 출력 없음
+for d in src/entities/*/; do [ "$d" = src/entities/uses/ ] && continue; n=$(ls "$d" | grep -cE "^(model|services|repositories)$"); [ "$n" -lt 3 ] && echo "$d ($n/3)"; done
 ```

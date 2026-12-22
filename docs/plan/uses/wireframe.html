@@ -16,7 +16,7 @@
 
 <div class="intro">
   <h1>사용 도구 (/uses)</h1>
-  <p>사용 도구 페이지는 머리와 묶음 3개, 연락 섹션으로 구성한다. 정책과 모션 값은 README.md에, 사용자 흐름은 userflow.md에 정리했다. 공개 사이트의 (site) 레이아웃과 홈과 같은 헤더를 사용한다.</p>
+  <p>사용 도구 페이지는 머리와 묶음 4개, 연락 섹션으로 구성한다. 정책과 모션 값은 README.md에, 사용자 흐름은 userflow.md에 정리했다. 공개 사이트의 (site) 레이아웃과 홈과 같은 헤더를 사용한다.</p>
   <p>도구의 이름과 한 줄 설명은 임시 값이다. 대괄호로 적은 곳은 사용자가 채운다.</p>
   <div class="legend">
     <span><span class="m">1</span> 설명 번호</span>
@@ -70,11 +70,12 @@ flowchart TD
     I --> G["장비"]:::step
     G --> A["개발 앱"]:::step
     A --> AI["AI 도구"]:::step
-    AI --> C["연락 섹션"]:::step
+    AI --> N["인프라"]:::step
+    N --> C["연락 섹션"]:::step
 ```
 
-- 세 묶음을 위에서 아래로 읽는 흐름 하나다. 방문자가 고르는 갈래가 없다.
-- 묶음의 순서는 장비 · 개발 앱 · AI 도구다.([README.md](./README.md) 「구성」)
+- 네 묶음을 위에서 아래로 읽는 흐름 하나다. 방문자가 고르는 갈래가 없다.
+- 묶음의 순서는 장비 · 개발 앱 · AI 도구 · 인프라다.([README.md](./README.md) 「구성」)
 - 좁은 화면의 배치는 [wireframe.html](./wireframe.html) 의 S-02 에, 동작 줄이기에서 보일 상태는 [README.md](./README.md) 「모션」 표에 있다.
 </script>
 <script src="../userflow.js"></script>
@@ -117,13 +118,14 @@ flowchart TD
           </div>
         </div>
       </div>
+      <div class="pf-sec"><span class="pf-lab">#infra</span><span class="muted small">INFRA. 위의 묶음과 같은 2열이다</span></div>
       <div class="pf-sec"><span class="pf-lab">#contact</span><span class="muted small">홈과 같다</span></div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>머리</b> UsesIntro (제안) <code>features/uses</code><p>페이지 제목 「WHAT I USE」 와 한 줄 소개를 왼쪽 정렬로 둔다. 제목 아래의 밑줄은 보라색이다. 캐릭터 그림은 넣지 않는다. 한 줄 소개는 임시 문구다</p></div></li>
       <li><span class="m">2</span><div><b>장비</b> UseGroup (제안) <code>features/uses</code><p>섹션 id 는 <code>gear</code>. 패널이 없는 2열이다. 왼쪽 열에 묶음 제목과 라임색 밑줄, 오른쪽 열에 항목 목록을 둔다. 목록은 <code>ul</code> 이고 상수에 적은 순서대로 그린다. 항목이 없으면 제목도 그리지 않는다. 열의 폭 비율은 이 그림이 아니라 아래 표를 따른다</p></div></li>
       <li><span class="m">3</span><div><b>개발 앱</b> UseGroup (제안)<p>섹션 id 는 <code>apps</code>. 장비와 같은 컴포넌트에 제목과 항목만 다르게 넘긴다</p></div></li>
-      <li><span class="m">4</span><div><b>AI 도구</b> UseGroup (제안)<p>섹션 id 는 <code>ai</code>. 장비와 같은 컴포넌트다. Claude Code · Codex 는 제작 과정 페이지에도 있다</p></div></li>
+      <li><span class="m">4</span><div><b>AI 도구</b> UseGroup (제안)<p>섹션 id 는 <code>ai</code>. 장비와 같은 컴포넌트다. Claude Code · Codex 는 제작 과정 페이지에도 있다. 그 아래의 인프라(섹션 id <code>infra</code>)도 같은 컴포넌트다</p></div></li>
       <li><span class="m">5</span><div><b>항목</b> UseItem (제안) <code>features/uses</code><p>글자 3줄이다. 이름 · 종류 · 한 줄 설명 순서다. 항목 사이에 가는 구분선을 두고 마지막 항목 아래에는 두지 않는다. 구분선은 이 그림에 그리지 않았다. 칩 · 그림 · 링크가 없고 누를 수 없다</p></div></li>
     </ol></aside>
   </div>
@@ -178,7 +180,7 @@ flowchart TD
           <div class="pf-stack"><b>[모니터 이름]</b><span class="muted small">모니터</span><span class="small">[어디에 어떻게 쓰는지 한 줄]</span></div>
         </div>
       </div>
-      <div class="pf-sec"><span class="pf-lab">#apps · #ai</span><span class="muted small">장비와 같이 한 열이다</span></div>
+      <div class="pf-sec"><span class="pf-lab">#apps · #ai · #infra</span><span class="muted small">장비와 같이 한 열이다</span></div>
       <div class="pf-sec"><span class="pf-lab">#contact</span><span class="muted small">홈과 같다</span></div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>

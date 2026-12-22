@@ -26,9 +26,10 @@ flowchart TD
     I --> G["장비"]:::step
     G --> A["개발 앱"]:::step
     A --> AI["AI 도구"]:::step
-    AI --> C["연락 섹션"]:::step
+    AI --> N["인프라"]:::step
+    N --> C["연락 섹션"]:::step
 ```
 
-- 세 묶음을 위에서 아래로 읽는 흐름 하나다. 방문자가 고르는 갈래가 없다.
-- 묶음의 순서는 장비 · 개발 앱 · AI 도구다.([README.md](./README.md) 「구성」)
+- 네 묶음을 위에서 아래로 읽는 흐름 하나다. 방문자가 고르는 갈래가 없다.
+- 묶음의 순서는 장비 · 개발 앱 · AI 도구 · 인프라다.([README.md](./README.md) 「구성」)
 - 좁은 화면의 배치는 [wireframe.html](./wireframe.html) 의 S-02 에, 동작 줄이기에서 보일 상태는 [README.md](./README.md) 「모션」 표에 있다.
