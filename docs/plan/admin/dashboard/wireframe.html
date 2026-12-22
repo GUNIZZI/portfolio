@@ -73,9 +73,9 @@ flowchart TD
     D["S-01 대시보드"]:::screen --> W{"무엇을 누르는가"}:::decision
     W -->|"7일 · 30일 · 90일"| URL["주소의 기간을 바꿈"]:::step
     URL --> C{"1시간 안에 받은 값이 있는가"}:::decision
-    C -->|"예"| SHOW["간직한 값으로 그림"]:::step
+    C -->|"예"| SHOW["캐시된 데이터 표시"]:::step
     C -->|"아니요"| GA[/"GA 에서 값을 받음"/]:::api
-    W -->|"새로 고침"| DROP["간직한 값을 버림"]:::step
+    W -->|"새로 고침"| DROP["캐시 삭제"]:::step
     DROP --> GA
     GA --> R{"받았는가"}:::decision
     R -->|"예"| SHOW
@@ -85,7 +85,7 @@ flowchart TD
 ```
 
 - 기간을 바꾸면 최근 30분 방문자 수를 제외한 모든 통계가 함께 갱신된다.
-- 값은 기간마다 따로 간직한다. 30일의 값이 있어도 7일은 처음에 새로 받는다.
+- 조회 기간별로 데이터를 캐시에 저장한다. 30일치 데이터가 있어도 7일치를 처음 조회할 때는 새로 불러온다.
 - 새로 고침은 지금 고른 기간의 값만 버린다.
 - 통계를 불러오는 동안 각 블록에 로딩 상태를 표시하고 새로 고침 버튼을 비활성화한다.
 
@@ -98,7 +98,7 @@ flowchart TD
     E -->|"예"| D(["S-01 대시보드"]):::done
     E -->|"아니요"| EMPTY["S-03 데이터 없음"]:::warn
     R -->|"일부만 받음"| PART["S-03 그 블록만 오류"]:::warn
-    R -->|"하나도 받지 못함"| OLD{"이전에 불러온 통계가 있나요?"}:::decision
+    R -->|"하나도 받지 못함"| OLD{"이전에 불러온 통계가 있는가"}:::decision
     OLD -->|"예"| STALE["이전 통계와 새로 고침 실패 안내"]:::warn
     OLD -->|"아니요"| ERR["S-03 GA 연결 실패"]:::warn
     PART -.->|"다시 시도"| GA
@@ -173,14 +173,14 @@ flowchart TD
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>로그인을 뺀 모든 관리 화면의 맨 위에 같은 모양으로 둔다. 왼쪽부터 로고 · 메뉴 5개 · 테마 버튼 · 사이트 보기 · 로그아웃이다. 항목의 명세는 아래 「GNB」 표</p></div></li>
       <li><span class="m">2</span><div><b>기간</b> (컴포넌트 없음)<p>7일 · 30일 · 90일. 처음 값은 30일이다. 오늘은 넣지 않는다. 옆에 기간의 첫날과 끝날을 적는다. 고른 값은 주소에 남긴다</p></div></li>
-      <li><span class="m">3</span><div><b>기준 시각 · Button</b> <code>shared/ui/button</code><p>값을 받은 시각을 적는다. 새로 고침은 간직한 값을 버리고 다시 받는다. 받는 동안 비활성</p></div></li>
+      <li><span class="m">3</span><div><b>기준 시각 · Button</b> <code>shared/ui/button</code><p>데이터를 불러온 시각을 표시한다. 새로 고침을 누르면 캐시를 비우고 데이터를 다시 불러온다. 그동안 버튼은 비활성화한다</p></div></li>
       <li><span class="m">4</span><div><b>안내 상자</b> (컴포넌트 없음)<p>항상 보인다. 닫지 못한다</p></div></li>
       <li><span class="m">5</span><div><b>요약 카드</b> (컴포넌트 없음)<p>4개다. 증감은 직전 기간과 견준 비율이고 기호와 숫자를 함께 적는다. 직전 기간이 0이면 「—」. 증감의 색은 정하지 않았다. README.md 검토 필요 사항 12번</p></div></li>
       <li><span class="m">6</span><div><b>방문자 추이</b> (features/dashboard 의 TrendChart)<p>꺾은선 그래프다. 방문자는 실선, 조회수는 점선이다. 집계값이 없는 날짜는 0으로 표시한다. 포인터를 올리면 그날의 값을 적는다. 표로 보기를 누르면 같은 값을 표로 그린다. 그려지는 연출은 없다</p></div></li>
       <li><span class="m">7</span><div><b>페이지별 조회수</b> (컴포넌트 없음)<p>홈 · 소개 · 프로젝트 목록 · 제작 과정 4개다. 조회수가 많은 순이다. 비율은 가로 막대로 그리고 숫자도 함께 적는다. 그림은 3줄까지만 그렸다</p></div></li>
-      <li><span class="m">8</span><div><b>프로젝트별 조회수</b> (컴포넌트 없음)<p>공개 · 비공개를 모두 조회수가 많은 순으로 그린다. 조회수가 0이어도 적는다. 제목을 누르면 프로젝트 수정으로 간다. 삭제한 프로젝트는 그리지 않는다</p></div></li>
+      <li><span class="m">8</span><div><b>프로젝트별 조회수</b> (컴포넌트 없음)<p>공개 여부와 관계없이 모든 프로젝트를 조회수순으로 표시한다. 조회수가 0인 항목도 표시한다. 제목을 누르면 프로젝트 수정으로 간다. 삭제한 프로젝트는 제외한다</p></div></li>
       <li><span class="m">9</span><div><b>외부 링크</b><p>GA 콘솔과 Vercel 사용량 화면을 새 탭으로 연다</p></div></li>
-      <li><span class="m">10</span><div><b>기획 문서별 조회수</b> <code>features/dashboard</code> PlanViews<p>기획 뷰어에서 본 문서를 조회수가 많은 순으로 그린다. 조회수가 0이어도 적는다. 이름은 뷰어의 메뉴에 적힌 것과 같다. 이름을 누르면 뷰어의 그 문서를 새 탭으로 연다. 부품 견본과 지운 문서는 그리지 않는다. 프로젝트별 조회수 바로 아래에 둔다</p></div></li>
+      <li><span class="m">10</span><div><b>기획 문서별 조회수</b> <code>features/dashboard</code> PlanViews<p>기획 뷰어에서 본 문서를 조회수가 높은 순서대로 표시한다. 조회수가 0인 항목도 표시한다. 이름은 뷰어의 메뉴에 적힌 것과 같다. 이름을 누르면 뷰어의 그 문서를 새 탭으로 연다. 부품 견본과 삭제한 문서는 제외한다. 프로젝트별 조회수 바로 아래에 둔다</p></div></li>
     </ol></aside>
   </div>
   <div class="spec">
@@ -298,7 +298,7 @@ flowchart TD
         <b>통계를 불러오지 못했습니다</b>잠시 뒤에 다시 시도해 주세요.
         <div class="row"><span class="btn sm">다시 시도</span></div>
       </div>
-      <div class="help">간직하던 값도 없을 때다. 메뉴는 그대로 둔다</div>
+      <div class="help">이전에 불러온 데이터가 없어도 메뉴는 그대로 표시한다</div>
     </div>
     <div class="state">
       <div class="lab">블록 하나만 실패</div>
@@ -311,7 +311,7 @@ flowchart TD
     <div class="state">
       <div class="lab">새로 고침 실패</div>
       <div class="alert warn" role="status"><b>통계를 새로 불러오지 못했습니다</b>마지막으로 불러온 통계를 표시합니다.</div>
-      <div class="help">간직하던 값을 그대로 그린다. 기준 시각은 이전 시각 그대로다</div>
+      <div class="help">이전에 불러온 데이터와 당시 기준 시각을 그대로 표시한다</div>
     </div>
   </div>
   <div class="spec">

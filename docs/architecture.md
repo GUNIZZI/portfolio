@@ -272,7 +272,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ### 4.6 블로그
 
-일하면서 만난 이슈를 정리한 글은 entity `post` 가 다룬다.(2026-12-08 사용자 결정, `docs/plan/blog/README.md` · `docs/plan/admin/posts/README.md`)
+업무 중 겪은 문제와 해결 과정을 정리한 글은 entity `post` 가 다룬다.(2026-12-08 사용자 결정, `docs/plan/blog/README.md` · `docs/plan/admin/posts/README.md`)
 
 | 하는 일                                     | 위치                                                    |
 | ------------------------------------------- | ------------------------------------------------------- |
