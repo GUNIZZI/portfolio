@@ -21,6 +21,7 @@
 - 디자인 방향 → `docs/design.md`, 색·층 → `docs/theme.md`, 모션 → `docs/motion.md`
 - 화면 기획 → `docs/plan/README.md` (`/plan-write` 가 쓴다. 뷰어는 `pnpm plan-index`)
 - 문장 → `docs/writing.md` (`/doc-write`, `/comment-write` 가 대조한다)
+- GPT 교차 검증 → `docs/orchestration.md` (`/plan-write` 가 기획 · 문장 검증을, `/doc-write` 가 문장 검증을 맡긴다)
 
 ## 디자인 시스템
 
@@ -45,6 +46,7 @@
 
 작업을 끝냈다고 말하기 전에 `pnpm check` (tc · lint · format · test)를 통과시킨다.
 화면을 고쳤다면 Playwright MCP 로 띄워 보고, 모션은 동작 줄이기 설정으로도 확인한다.
+코드의 로직을 고쳤다면 `pnpm check` 통과 뒤 `docs/orchestration.md` 대로 Codex 에 접근 방식 검증을 1회 맡긴다.(2026-12-21 사용자 결정)
 
 ## 커밋
 

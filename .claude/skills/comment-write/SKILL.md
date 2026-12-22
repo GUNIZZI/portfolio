@@ -34,7 +34,7 @@ description: 코드 주석의 한국어 문장을 docs/writing.md 규칙에 맞�
 
 ## 3~5. 공통 절차를 따른다
 
-`.claude/skills/doc-write/SKILL.md` 의 3 · 4 · 5 단계를 읽어서 그대로 따른다.
+`.claude/skills/doc-write/SKILL.md` 의 3 · 4 · 5단계를 읽어서 그대로 따른다.
 2갈래로 갈라 보고하고, 승인받은 줄만 치환하고, 새 규칙 후보를 제시하는 순서다.
 절차를 이 파일에 옮겨 적지 않는다.
 

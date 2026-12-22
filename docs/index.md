@@ -8,17 +8,18 @@ AI 전용 요약본을 따로 만들지 않는다.(Kozipsa `docs/index.md` 에�
 
 ## 작업별 문서
 
-| 작업                                              | 문서                                 |
-| ------------------------------------------------- | ------------------------------------ |
-| 프로젝트 구조와 계층을 파악한다                   | [architecture.md](./architecture.md) |
-| 파일을 새로 만들거나 옮긴다. 이름을 짓는다        | [conventions.md](./conventions.md)   |
-| 디자인 원본과 토큰 값의 근거를 본다               | [design.md](./design.md)             |
-| 화면에 색·층을 쓴다                               | [theme.md](./theme.md)               |
-| 애니메이션·인터랙션을 만든다                      | [motion.md](./motion.md)             |
-| 화면을 기획한다(PRD · 유저 플로우 · 와이어프레임) | [plan/README.md](./plan/README.md)   |
-| 테스트를 만들거나 돌린다                          | [test.md](./test.md)                 |
-| 커밋 메시지를 쓴다                                | [commit.md](./commit.md)             |
-| 문서나 한글 주석의 문장을 쓴다                    | [writing.md](./writing.md)           |
+| 작업                                              | 문서                                   |
+| ------------------------------------------------- | -------------------------------------- |
+| 프로젝트 구조와 계층을 파악한다                   | [architecture.md](./architecture.md)   |
+| 파일을 새로 만들거나 옮긴다. 이름을 짓는다        | [conventions.md](./conventions.md)     |
+| 디자인 원본과 토큰 값의 근거를 본다               | [design.md](./design.md)               |
+| 화면에 색·층을 쓴다                               | [theme.md](./theme.md)                 |
+| 애니메이션·인터랙션을 만든다                      | [motion.md](./motion.md)               |
+| 화면을 기획한다(PRD · 유저 플로우 · 와이어프레임) | [plan/README.md](./plan/README.md)     |
+| 테스트를 만들거나 돌린다                          | [test.md](./test.md)                   |
+| 커밋 메시지를 쓴다                                | [commit.md](./commit.md)               |
+| 문서나 한글 주석의 문장을 쓴다                    | [writing.md](./writing.md)             |
+| 문서와 코드를 GPT 에 교차 검증받는다              | [orchestration.md](./orchestration.md) |
 
 Next.js 16 의 API 는 학습 데이터와 다를 수 있다.
 코드를 쓰기 전에 `node_modules/next/dist/docs/` 의 해당 문서를 읽는다.(루트 `AGENTS.md`)
