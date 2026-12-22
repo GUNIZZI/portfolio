@@ -18,7 +18,7 @@ export const MANAGER_MESSAGE = {
     HIDDEN: '댓글을 숨겼습니다.',
     DELETED: '댓글을 삭제했습니다.',
     REPLIED: '답글을 남겼습니다.',
-    NOT_FOUND: '이미 없어진 댓글입니다.',
+    NOT_FOUND: '댓글을 찾을 수 없습니다.',
     INVALID: '답글을 남기지 못했습니다. 글을 확인해 주세요.',
     FAILED: '저장하지 못했습니다. 다시 시도해 주세요.',
     DELETE_TITLE: '이 댓글을 삭제할까요?',

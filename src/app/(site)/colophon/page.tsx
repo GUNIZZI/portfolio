@@ -9,7 +9,7 @@ import { getColophonData } from '@/entities/colophon/services/colophon.services'
 
 export const metadata: Metadata = {
     title: '제작 과정',
-    description: '이 사이트를 AI 와 함께 기획하고 디자인하고 개발한 과정을 정리했습니다.',
+    description: 'AI와 함께 이 사이트를 만든 과정을 기획부터 디자인, 개발까지 정리했습니다.',
 };
 
 export default async function ColophonPage() {

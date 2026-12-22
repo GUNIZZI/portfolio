@@ -69,7 +69,7 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.PROCESS}
                 title="PROCESS"
-                lead="이 순서로 만들었습니다. 단계를 누르면 그 내용으로 내려갑니다."
+                lead="제작 단계별로 작업 내용을 정리했습니다. 단계를 선택하면 해당 설명으로 이동합니다."
                 underline="brand"
             >
                 <ProcessSteps steps={process.items} isLinked />
@@ -79,7 +79,7 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.DESIGN}
                 title="DESIGN"
-                lead="취향에서 컨셉을 정하고, 레퍼런스를 모아 GPT 에 시안을 맡겼습니다."
+                lead="제가 좋아하는 스타일을 바탕으로 콘셉트를 정하고, 참고 이미지를 모아 GPT에 시안을 요청했습니다."
                 underline="primary"
             >
                 <ol className="grid gap-4 sm:grid-cols-2">

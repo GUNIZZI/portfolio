@@ -19,7 +19,7 @@ import ErrorBoundary from '@/shared/ui/errorBoundary/ErrorBoundary';
 
 export const metadata: Metadata = {
     title: '소개',
-    description: '웹 프론트엔드 개발자 GUNI 의 경력과 다루는 기술, 일하는 원칙을 소개합니다.',
+    description: '웹 프론트엔드 개발자 GUNI의 경력과 기술, 일할 때 지키는 원칙을 소개합니다.',
 };
 
 export default async function AboutPage() {

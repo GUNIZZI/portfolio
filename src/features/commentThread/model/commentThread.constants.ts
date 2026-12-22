@@ -11,7 +11,7 @@ export const THREAD_MESSAGE = {
     NAME_PLACEHOLDER: '이름',
     PASSWORD_PLACEHOLDER: '비밀번호',
     MESSAGE_PLACEHOLDER: '댓글을 남겨 주세요',
-    NOTICE: '댓글은 모두에게 공개되고, 내용은 AI 가 확인합니다. 비밀번호는 댓글을 지울 때 씁니다.',
+    NOTICE: 'AI가 내용을 확인한 뒤 댓글이 공개됩니다. 댓글을 삭제할 때는 비밀번호가 필요합니다.',
     SUBMIT: '등록',
     REPLY: '답글',
     DELETE: '삭제',
@@ -61,7 +61,7 @@ export const REJECT_REASON_MESSAGE = {
     [COMMENT_SUBMIT_REASON.DAILY_LIMIT]: () =>
         `댓글은 하루에 ${COMMENT_RATE.POSTS_PER_DAY}번까지 남길 수 있습니다. 내일 다시 남겨 주세요.`,
     [COMMENT_SUBMIT_REASON.DUPLICATE]: () =>
-        '이미 남긴 댓글과 같은 글입니다. 다른 글로 남겨 주세요.',
+        '이미 같은 내용의 댓글을 남겼습니다. 내용을 바꿔 주세요.',
     [COMMENT_SUBMIT_REASON.TOO_MANY_TRIES]: (waitMinutes: number) =>
         `짧은 시간에 여러 번 시도했습니다. ${waitMinutes}분 뒤에 다시 남겨 주세요.`,
     [COMMENT_SUBMIT_REASON.TOTAL_LIMIT]: () =>
@@ -71,8 +71,8 @@ export const REJECT_REASON_MESSAGE = {
     [COMMENT_SUBMIT_REASON.BANNED_WORD]: () =>
         '쓸 수 없는 말이 들어 있습니다. 고친 뒤에 다시 남겨 주세요.',
     [COMMENT_SUBMIT_REASON.AI]: () =>
-        'AI 가 공개하기 어려운 내용으로 봤습니다. 고친 뒤에 다시 남겨 주세요.',
-    [COMMENT_SUBMIT_REASON.PARENT_GONE]: () => '답글을 달 댓글이 없어졌습니다.',
+        'AI 검토 결과 이 댓글은 공개할 수 없습니다. 내용을 수정한 뒤 다시 남겨 주세요.',
+    [COMMENT_SUBMIT_REASON.PARENT_GONE]: () => '답글을 달려는 댓글을 찾을 수 없습니다.',
 } as const;
 
 /** 비밀번호를 여러 번 틀렸을 때의 문구 */

@@ -11,7 +11,7 @@ import { getProjectList } from '@/entities/project/services/project.services';
 export const metadata: Metadata = {
     title: '프로젝트',
     description:
-        '관리 화면과 대시보드, 디자인 시스템처럼 매일 여는 화면을 만든 작업을 케이스 스터디로 정리했습니다.',
+        '관리 화면과 대시보드를 개발하고 디자인 시스템을 구축한 과정을 프로젝트별로 정리했습니다.',
 };
 
 export default async function WorkPage() {

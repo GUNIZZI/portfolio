@@ -7,7 +7,7 @@ export const WALL_MESSAGE = {
     LEAD: '들렀다 간 흔적을 남겨 주세요. “안녕!” 한마디도 좋아요.',
     NAME_PLACEHOLDER: '이름',
     MESSAGE_PLACEHOLDER: '남길 말',
-    NOTICE: '남긴 낙서는 모두에게 공개되고, 내용은 AI 가 확인합니다',
+    NOTICE: 'AI가 내용을 확인한 뒤 낙서가 공개됩니다',
     SUBMIT: '남기기',
     WRITE: '낙서 남기기',
     WRITER_TITLE: '낙서 남기기',
@@ -51,7 +51,7 @@ export const REJECT_REASON_MESSAGE = {
     [GUESTBOOK_SUBMIT_REASON.BANNED_WORD]: () =>
         '쓸 수 없는 말이 들어 있어요. 고친 뒤에 다시 남겨 주세요',
     [GUESTBOOK_SUBMIT_REASON.AI]: () =>
-        'AI 가 공개하기 어려운 내용으로 봤어요. 고친 뒤에 다시 남겨 주세요',
+        'AI 검토 결과 이 낙서는 공개할 수 없어요. 내용을 수정한 뒤 다시 남겨 주세요',
 } as const;
 
 /**

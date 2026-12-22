@@ -11,7 +11,7 @@ import { getPostList } from '@/entities/post/services/post.services';
 
 export const metadata: Metadata = {
     title: '블로그',
-    description: '일하면서 만난 이슈를 정리한 글',
+    description: '업무 중 겪은 문제와 해결 과정을 정리한 글',
 };
 
 /** 글마다 공개한 댓글의 수. 읽지 못하면 빈 값을 낸다. 목록은 그대로 그린다 */

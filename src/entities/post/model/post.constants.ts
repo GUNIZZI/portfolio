@@ -34,7 +34,7 @@ export const POST_FIELD_ERROR = {
  */
 export const POST_API_ERROR = {
     UNAUTHORIZED: '등록 토큰이 없거나 맞지 않습니다.',
-    INVALID_JSON: '요청의 본문이 JSON 이 아닙니다.',
+    INVALID_JSON: '요청 본문이 JSON 형식이 아닙니다.',
     NOT_FOUND: '글을 찾을 수 없습니다.',
     IMAGE_TYPE: 'PNG · JPG · WebP 파일만 올릴 수 있습니다.',
     IMAGE_SIZE: '4MB 이하의 파일만 올릴 수 있습니다.',

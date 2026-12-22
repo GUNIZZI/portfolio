@@ -61,5 +61,5 @@ export const MANAGER_MESSAGE = {
     LOAD_FAILED_TITLE: '글을 불러오지 못했습니다',
     LOAD_FAILED_DESCRIPTION: '잠시 뒤에 다시 시도해 주세요.',
     DELETE_TITLE: '글을 삭제할까요?',
-    DELETE_DESCRIPTION: '이 글을 지웁니다. 되돌릴 수 없습니다.',
+    DELETE_DESCRIPTION: '삭제한 글은 복구할 수 없습니다.',
 } as const;

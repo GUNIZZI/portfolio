@@ -11,8 +11,8 @@ export const EXPERIENCE_CACHE_TAG = 'experiences';
 export const EXPERIENCE_FIELD_ERROR = {
     COMPANY: '회사를 입력해 주세요.',
     YEAR: '연도 4자리를 입력해 주세요.',
-    END_BEFORE_START: '퇴사날짜는 입사날짜보다 앞설 수 없습니다.',
+    END_BEFORE_START: '퇴사 날짜는 입사 날짜보다 앞설 수 없습니다.',
     TOTAL_PROJECTS: '1 이상의 숫자를 입력해 주세요.',
     PROJECT_NAME: '이름을 입력해 주세요.',
-    PROJECT_DATE: '2025.06 또는 2022 처럼 입력해 주세요.',
+    PROJECT_DATE: '2025.06 또는 2022처럼 입력해 주세요.',
 } as const;

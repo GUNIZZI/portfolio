@@ -66,13 +66,13 @@ describe('ExperienceForm 의 검증', () => {
         await userEvent.type(getInput('startYear'), '2025');
         await userEvent.type(getInput('endYear'), '2024');
         expect(
-            await screen.findByText('퇴사날짜는 입사날짜보다 앞설 수 없습니다.'),
+            await screen.findByText('퇴사 날짜는 입사 날짜보다 앞설 수 없습니다.'),
         ).toBeInTheDocument();
 
         await userEvent.clear(getInput('startYear'));
         await userEvent.type(getInput('startYear'), '2020');
         expect(
-            screen.queryByText('퇴사날짜는 입사날짜보다 앞설 수 없습니다.'),
+            screen.queryByText('퇴사 날짜는 입사 날짜보다 앞설 수 없습니다.'),
         ).not.toBeInTheDocument();
     });
 

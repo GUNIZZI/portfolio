@@ -54,7 +54,7 @@ describe('ExperienceFormSchema', () => {
 
     it('퇴사가 입사보다 앞서면 퇴사의 자리에 알린다', () => {
         expect(toErrors({ ...VALUE, endYear: '2024' })).toEqual({
-            endYear: '퇴사날짜는 입사날짜보다 앞설 수 없습니다.',
+            endYear: '퇴사 날짜는 입사 날짜보다 앞설 수 없습니다.',
         });
         expect(toErrors({ ...VALUE, endYear: '2025' })).toEqual({});
     });
@@ -79,7 +79,7 @@ describe('ExperienceFormSchema', () => {
                 ...VALUE,
                 projects: project ? [{ ...project, date }] : [],
             });
-            expect(errors).toEqual({ 'projects.0.date': '2025.06 또는 2022 처럼 입력해 주세요.' });
+            expect(errors).toEqual({ 'projects.0.date': '2025.06 또는 2022처럼 입력해 주세요.' });
         }
     });
 });
