@@ -64,7 +64,7 @@ GUNI 가 어떤 개발자인지 홈보다 자세히 보여 주는 페이지다. 
     - 768px 미만에는 둘 자리가 없어 회사 이름 줄의 기간이 대신한다.(`src/features/experienceTimeline/ui/TimelineMarker.tsx`)
 - 기술 묶음은 홈의 기술 타일보다 자세히 쓴다. 「기술」 절
 - **기술 섹션의 제목 줄과 카드 격자 사이에 버튼 `See What I Use` 를 둔다.**(요구사항 9) 누르면 사용 도구 페이지(`/uses`)로 간다.([사용 도구 기획](../uses/README.md) 「들어오는 곳」)
-    - 버튼은 `shared/ui/button` 이다. 홈의 More About Me 와 같은 모양이다. 아직 구현하지 않았다.
+    - 버튼은 `shared/ui/button` 이다. 홈의 More About Me 와 같은 모양이다.(`src/features/skillGroups/ui/SkillGroups.tsx`)
     - 기술 묶음에는 만드는 데 쓰는 기술을 적고, 장비 · 앱 · AI 도구는 사용 도구 페이지에 적는다.([사용 도구 기획](../uses/README.md) 「묶음의 기준」)
 - **인트로는 왼쪽에 캐릭터, 오른쪽에 제목과 글을 둔다.**(2026-11-20 사용자 결정) 캐릭터를 상반신에서 전신 그림으로 바꿔 세로로 길어졌다.(`public/images/characters/about_new.png`, `src/features/aboutIntro/ui/AboutIntro.tsx`)
 - 성장 경로는 디자인 → 플래시 → 마크업 · JS → Vue → React · TS 다. 기존 페이지의 그림을 한 줄로 옮긴다.
@@ -220,4 +220,4 @@ GUNI 가 어떤 개발자인지 홈보다 자세히 보여 주는 페이지다. 
 | 10  | 성장 경로                 | 인트로에 한 줄                                                          | 확정(요구사항 8)                                                                   |
 | 11  | 작업 상세와 잇는 프로젝트 | `KOZIPSA Web Admin` → `/project/kozipsa`                                | 잇기로 확정(2026-11-16). 나머지 대상은 사용자                                      |
 | 12  | 소개 문단                 | 2문단                                                                   | 문구는 임시라 사용자가 바꾼다                                                      |
-| 13  | 사용 도구로 가는 버튼     | 기술 섹션의 도입부에 `See What I Use`. `/uses` 로 간다                  | 확정(2026-12-22 사용자 결정, 요구사항 9). 아직 구현하지 않았다                     |
+| 13  | 사용 도구로 가는 버튼     | 기술 섹션의 도입부에 `See What I Use`. `/uses` 로 간다                  | 확정(2026-12-22 사용자 결정, 요구사항 9)                                           |

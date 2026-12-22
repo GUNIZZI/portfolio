@@ -1,4 +1,7 @@
+import Link from 'next/link';
+
 import type { AboutSkillGroupData } from '@/entities/about/model/about.types';
+import { Button } from '@/shared/ui/button/button';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
 
@@ -20,6 +23,17 @@ export default function SkillGroups({ groups }: OwnProps) {
                         What I <span className="text-primary">work with</span>
                     </p>
                 </div>
+                {/* 카드 격자를 지나기 전에 찾도록 도입부에 둔다 */}
+                <Button
+                    asChild
+                    variant="outlineBrand"
+                    size="md"
+                    effect="sweep"
+                    arrow="end"
+                    className="self-start"
+                >
+                    <Link href="/uses">See What I Use</Link>
+                </Button>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
                     {groups.map((group) => (
                         <li
