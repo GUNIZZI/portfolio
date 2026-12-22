@@ -55,7 +55,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    LS["S-01 글 목록. 처음 탭은 숨김"]:::screen --> L[/"고른 탭의 글 20건"/]:::api
+    LS["S-01 글 목록. 처음 탭은 전체"]:::screen --> L[/"고른 탭의 글 20건"/]:::api
     L --> OK{"불러왔는가"}:::decision
     OK -->|"아니요"| ERR["S-02 불러오지 못함"]:::warn
     ERR -.->|"다시 시도"| L

@@ -18,19 +18,19 @@ export function toEditHref(id: string): string {
     return `${POST_MANAGER_ROUTE}/${id}`;
 }
 
-/** 처음 탭. 새로 등록된 글이 숨김에 있다.(docs/plan/admin/posts/README.md 「상태로 걸러 보기」) */
-const DEFAULT_FILTER: PostStatusFilter = POST_STATUS_FILTER.HIDDEN;
+/** 처음 탭. 모든 글을 먼저 보여 준다.(docs/plan/admin/posts/README.md 「상태로 걸러 보기」) */
+const DEFAULT_FILTER: PostStatusFilter = POST_STATUS_FILTER.ALL;
 
 /** 탭의 순서와 이름 */
 export const STATUS_TABS: readonly { filter: PostStatusFilter; label: string }[] = [
-    { filter: POST_STATUS_FILTER.HIDDEN, label: '숨김' },
-    { filter: POST_STATUS_FILTER.PUBLIC, label: '공개' },
     { filter: POST_STATUS_FILTER.ALL, label: '전체' },
+    { filter: POST_STATUS_FILTER.PUBLIC, label: '공개' },
+    { filter: POST_STATUS_FILTER.HIDDEN, label: '숨김' },
 ];
 
 /**
  * 탭과 페이지를 고른 목록의 주소. 고른 값은 주소에 남긴다.
- * 숨김과 1페이지는 처음 값이라 적지 않는다. 방명록 관리와 같은 방식이다
+ * 전체와 1페이지는 처음 값이라 적지 않는다. 방명록 관리와 같은 방식이다
  * @param filter - 고른 탭
  * @param page - 페이지 번호. 1부터 센다
  */

@@ -180,11 +180,11 @@ export async function getPostIdList(): Promise<string[]> {
 const STATUS_FILTERS: readonly PostStatusFilter[] = Object.values(POST_STATUS_FILTER);
 
 /**
- * 주소의 값을 관리 화면의 탭으로 읽는다. 3가지가 아닌 값은 숨김이다.
+ * 주소의 값을 관리 화면의 탭으로 읽는다. 3가지가 아닌 값은 전체다.
  * (docs/plan/admin/posts/README.md 「상태로 걸러 보기」)
  */
 export function parsePostStatusFilter(value: unknown): PostStatusFilter {
-    return STATUS_FILTERS.find((filter) => filter === value) ?? POST_STATUS_FILTER.HIDDEN;
+    return STATUS_FILTERS.find((filter) => filter === value) ?? POST_STATUS_FILTER.ALL;
 }
 
 /** 주소의 값을 페이지 번호로 읽는다. 1 이상의 정수가 아니면 1 이다 */

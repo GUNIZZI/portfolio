@@ -102,7 +102,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    LS["S-01 글 목록. 처음 탭은 숨김"]:::screen --> L[/"고른 탭의 글 20건"/]:::api
+    LS["S-01 글 목록. 처음 탭은 전체"]:::screen --> L[/"고른 탭의 글 20건"/]:::api
     L --> OK{"불러왔는가"}:::decision
     OK -->|"아니요"| ERR["S-02 불러오지 못함"]:::warn
     ERR -.->|"다시 시도"| L
@@ -205,7 +205,7 @@ flowchart TD
     <div class="frame">
       <div class="tabs rel"><span class="m abs">1</span><b>GUNI</b><span class="t">대시보드</span><span class="t">프로젝트</span><span class="t">소개</span><span class="t">경력</span><span class="t">제작 과정</span><span class="t">방명록</span><span class="t on">블로그</span><span class="sp"></span><span class="btn ghost">사이트 보기 ↗</span><span class="btn ghost">로그아웃</span></div>
       <div class="ph"><div><h4>블로그</h4><p>블로그의 글을 확인하고 공개한다</p></div></div>
-      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">숨김 <span class="cnt">2</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">전체 <span class="cnt">16</span></span><span class="sp"></span><span class="rel"><span class="m abs r">10</span><span class="muted small">홈 노출 2건</span></span><span class="rel"><span class="m abs r">8</span><span class="btn pri sm">+ 글 등록</span></span></div>
+      <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">전체 <span class="cnt">16</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">숨김 <span class="cnt">2</span></span><span class="sp"></span><span class="rel"><span class="m abs r">10</span><span class="muted small">홈 노출 2건</span></span><span class="rel"><span class="m abs r">8</span><span class="btn pri sm">+ 글 등록</span></span></div>
       <div class="tw rel"><span class="m abs">3</span>
         <table>
           <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">공개</th><th class="c">홈 노출</th><th class="c">작성일</th><th class="c">삭제</th></tr></thead>
@@ -219,14 +219,14 @@ flowchart TD
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>GNB</b> <code>widgets/adminHeader</code><p>명세는 대시보드 와이어프레임(../dashboard/wireframe.html)의 「GNB」 표가 갖는다. 메뉴의 7번째가 「블로그」 이고 이 화면과 <a href="#s03">S-03</a> 에서 강조한다</p></div></li>
-      <li><span class="m">2</span><div><b>StatusTabs</b> <code>features/postManager</code><p>숨김 · 공개 · 전체. 탭마다 건수. 처음은 숨김. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
+      <li><span class="m">2</span><div><b>StatusTabs</b> <code>features/postManager</code><p>전체 · 공개 · 숨김. 탭마다 건수. 처음은 전체. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
       <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>등록한 시각이 늦은 것부터 20건. 열의 명세는 아래 표. 예시의 글과 숫자는 그림용이다</p></div></li>
       <li><span class="m">4</span><div><b>제목</b><p>누르면 <a href="#s03">S-03</a></p></div></li>
       <li><span class="m">5</span><div><b>Switch</b> <code>shared/ui/switch</code><p>공개. 켜면 공개, 끄면 숨김(그림의 두 글은 숨긴 글이라 꺼짐). 확인 창 없이 바로 저장하고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 스위치와 삭제 버튼이 비활성이고, 실패하면 이전 값으로 되돌린다. 이름은 「&lt;제목&gt; 공개」. 정책은 README 「공개 · 숨김」</p></div></li>
       <li><span class="m">6</span><div><b>Button</b> <code>shared/ui/button</code><p>휴지통 아이콘. 이름은 「&lt;제목&gt; 삭제」. 누르면 <a href="#p01">P-01</a></p></div></li>
       <li><span class="m">7</span><div><b>Pagination</b> <code>shared/ui/pagination</code><p>20건씩. 페이지는 주소에 남는다</p></div></li>
       <li><span class="m">8</span><div><b>Button</b> <code>shared/ui/button</code><p>누르면 <a href="#s04">S-04</a></p></div></li>
-      <li><span class="m">9</span><div><b>Switch</b> <code>shared/ui/switch</code><p>홈 노출. 공개한 글만 켤 수 있고, 숨긴 글은 비활성이다(그림은 숨김 탭이라 비활성). 바꾸면 바로 저장하고 <a href="#p02">P-02</a> 를 띄운다. 실패하면 이전 값으로 되돌린다. 이름은 「&lt;제목&gt; 홈 노출」. 정책은 README 「홈 노출」</p></div></li>
+      <li><span class="m">9</span><div><b>Switch</b> <code>shared/ui/switch</code><p>홈 노출. 공개한 글만 켤 수 있고, 숨긴 글은 비활성이다(그림의 두 글은 숨긴 글이라 비활성). 바꾸면 바로 저장하고 <a href="#p02">P-02</a> 를 띄운다. 실패하면 이전 값으로 되돌린다. 이름은 「&lt;제목&gt; 홈 노출」. 정책은 README 「홈 노출」</p></div></li>
       <li><span class="m">10</span><div><b>홈 노출 건수</b><p>홈 노출을 켠 글의 수. 탭과 상관없이 전체에서 센다. 스위치를 바꾸면 바로 바뀐다</p></div></li>
     </ol></aside>
   </div>

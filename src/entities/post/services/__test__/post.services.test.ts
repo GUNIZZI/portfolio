@@ -146,11 +146,11 @@ describe('공개 화면의 조회', () => {
 });
 
 describe('관리 화면의 조회', () => {
-    it('주소의 값이 3가지가 아니면 숨김 탭이다', () => {
+    it('주소의 값이 3가지가 아니면 전체 탭이다', () => {
         expect(parsePostStatusFilter('public')).toBe('public');
-        expect(parsePostStatusFilter('all')).toBe('all');
-        expect(parsePostStatusFilter('held')).toBe('hidden');
-        expect(parsePostStatusFilter(undefined)).toBe('hidden');
+        expect(parsePostStatusFilter('hidden')).toBe('hidden');
+        expect(parsePostStatusFilter('held')).toBe('all');
+        expect(parsePostStatusFilter(undefined)).toBe('all');
     });
 
     it('페이지 번호가 1 이상의 정수가 아니면 1 이다', () => {

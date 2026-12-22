@@ -13,7 +13,7 @@ interface OwnProps {
 }
 
 /**
- * 상태 탭. 숨김 · 공개 · 전체의 링크다. 고른 탭은 주소에 남아, 상태를 따로 두지 않는다.
+ * 상태 탭. 전체 · 공개 · 숨김의 링크다. 고른 탭은 주소에 남아, 상태를 따로 두지 않는다.
  * 탭을 바꾸면 1페이지로 돌아간다. 지금 고른 값은 aria-current 로 알린다.
  * 모양은 방명록 관리의 탭과 같다.(src/features/guestbookManager/ui/StatusTabs.tsx)
  */
