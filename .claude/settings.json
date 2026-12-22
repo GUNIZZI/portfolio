@@ -3,6 +3,7 @@
         "allow": [
             "Bash(: > .git/.commit-skill-token)",
             "Bash(: > .git/.commit-docs-ok)",
+            "Bash(: > .git/.commit-verify-skip)",
             "Bash(./.claude/skills/commit/status.sh)",
             "Bash(./.claude/skills/commit/verify.sh:*)",
             "Bash(pnpm check)",
@@ -32,6 +33,15 @@
             }
         ],
         "PostToolUse": [
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify_log.py\""
+                    }
+                ]
+            },
             {
                 "matcher": "Write|Edit",
                 "hooks": [

@@ -21,7 +21,7 @@
 - 디자인 방향 → `docs/design.md`, 색·층 → `docs/theme.md`, 모션 → `docs/motion.md`
 - 화면 기획 → `docs/plan/README.md` (`/plan-write` 가 쓴다. 뷰어는 `pnpm plan-index`)
 - 문장 → `docs/writing.md` (`/doc-write`, `/comment-write` 가 대조한다)
-- GPT 교차 검증 → `docs/orchestration.md` (`/plan-write` 가 기획 · 문장 검증을, `/doc-write` 가 문장 검증을 맡긴다)
+- GPT 교차 검증 → `docs/orchestration.md` (`/plan-write` 가 기획 · 문장 검증을, `/doc-write` 가 문장 검증을 맡긴다. 커밋 훅이 기록을 확인한다)
 
 ## 디자인 시스템
 
@@ -47,6 +47,7 @@
 작업을 끝냈다고 말하기 전에 `pnpm check` (tc · lint · format · test)를 통과시킨다.
 화면을 고쳤다면 Playwright MCP 로 띄워 보고, 모션은 동작 줄이기 설정으로도 확인한다.
 코드의 로직을 고쳤다면 `pnpm check` 통과 뒤 `docs/orchestration.md` 대로 Codex 에 접근 방식 검증을 1회 맡긴다.(2026-12-21 사용자 결정)
+`.md` 를 고쳤다면 커밋하기 전에 같은 문서대로 한글 문장 검증을 1회 맡긴다.(2026-12-22 사용자 결정)
 
 ## 커밋
 
@@ -60,4 +61,5 @@
 `git commit` 은 PreToolUse 훅(`.claude/hooks/guard-commit.py`)이 차단하며,
 스킬 절차에서 발급하는 1회용 토큰이 있을 때만 통과한다.
 디자인 시스템(`src/style/tokens/`, `src/shared/ui/`) 변경에 문서가 함께 있지 않아도 차단한다.
+교차 검증 기록이 없는 파일이 들어 있어도 차단한다.(`docs/orchestration.md` 5절)
 메시지 규칙 전문은 `docs/commit.md` 다.

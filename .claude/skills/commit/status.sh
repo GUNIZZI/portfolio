@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # /commit 1 단계를 한 번에 뜬다. 명령마다 나눠 부르면 Bash 호출 원가만큼 느려진다. (Kozipsa 에서 이식)
-# 상태, 이력, 자격증명 차단, 범위 판정, 변경 본문을 순서대로 낸다.
+# 상태, 이력, 자격증명 차단, 범위 판정, 교차 검증, 변경 본문을 순서대로 낸다.
 set -uo pipefail
 cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" || exit 1
 
@@ -45,6 +45,11 @@ if [ -n "$ds" ]; then
 else
   echo "디자인 시스템 없음 — /commit-quick 가능"
 fi
+
+echo
+echo "=== 교차 검증 ==="
+# 판정은 guard-commit.py 가 커밋을 막을 때 사용하는 모듈이 한다.
+python3 .claude/hooks/verify_log.py --status
 
 echo
 echo "=== 변경 본문 ==="

@@ -7,13 +7,16 @@
      `.git/.commit-docs-ok`(1회용)가 있으면 통과시킨다.
   2-1. **토큰 가드**: 스테이징된 diff 에 토큰에 없는 표기가 새로 들어왔으면 경고한다.
      guard-tokens.py 를 빠져나온 것을 잡는 마지막 그물이라 **차단하지 않고 알리기만** 한다.
+  2-2. **검증 가드**: 교차 검증 기록이 없는 파일이 들어 있으면 차단한다.
+     기록은 verify_log.py 가 Codex 워커를 시작할 때 남긴다.
+     접근 방식만 `.git/.commit-verify-skip`(1회용)으로 건너뛸 수 있다.(docs/orchestration.md 5절)
   3. **스킬 가드**: `.commit-skill-token`이 존재하고 TTL 이내면 통과시키고 즉시 삭제한다 (1회용).
   4. 어느 쪽이든 걸리면 exit 2로 차단하고 사유를 stderr로 Claude에게 돌려준다.
 
-검사 순서가 문서 → 스킬인 이유: 문서 가드에서 막힐 때 스킬 토큰을 소모하지 않아야
-문서를 보완한 뒤 재시도할 수 있다.
+검사 순서가 문서 → 검증 → 스킬인 이유: 앞의 가드에서 막힐 때 스킬 토큰을 소모하지 않아야
+문서를 보완하거나 검증을 받은 뒤 재시도할 수 있다.
 
-두 토큰 모두 `.claude/skills/commit/SKILL.md`의 절차를 따를 때만 발급된다.
+세 토큰 모두 `.claude/skills/commit/SKILL.md`의 절차를 따를 때만 발급된다.
 """
 
 import json
@@ -25,9 +28,11 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guard_tokens import CHECKS, is_target  # noqa: E402  검사 패턴은 그쪽에만 정의한다
+import verify_log  # noqa: E402  검증 대상과 기록 판정은 그쪽에만 정의한다
 
 TOKEN_NAME = ".commit-skill-token"
 DOCS_TOKEN_NAME = ".commit-docs-ok"
+VERIFY_SKIP_TOKEN_NAME = ".commit-verify-skip"
 TOKEN_TTL_SEC = 300
 
 # 디자인 시스템 범위. 이 아래가 바뀌면 문서도 함께 봐야 한다.
@@ -81,7 +86,8 @@ def is_git_commit(command):
 
 
 def consume_token(project_dir, name=TOKEN_NAME):
-    token_path = os.path.join(project_dir, ".git", name)
+    # 스킬이 토큰을 git rev-parse --git-dir 아래에 발급한다. 워크트리에서도 같은 곳을 본다.
+    token_path = os.path.join(verify_log.git_dir(project_dir), name)
     if not os.path.exists(token_path):
         return False
     try:
@@ -148,6 +154,29 @@ def staged_token_findings(project_dir, command):
     return findings
 
 
+def is_all_commit(command):
+    return " -a" in f" {command}" or "--all" in command
+
+
+def unverified(project_dir, command):
+    """교차 검증 기록이 없는 파일을 종류별로 돌려준다. 판정할 수 없으면 None."""
+    changes = verify_log.staged_changes(project_dir, with_unstaged=is_all_commit(command))
+    if changes is None:
+        return None
+    return verify_log.missing(project_dir, changes)
+
+
+def block_unverified(kind, paths, extra=""):
+    label = verify_log.LABELS[kind]
+    listed = "\n".join(f"  · {path}" for path in paths)
+    print(
+        f"{label} 교차 검증 기록이 없는 파일이 커밋에 들어 있다.\n{listed}\n"
+        f"커밋하지 말고 docs/orchestration.md 대로 {label} 검증을 먼저 맡길 것.{extra}",
+        file=sys.stderr,
+    )
+    sys.exit(2)
+
+
 def needs_doc_review(paths):
     """DS 파일이 들어 있는데 문서 파일이 하나도 없으면 True."""
     if not any(path.startswith(DS_PREFIXES) for path in paths):
@@ -186,6 +215,23 @@ def main():
             file=sys.stderr,
         )
         sys.exit(2)
+
+    # 검증 가드. 건너뛰기 토큰은 다른 종류가 모두 통과한 뒤에만 소모한다.
+    try:
+        missing = unverified(project_dir, command)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        fail_open(f"검증 기록 조회 실패 ({exc}) — 통과시킴")
+    if missing:
+        for kind in (verify_log.SENTENCE, verify_log.PLAN):
+            if missing[kind]:
+                block_unverified(kind, missing[kind])
+        if missing[verify_log.APPROACH] and not consume_token(project_dir, VERIFY_SKIP_TOKEN_NAME):
+            block_unverified(
+                verify_log.APPROACH,
+                missing[verify_log.APPROACH],
+                "\n로직이 바뀌지 않은 변경이면 분할표에 `검증 생략 — 사유` 를 적어 컨펌을 받은 뒤, "
+                "`.git/.commit-verify-skip` 을 발급해 재시도한다. 컨펌 없이 발급하지 않는다.",
+            )
 
     # 토큰 가드는 알리기만 한다. 토큰에 없는 표기에 근거가 있는 경우가 실제로 있어(딤, 이미지 위 컨트롤)
     # 차단하면 정당한 커밋까지 막힌다. 판단은 사람과 Claude 가 한다.
