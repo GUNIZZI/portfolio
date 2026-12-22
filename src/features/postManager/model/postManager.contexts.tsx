@@ -10,7 +10,7 @@ export interface PostRowChangeData {
 }
 
 /**
- * 목록의 행마다 바꾸는 중인지. 홈 노출 칸과 동작 칸이 다른 칸이라 이 값을 나눠 갖는다.
+ * 목록의 행마다 바꾸는 중인지. 공개 · 홈 노출 · 삭제가 다른 칸이라 이 값을 나눠 갖는다.
  * PostRowChangeProvider 가 넣고 usePostRowChange 가 읽는다
  */
 export const PostRowChangeContext = createContext<PostRowChangeData | null>(null);

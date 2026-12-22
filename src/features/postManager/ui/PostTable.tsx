@@ -15,10 +15,10 @@ import type {
 } from '@/entities/post/model/post.types';
 import { DataTable } from '@/shared/ui/dataTable/dataTable';
 import Panel from '@/shared/ui/panel/Panel';
-import { cn } from '@/shared/util/cn';
 
 import { MANAGER_MESSAGE, toEditHref, toListHref } from '../model/postManager.constants';
 import PostFeaturedSwitch from './PostFeaturedSwitch';
+import PostPublishedSwitch from './PostPublishedSwitch';
 import PostRowActions from './PostRowActions';
 import PostRowChangeProvider from './PostRowChangeProvider';
 
@@ -57,22 +57,11 @@ const toColumns = (
         ),
     },
     {
-        id: 'status',
-        header: '상태',
+        id: 'published',
+        // 누르면 곧바로 공개 · 숨김을 바꾼다.(docs/plan/admin/posts/README.md 「공개 · 숨김」)
+        header: '공개',
         meta: { className: 'px-4 md:w-20 text-center' },
-        cell: ({ row }) => (
-            <span
-                className={cn(
-                    'text-caption',
-                    // 확인을 기다리는 숨긴 글만 도드라지게 적는다
-                    row.original.isPublished
-                        ? 'text-muted-foreground'
-                        : 'font-semibold text-strong',
-                )}
-            >
-                {row.original.isPublished ? '공개' : '숨김'}
-            </span>
-        ),
+        cell: ({ row }) => <PostPublishedSwitch row={row.original} />,
     },
     {
         id: 'featured',
@@ -113,9 +102,9 @@ const toColumns = (
         ),
     },
     {
-        id: 'actions',
-        header: '동작',
-        meta: { className: 'px-4 md:w-28 text-center' },
+        id: 'delete',
+        header: '삭제',
+        meta: { className: 'px-4 md:w-20 text-center' },
         cell: ({ row }) => <PostRowActions row={row.original} />,
     },
 ];

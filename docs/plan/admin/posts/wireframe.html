@@ -119,13 +119,13 @@ flowchart TD
 ```
 
 - 탭과 페이지는 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다.
-- 숨김의 행에는 공개 버튼이, 공개의 행에는 숨김 버튼이 있다.
+- 행의 공개 스위치로 바꾼다. 켜면 공개, 끄면 숨김이다.
 - 공개와 숨김은 확인 창을 띄우지 않는다.
-- 전체 탭에서는 행이 빠지지 않고 상태 표시와 버튼만 바뀐다.
-- 바꾸는 동안에는 그 행의 버튼을 누를 수 없다.
+- 전체 탭에서는 행이 빠지지 않고 스위치만 바뀐다.
+- 바꾸는 동안에는 그 행의 스위치와 삭제 버튼을 누를 수 없다. 실패하면 스위치가 이전 값으로 돌아간다.
 - 숨기면 홈 노출도 함께 끈다. 다시 공개해도 홈 노출은 꺼져 있다.
 - 바꾸려는 글이 이미 없으면 경고 토스트를 띄우고 목록을 다시 읽는다.
-- 세션이 만료된 뒤 버튼을 누르면 로그인 화면으로 이동한다.
+- 세션이 만료된 뒤 스위치를 누르면 로그인 화면으로 이동한다.
 
 ## 4. 글 등록 · 수정
 
@@ -208,10 +208,10 @@ flowchart TD
       <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">숨김 <span class="cnt">2</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">전체 <span class="cnt">16</span></span><span class="sp"></span><span class="rel"><span class="m abs r">10</span><span class="muted small">홈 노출 2건</span></span><span class="rel"><span class="m abs r">8</span><span class="btn pri sm">+ 글 등록</span></span></div>
       <div class="tw rel"><span class="m abs">3</span>
         <table>
-          <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">상태</th><th class="c">홈 노출</th><th class="c">작성일</th><th class="c">동작</th></tr></thead>
+          <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">공개</th><th class="c">홈 노출</th><th class="c">작성일</th><th class="c">삭제</th></tr></thead>
           <tbody>
-            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">4</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b></span></td><td>portfolio</td><td class="muted">Next.js · 캐시</td><td class="c"><b>숨김</b></td><td class="c"><span class="rel"><span class="m abs">9</span><span class="sw ro" aria-disabled="true"></span></span></td><td><div class="cell2">2026.12.08<small>(17:42)</small></div></td><td class="c"><span class="rel"><span class="m abs">5</span><span class="btn sm">공개</span></span><span class="rel"><span class="m abs r">6</span><span class="btn sm danger">🗑</span></span></td></tr>
-            <tr><td class="title"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b></td><td>Kozipsa</td><td class="muted">Firestore</td><td class="c"><b>숨김</b></td><td class="c"><span class="sw ro" aria-disabled="true"></span></td><td><div class="cell2">2026.12.02<small>(10:12)</small></div></td><td class="c"><span class="btn sm">공개</span><span class="btn sm danger">🗑</span></td></tr>
+            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">4</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b></span></td><td>portfolio</td><td class="muted">Next.js · 캐시</td><td class="c"><span class="rel"><span class="m abs">5</span><span class="sw"></span></span></td><td class="c"><span class="rel"><span class="m abs">9</span><span class="sw ro" aria-disabled="true"></span></span></td><td><div class="cell2">2026.12.08<small>(17:42)</small></div></td><td class="c"><span class="rel"><span class="m abs r">6</span><span class="btn sm danger">🗑</span></span></td></tr>
+            <tr><td class="title"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b></td><td>Kozipsa</td><td class="muted">Firestore</td><td class="c"><span class="sw"></span></td><td class="c"><span class="sw ro" aria-disabled="true"></span></td><td><div class="cell2">2026.12.02<small>(10:12)</small></div></td><td class="c"><span class="btn sm danger">🗑</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -222,7 +222,7 @@ flowchart TD
       <li><span class="m">2</span><div><b>StatusTabs</b> <code>features/postManager</code><p>숨김 · 공개 · 전체. 탭마다 건수. 처음은 숨김. 고른 탭은 주소에 남는다. 탭을 바꾸면 1페이지로 돌아간다. 값은 README 「상태로 걸러 보기」</p></div></li>
       <li><span class="m">3</span><div><b>DataTable</b> <code>shared/ui/dataTable</code><p>등록한 시각이 늦은 것부터 20건. 열의 명세는 아래 표. 예시의 글과 숫자는 그림용이다</p></div></li>
       <li><span class="m">4</span><div><b>제목</b><p>누르면 <a href="#s03">S-03</a></p></div></li>
-      <li><span class="m">5</span><div><b>Button</b> <code>shared/ui/button</code><p>숨김의 행은 「공개」, 공개의 행은 「숨김」. 확인 창 없이 바로 바꾸고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 버튼이 비활성이다</p></div></li>
+      <li><span class="m">5</span><div><b>Switch</b> <code>shared/ui/switch</code><p>공개. 켜면 공개, 끄면 숨김(그림의 두 글은 숨긴 글이라 꺼짐). 확인 창 없이 바로 저장하고 <a href="#p02">P-02</a> 를 띄운다. 바꾸는 동안에는 그 행의 스위치와 삭제 버튼이 비활성이고, 실패하면 이전 값으로 되돌린다. 이름은 「&lt;제목&gt; 공개」. 정책은 README 「공개 · 숨김」</p></div></li>
       <li><span class="m">6</span><div><b>Button</b> <code>shared/ui/button</code><p>휴지통 아이콘. 이름은 「&lt;제목&gt; 삭제」. 누르면 <a href="#p01">P-01</a></p></div></li>
       <li><span class="m">7</span><div><b>Pagination</b> <code>shared/ui/pagination</code><p>20건씩. 페이지는 주소에 남는다</p></div></li>
       <li><span class="m">8</span><div><b>Button</b> <code>shared/ui/button</code><p>누르면 <a href="#s04">S-04</a></p></div></li>
@@ -239,13 +239,13 @@ flowchart TD
           <tr><td>제목</td><td><code>title</code></td><td><a href="#s03">S-03</a></td></tr>
           <tr><td>출처</td><td><code>source</code></td><td>—</td></tr>
           <tr><td>태그</td><td><code>tags</code>. 가운뎃점으로 잇는다. 없으면 <code>—</code></td><td>—</td></tr>
-          <tr><td>상태</td><td><code>published</code>. 공개 · 숨김을 글자로 적는다. 숨김만 굵게 적는다</td><td>—</td></tr>
+          <tr><td>공개</td><td><code>published</code>. 스위치. 켜면 공개, 끄면 숨김</td><td><a href="#p02">P-02</a></td></tr>
           <tr><td>홈 노출</td><td><code>featured</code>. 스위치. 숨긴 글은 비활성</td><td><a href="#p02">P-02</a></td></tr>
           <tr><td>작성일</td><td><code>createdAt</code>. <code>2026.12.08 (17:42)</code></td><td>—</td></tr>
-          <tr><td>동작</td><td>공개 또는 숨김, 삭제</td><td><a href="#p02">P-02</a> · <a href="#p01">P-01</a></td></tr>
+          <tr><td>삭제</td><td>휴지통 아이콘 버튼</td><td><a href="#p01">P-01</a></td></tr>
         </tbody>
       </table></div>
-      <p class="spec-note">상태를 바꾼 행은 지금 탭에서 빠진다. 전체 탭에서는 상태 표시와 버튼만 바뀐다.</p>
+      <p class="spec-note">상태를 바꾼 행은 지금 탭에서 빠진다. 전체 탭에서는 스위치만 바뀐다.</p>
     </div>
   </div>
 </section>
