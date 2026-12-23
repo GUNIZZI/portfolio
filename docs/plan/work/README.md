@@ -49,6 +49,8 @@
 - 헤더 · 연락 섹션 · 푸터는 홈과 같고 Projects 를 강조한다.
 - 배경은 공통 배경에 작업 페이지의 낙서를 넣는다. 목록과 상세가 같은 낙서를 쓴다.(`src/features/workDoodles/`)
 - 상세의 댓글 영역은 글 상세와 함께 쓰는 영역이다.(요구사항 5, [댓글 기획](../comment/README.md) 「구성」)
+- 목록과 상세는 검색 색인에서 뺀다. 페이지에 색인하지 말라는 표시를 넣고 sitemap 에 주소를 넣지 않는다.(2026-12-23 사용자 결정, `src/app/(site)/project/layout.tsx` · `src/app/sitemap.ts`)
+    - `robots.txt` 로는 막지 않는다. 막으면 크롤러가 그 표시를 읽지 못해 주소만으로 색인될 수 있다.(`src/app/robots.ts`)
 
 ### 목록
 
@@ -68,7 +70,7 @@
 
 - **본문은 Tiptap 에디터가 내는 HTML 이다.**(요구사항 2) 읽는 화면은 `shared/ui/tiptapViewer` 이고, 서식은 Kozipsa 의 본문 CSS 를 이 사이트의 토큰으로 옮긴 것이다.
     - 본문은 관리 화면의 프로젝트 폼에서 에디터로 쓴다.([admin/](../admin/README.md) 요구사항 29 · 32, `src/shared/ui/tiptapEditor/TiptapEditor.md`)
-    - 본문은 서버에서 그린다. 검색에 잡혀야 하는 화면이라 첫 HTML 에 본문이 들어 있어야 한다.
+    - 본문은 서버에서 그린다. 첫 HTML 에 본문이 들어 있어야 사용자가 바로 읽을 수 있다.
     - 읽는 화면은 본문을 정제하지 않는다. 저장할 때 서버가 정제한다.(`src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`)
 - 절은 개요 · 문제 · 해결 · 결과 · 회고 순서다. 결과에는 가능하면 숫자를 쓴다. 본문의 절은 `h2` 다.
 - 상세 상단에 분류, 제목, 한 줄 설명과 대표 이미지를 배치한다. 목록 카드에도 같은 이미지를 사용한다.
