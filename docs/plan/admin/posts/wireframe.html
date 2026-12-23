@@ -208,10 +208,10 @@ flowchart TD
       <div class="tabs rel"><span class="m abs">2</span><span class="t on" aria-current="page">전체 <span class="cnt">16</span></span><span class="t">공개 <span class="cnt">14</span></span><span class="t">숨김 <span class="cnt">2</span></span><span class="sp"></span><span class="rel"><span class="m abs r">10</span><span class="muted small">홈 노출 2건</span></span><span class="rel"><span class="m abs r">8</span><span class="btn pri sm">+ 글 등록</span></span></div>
       <div class="tw rel"><span class="m abs">3</span>
         <table>
-          <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">공개</th><th class="c">홈 노출</th><th class="c">작성일</th><th class="c">삭제</th></tr></thead>
+          <thead><tr><th>제목</th><th>출처</th><th>태그</th><th class="c">공개</th><th class="c">홈 노출</th><th class="c">좋아요</th><th class="c">댓글</th><th class="c">작성일</th><th class="c">삭제</th></tr></thead>
           <tbody>
-            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">4</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b></span></td><td>portfolio</td><td class="muted">Next.js · 캐시</td><td class="c"><span class="rel"><span class="m abs">5</span><span class="sw"></span></span></td><td class="c"><span class="rel"><span class="m abs">9</span><span class="sw ro" aria-disabled="true"></span></span></td><td><div class="cell2">2026.12.08<small>(17:42)</small></div></td><td class="c"><span class="rel"><span class="m abs r">6</span><span class="btn sm danger">🗑</span></span></td></tr>
-            <tr><td class="title"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b></td><td>Kozipsa</td><td class="muted">Firestore</td><td class="c"><span class="sw"></span></td><td class="c"><span class="sw ro" aria-disabled="true"></span></td><td><div class="cell2">2026.12.02<small>(10:12)</small></div></td><td class="c"><span class="btn sm danger">🗑</span></td></tr>
+            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">4</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b></span></td><td>portfolio</td><td class="muted">Next.js · 캐시</td><td class="c"><span class="rel"><span class="m abs">5</span><span class="sw"></span></span></td><td class="c"><span class="rel"><span class="m abs">9</span><span class="sw ro" aria-disabled="true"></span></span></td><td class="c"><span class="rel"><span class="m abs">11</span><span class="muted">♡ 12</span></span></td><td class="c muted">3</td><td><div class="cell2">2026.12.08<small>(17:42)</small></div></td><td class="c"><span class="rel"><span class="m abs r">6</span><span class="btn sm danger">🗑</span></span></td></tr>
+            <tr><td class="title"><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b></td><td>Kozipsa</td><td class="muted">Firestore</td><td class="c"><span class="sw"></span></td><td class="c"><span class="sw ro" aria-disabled="true"></span></td><td class="c muted">♡ 0</td><td class="c muted">0</td><td><div class="cell2">2026.12.02<small>(10:12)</small></div></td><td class="c"><span class="btn sm danger">🗑</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -228,6 +228,7 @@ flowchart TD
       <li><span class="m">8</span><div><b>Button</b> <code>shared/ui/button</code><p>누르면 <a href="#s04">S-04</a></p></div></li>
       <li><span class="m">9</span><div><b>Switch</b> <code>shared/ui/switch</code><p>홈 노출. 공개한 글만 켤 수 있고, 숨긴 글은 비활성이다(그림의 두 글은 숨긴 글이라 비활성). 바꾸면 바로 저장하고 <a href="#p02">P-02</a> 를 띄운다. 실패하면 이전 값으로 되돌린다. 이름은 「&lt;제목&gt; 홈 노출」. 정책은 README 「홈 노출」</p></div></li>
       <li><span class="m">10</span><div><b>홈 노출 건수</b><p>홈 노출을 켠 글의 수. 탭과 상관없이 전체에서 센다. 스위치를 바꾸면 바로 바뀐다</p></div></li>
+      <li><span class="m">11</span><div><b>좋아요 수</b><p>하트 아이콘(<code>shared/ui/icon</code> 의 <code>heart</code>)과 숫자. 0 도 적는다. 누를 수 없다. 숨긴 글에는 남아 있는 수를 적는다. 읽지 못하면 <code>—</code>. 정책은 README 「목록」</p></div></li>
     </ol></aside>
   </div>
   <div class="spec">
@@ -241,6 +242,8 @@ flowchart TD
           <tr><td>태그</td><td><code>tags</code>. 가운뎃점으로 잇는다. 없으면 <code>—</code></td><td>—</td></tr>
           <tr><td>공개</td><td><code>published</code>. 스위치. 켜면 공개, 끄면 숨김</td><td><a href="#p02">P-02</a></td></tr>
           <tr><td>홈 노출</td><td><code>featured</code>. 스위치. 숨긴 글은 비활성</td><td><a href="#p02">P-02</a></td></tr>
+          <tr><td>좋아요</td><td>그 글의 좋아요 수. 하트와 숫자</td><td>—</td></tr>
+          <tr><td>댓글</td><td>댓글의 수. 확인할 댓글이 있으면 괄호 안에 적는다. 명세는 댓글 기획(../../comment/README.md) 「댓글 관리」</td><td>—</td></tr>
           <tr><td>작성일</td><td><code>createdAt</code>. <code>2026.12.08 (17:42)</code></td><td>—</td></tr>
           <tr><td>삭제</td><td>휴지통 아이콘 버튼</td><td><a href="#p01">P-01</a></td></tr>
         </tbody>

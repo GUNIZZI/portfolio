@@ -6,6 +6,7 @@ import { getCommentAdminCounts } from '@/entities/comment/services/comment.servi
 import type { PostAdminPageData } from '@/entities/post/model/post.types';
 import {
     getPostAdminPage,
+    getPostLikeCounts,
     parsePostPage,
     parsePostStatusFilter,
 } from '@/entities/post/services/post.services';
@@ -44,6 +45,19 @@ async function loadCommentCounts(): Promise<Record<string, CommentAdminCountData
 }
 
 /**
+ * 글마다의 좋아요 수. 조회에 실패하면 null 을 반환하되 목록은 그대로 표시한다.
+ * 빈 값은 누른 글이 없다는 뜻이라, 읽지 못한 것과 구분하려고 null 로 둔다
+ */
+async function loadLikeCounts(): Promise<Record<string, number> | null> {
+    try {
+        return await getPostLikeCounts();
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
+}
+
+/**
  * 블로그 관리(S-01). 블로그의 글을 상태로 걸러 보고, 공개하거나 숨기거나 지운다. 글 등록(S-04)으로 가는 버튼을 둔다.
  * 주소 쿼리를 읽으므로 Suspense 안에 둔다.(docs/plan/admin/posts/README.md)
  */
@@ -51,9 +65,10 @@ export default async function PostManager({ searchParams }: OwnProps) {
     const { status, page: pageParam } = await searchParams;
     const filter = parsePostStatusFilter(status);
     const page = parsePostPage(pageParam);
-    const [data, commentCounts] = await Promise.all([
+    const [data, commentCounts, likeCounts] = await Promise.all([
         loadAdminPage(filter, page),
         loadCommentCounts(),
+        loadLikeCounts(),
     ]);
 
     return (
@@ -77,7 +92,12 @@ export default async function PostManager({ searchParams }: OwnProps) {
                             <Link href={POST_NEW_ROUTE}>+ 글 등록</Link>
                         </Button>
                     </div>
-                    <PostTable filter={filter} data={data} commentCounts={commentCounts} />
+                    <PostTable
+                        filter={filter}
+                        data={data}
+                        commentCounts={commentCounts}
+                        likeCounts={likeCounts}
+                    />
                 </div>
             ) : (
                 <PostError retryHref={toListHref(filter, page)} />

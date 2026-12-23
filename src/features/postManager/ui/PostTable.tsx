@@ -14,6 +14,7 @@ import type {
     PostStatusFilter,
 } from '@/entities/post/model/post.types';
 import { DataTable } from '@/shared/ui/dataTable/dataTable';
+import Icon from '@/shared/ui/icon/Icon';
 import Panel from '@/shared/ui/panel/Panel';
 
 import { MANAGER_MESSAGE, toEditHref, toListHref } from '../model/postManager.constants';
@@ -25,9 +26,11 @@ import PostRowChangeProvider from './PostRowChangeProvider';
 /**
  * 글 목록의 열. 폭은 넓은 화면에서만 정하고, 좁은 화면에서는 내용에 맞춰 가로로 스크롤한다
  * @param commentCounts - 글마다의 댓글 수. 글의 id 가 키다
+ * @param likeCounts - 글마다의 좋아요 수. 글의 id 가 키다. 읽지 못했으면 null
  */
 const toColumns = (
     commentCounts: Record<string, CommentAdminCountData>,
+    likeCounts: Record<string, number> | null,
 ): ColumnDef<PostRowData>[] => [
     {
         id: 'title',
@@ -69,6 +72,22 @@ const toColumns = (
         header: '홈 노출',
         meta: { className: 'px-4 md:w-20 text-center' },
         cell: ({ row }) => <PostFeaturedSwitch row={row.original} />,
+    },
+    {
+        id: 'likes',
+        // 좋아요의 수다. 보기만 하고 누를 수 없다. 읽지 못했으면 줄을 긋는다.(docs/plan/admin/posts/README.md 「목록」)
+        header: '좋아요',
+        meta: { className: 'px-4 md:w-20 tabular-nums text-center' },
+        cell: ({ row }) =>
+            likeCounts ? (
+                <span className="inline-flex items-center gap-1 text-caption text-muted-foreground">
+                    <Icon name="heart" size={14} />
+                    {/* 누른 적이 없는 글은 수의 문서가 없어 0 으로 적는다 */}
+                    {likeCounts[row.original.id] ?? 0}
+                </span>
+            ) : (
+                <span className="text-caption text-muted-foreground">—</span>
+            ),
     },
     {
         id: 'comments',
@@ -116,15 +135,20 @@ interface OwnProps {
     data: PostAdminPageData;
     /** 글마다의 댓글 수. 글의 id 가 키다. 없는 글은 0이다 */
     commentCounts: Record<string, CommentAdminCountData>;
+    /** 글마다의 좋아요 수. 글의 id 가 키다. 없는 글은 0이다. 읽지 못했으면 null 이고 칸에 줄을 긋는다 */
+    likeCounts: Record<string, number> | null;
 }
 
 /**
  * 글 목록(S-01). 작성 시각이 늦은 것부터 20건씩 보여 준다. 제목을 누르면 수정 화면으로 간다.
  * 페이지는 주소에 남긴다.
  */
-export default function PostTable({ filter, data, commentCounts }: OwnProps) {
+export default function PostTable({ filter, data, commentCounts, likeCounts }: OwnProps) {
     const router = useRouter();
-    const columns = useMemo(() => toColumns(commentCounts), [commentCounts]);
+    const columns = useMemo(
+        () => toColumns(commentCounts, likeCounts),
+        [commentCounts, likeCounts],
+    );
 
     return (
         <Panel>
