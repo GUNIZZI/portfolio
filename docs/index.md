@@ -20,6 +20,7 @@ AI 전용 요약본을 따로 만들지 않는다.(Kozipsa `docs/index.md` 에�
 | 커밋 메시지를 쓴다                                | [commit.md](./commit.md)               |
 | 문서나 한글 주석의 문장을 쓴다                    | [writing.md](./writing.md)             |
 | 문서와 코드를 GPT 에 교차 검증받는다              | [orchestration.md](./orchestration.md) |
+| 페이지 하나를 워커에 나눠 맡겨 만든다             | [orchestration.md](./orchestration.md) |
 
 Next.js 16 의 API 는 학습 데이터와 다를 수 있다.
 코드를 쓰기 전에 `node_modules/next/dist/docs/` 의 해당 문서를 읽는다.(루트 `AGENTS.md`)
