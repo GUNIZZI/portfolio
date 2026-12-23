@@ -19,9 +19,9 @@
 - 구조와 의존 방향 → `docs/architecture.md`
 - 이름 짓기와 화면 코드 → `docs/conventions.md`
 - 디자인 방향 → `docs/design.md`, 색·층 → `docs/theme.md`, 모션 → `docs/motion.md`
-- 화면 기획 → `docs/plan/README.md` (`/plan-write` 가 쓴다. 뷰어는 `pnpm plan-index`)
+- 화면 기획 → `docs/plan/README.md` (`/plan-writer` 가 쓴다. 뷰어는 `pnpm plan-index`)
 - 문장 → `docs/writing.md` (`/doc-write`, `/comment-write` 가 대조한다)
-- GPT 교차 검증 → `docs/orchestration.md` (`/plan-write` 가 기획 · 문장 검증을, `/doc-write` 가 문장 검증을 맡긴다. 커밋 훅이 기록을 확인한다)
+- GPT 교차 검증 → `docs/orchestration.md` (`/plan-writer` 가 기획 · 문장 검증을, `/doc-write` 가 문장 검증을 맡긴다. 커밋 훅이 기록을 확인한다)
 - 페이지를 워커로 만드는 파이프라인 → `docs/orchestration.md` 6절 (`/page-build` 가 기획 → 디자인 → 구현 순으로 워커를 부른다)
 
 ## 디자인 시스템
