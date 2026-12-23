@@ -77,6 +77,21 @@ husky `pre-commit` 이 lint-staged 와 `tsc` 를 돌린다.
 
 템플릿은 루트 `.gitmessage` 다. clone 후 1회: `git config commit.template .gitmessage`
 
+## 제작 과정 숫자
+
+**`/commit` 은 커밋을 만든 뒤에 제작 과정 페이지의 숫자를 맞춘다.**(2026-12-23 사용자 결정, `.claude/skills/commit/SKILL.md` 7단계)
+`scripts/update-colophon-stats.mjs` 가 저장소에서 세어 Firestore 의 `colophon` 컬렉션에 쓴다.
+
+| 섹션 | 바꾸는 값                             | 세는 곳                                                                 |
+| ---- | ------------------------------------- | ----------------------------------------------------------------------- |
+| 머리 | 커밋 수, 테스트 수, 집계일            | `git rev-list --count HEAD`, `pnpm test` 의 통과 수, 실행한 날          |
+| 장치 | 규칙 문서 · 훅 · 스킬 · 에이전트 개수 | `docs/*.md`, `.claude/hooks/*.py`, `.claude/skills/`, `.claude/agents/` |
+
+- 숫자만 바꾼다. 글은 관리 화면에서 고치거나, 바꿀 내용을 승인받은 뒤에 고친다.
+- 관리 화면에서 한 번도 저장하지 않은 섹션은 건너뛴다. 그 섹션은 코드의 처음 값을 그린다.(`src/entities/colophon/README.md`)
+- 스크립트는 세션 검사와 캐시 지우기를 거치지 않는다. 배포된 사이트는 캐시가 끝나거나 관리 화면에서 그 섹션을 저장해야 새 값을 그린다.(`src/entities/colophon/actions/colophon.actions.ts`)
+- `/commit-quick` 은 숫자를 맞추지 않는다.
+
 ## 금지사항
 
 | 금지                                | 대신                       | 근거                                                   |
