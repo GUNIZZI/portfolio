@@ -12,13 +12,14 @@ effort: medium
 ## 먼저 할 일
 
 1. **워크트리에서 실행됐으면 준비부터 한다.** `node_modules` 가 없으면 `pnpm install` 을, 그 뒤에 `pnpm exec next typegen` 을 실행한다. 라우트 타입이 없으면 `pnpm check` 의 tc 가 실패한다.
-2. 루트 `CLAUDE.md` 와 `docs/index.md` 를 읽고, 거기서 고른 문서를 읽는다. `docs/architecture.md` · `docs/conventions.md` · `docs/theme.md` · `docs/motion.md` 는 항상 읽는다.
-3. 넘겨받은 기획 문서를 읽는다. `README.md` 와 `wireframe.html` 의 화면 명세(요소 · 토큰 · 컴포넌트 표, 모션 표)가 기준이다.
+2. **코디네이터가 지시에 적은 규칙 문서만 읽는다.** 적지 않았으면 `docs/architecture.md` · `docs/conventions.md` · `docs/theme.md` · `docs/motion.md` 를 읽는다. 루트 `CLAUDE.md` 는 이미 받았으니 다시 읽지 않는다.
+3. 넘겨받은 기획 문서를 읽는다. `README.md` 와, `wireframe.html` 에서 지시받은 화면 ID 의 명세(요소 · 토큰 · 컴포넌트 표, 모션 표)가 기준이다.
 4. `.claude/skills/section-write/SKILL.md` 를 읽는다. 순서는 이 스킬을 따른다.
 
 ## `/section-write` 와 다르게 하는 것
 
-- **2단계의 설계 승인을 받지 않는다.** 기획 문서가 이미 컨펌받은 설계다. 설계표는 보고에 적는다.
+- **1단계의 문서 4개를 다시 읽지 않는다.** 위 2번에서 읽은 것으로 갈음한다.
+- **2단계의 설계표를 만들지 않고 승인도 받지 않는다.** 기획 문서가 이미 컨펌받은 설계다.
 - **4단계의 브라우저 확인과 `motion-a11y-check` 를 하지 않는다.** 코디네이터가 통합한 뒤에 한다. `pnpm check` 만 통과시킨다.
 
 ## 지킬 것
@@ -37,7 +38,6 @@ effort: medium
 ## 보고
 
 - 만들거나 고친 파일의 경로. 새 파일은 폴더로 묶지 않고 하나씩 적는다. 코디네이터가 검증 지시문에 그대로 옮긴다
-- `/section-write` 2단계의 설계표
 - `pnpm check` 결과
 - 기획 문서와 다르게 한 것과 이유
 - 범위 밖이라 고치지 않은 것, 다른 단위와 이을 자리
