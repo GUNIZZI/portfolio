@@ -28,6 +28,7 @@ import fcntl
 import fnmatch
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -53,6 +54,9 @@ SENTENCE_SKIP = ("AGENTS.md",)
 # fnmatch 의 * 는 / 도 포함하므로 하위 폴더 깊이와 무관하게 맞는다.
 PLAN_PATTERN = "docs/plan/*/README.md"
 PLAN_PATHSPEC = ":(glob)docs/plan/**/README.md"
+
+# heredoc 을 여는 연산자. `<<<` 는 치지 않는다.
+HEREDOC_OPEN = re.compile(r"(?<!<)<<(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 
 
 def is_code(path):
@@ -188,8 +192,37 @@ def missing(project_dir, changes):
     return result
 
 
+def split_heredocs(command):
+    """(heredoc 본문을 지운 명령, 본문 목록) 을 돌려준다.
+
+    줄 단위로 읽는다. 닫는 줄은 줄 전체가 구분자와 같아야 하고, `<<-` 일 때만 앞의 탭을 떼고 비교한다.
+    한 줄에 heredoc 이 여럿이면 적힌 순서대로 본문을 읽는다. 따옴표 안에 적힌 `<<` 는 가려내지 못한다.
+    """
+    kept, bodies = [], []
+    lines = iter(command.split("\n"))
+    for line in lines:
+        # `\` 로 끝나는 줄은 다음 줄과 한 명령이다. 본문은 이어진 줄이 다 끝난 뒤에 시작한다.
+        while line.endswith("\\"):
+            following = next(lines, None)
+            if following is None:
+                break
+            line = line[:-1] + " " + following
+        kept.append(line)
+        for dash, _, delimiter in HEREDOC_OPEN.findall(line):
+            body = []
+            for inner in lines:
+                if (inner.lstrip("\t") if dash else inner) == delimiter:
+                    break
+                body.append(inner)
+            bodies.append("\n".join(body))
+    return "\n".join(kept), bodies
+
+
 def parse_worker_starts(command):
     """(워커 시작 횟수, Codex 워커의 --spec-file 경로 목록) 을 돌려준다. 한 명령으로 여러 워커를 시작할 수 있다."""
+    # heredoc 본문을 지우고 토큰으로 나눈다. 지시문을 heredoc 으로 저장한 뒤 워커를 시작하는 명령에서
+    # 본문에 적힌 worker-start 라는 낱말과 따옴표가 판정에 섞이지 않는다.
+    command, _ = split_heredocs(command)
     try:
         # punctuation_chars 가 없으면 `a.txt; orca …` 의 ; 이 경로에 붙는다.
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
