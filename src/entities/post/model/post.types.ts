@@ -128,6 +128,22 @@ export type PostUpdateResult =
       }
     | { status: typeof POST_SAVE_STATUS.NOT_FOUND };
 
+/**
+ * 좋아요 액션이 글 1건의 수를 바꾼 결과. 화면은 SAVED 일 때만 누른 표시를 바꾸고 돌려받은 수를 적는다.
+ * (docs/plan/blog/README.md 「좋아요」)
+ */
+export type PostLikeResult =
+    | {
+          status: typeof POST_SAVE_STATUS.SAVED;
+          /** 바뀐 뒤의 좋아요 수 */
+          count: number;
+      }
+    /** 글의 id 나 올릴지 내릴지의 값이 모양에 맞지 않는다 */
+    | { status: typeof POST_SAVE_STATUS.INVALID }
+    /** 없는 글이거나 숨긴 글이다. 수를 바꾸지 않았다 */
+    | { status: typeof POST_SAVE_STATUS.NOT_FOUND }
+    | { status: typeof POST_SAVE_STATUS.FAILED };
+
 /** 등록 API 가 이미지 1장을 받은 결과 */
 export type PostImageUploadResult =
     | {

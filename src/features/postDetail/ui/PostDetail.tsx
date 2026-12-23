@@ -5,17 +5,23 @@ import Icon from '@/shared/ui/icon/Icon';
 import Panel from '@/shared/ui/panel/Panel';
 import TiptapViewer from '@/shared/ui/tiptapViewer/TiptapViewer';
 
+import PostActionBar from './PostActionBar';
 import PostPager from './PostPager';
 
 interface OwnProps {
     post: PostDetailData;
+    /**
+     * 공유하는 주소. 페이지가 사이트의 주소에 글의 href 를 붙여 넘긴다.
+     * 브라우저의 주소는 해시와 쿼리가 붙을 수 있어 쓰지 않는다
+     */
+    shareUrl: string;
 }
 
 /**
- * 글 상세. 머리(출처 · 작성일 · 제목 · 요약 · 태그), 본문, 앞뒤 글.
+ * 글 상세. 머리(출처 · 작성일 · 제목 · 요약 · 태그), 본문, 공유 · 좋아요 줄, 앞뒤 글.
  * 본문은 저장할 때 정제한 HTML 이라 그대로 그린다.(docs/plan/blog/README.md 「상세」)
  */
-export default function PostDetail({ post }: OwnProps) {
+export default function PostDetail({ post, shareUrl }: OwnProps) {
     return (
         <article className="mx-auto flex max-w-page flex-col gap-10 px-gutter pt-6 pb-16">
             <Link
@@ -56,6 +62,9 @@ export default function PostDetail({ post }: OwnProps) {
             <Panel className="p-[clamp(20px,5vw,48px)]">
                 <TiptapViewer content={post.body} />
             </Panel>
+
+            {/* 다른 글로 옮기면 돌려받은 수와 보내는 중인 상태를 버리고 새로 그린다 */}
+            <PostActionBar key={post.id} postId={post.id} title={post.title} shareUrl={shareUrl} />
 
             <PostPager prev={post.prev} next={post.next} />
         </article>

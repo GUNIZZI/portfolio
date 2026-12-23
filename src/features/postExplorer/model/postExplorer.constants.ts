@@ -6,6 +6,8 @@ export const POST_EXPLORER_TEXT = {
     EMPTY: '아직 글이 없습니다.',
     /** 고른 출처와 태그에 맞는 글이 없을 때 */
     NO_MATCH: '조건에 맞는 글이 없습니다.',
+    /** 글 줄의 좋아요 수 앞에서 스크린 리더에만 읽어 주는 이름 */
+    LIKE_COUNT: '좋아요',
 } as const;
 
 /** 글 줄의 낙서로 고를 모양. 작게 그려도 알아볼 수 있는 것만 둔다 */
@@ -30,6 +32,9 @@ export const ROW_DOODLE_TONES = [
     'yellow',
 ] as const satisfies readonly DoodleTone[];
 
+/** 글 줄에 낙서를 두지 않는 비율(%). 글 10건에 3건꼴로 낙서가 없다 */
+export const ROW_DOODLE_SKIP_PERCENT = 30;
+
 /** 글 줄의 낙서로 고를 기울기 */
 export const ROW_DOODLE_ROTATE_CLASSES = [
     '-rotate-12',
@@ -43,16 +48,13 @@ export const ROW_DOODLE_ROTATE_CLASSES = [
 export const ROW_DOODLE_SIZE_CLASSES = ['w-10', 'w-12', 'w-14'] as const;
 
 /**
- * 글 줄의 낙서로 고를 자리. 줄 오른쪽에 비워 둔 칸 안에서 가로 3곳 × 세로 3곳이다.
- * 칸 밖으로 내보내지 않는다. 글과 겹친다
+ * 글 줄의 낙서로 고를 자리. 줄의 오른쪽 아래에 띄운 칸 안에서 가로 3곳 × 세로 2곳이다.
+ * 칸은 자리를 차지하지 않아 글과 겹칠 수 있다
  */
 export const ROW_DOODLE_PLACE_CLASSES = [
     'self-start justify-self-start',
     'self-start justify-self-center',
     'self-start justify-self-end',
-    'self-center justify-self-start',
-    'self-center justify-self-center',
-    'self-center justify-self-end',
     'self-end justify-self-start',
     'self-end justify-self-center',
     'self-end justify-self-end',

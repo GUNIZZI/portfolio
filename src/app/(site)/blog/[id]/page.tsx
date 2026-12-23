@@ -70,7 +70,7 @@ async function BlogDetailContent({ params }: Pick<PageProps<'/blog/[id]'>, 'para
                     author: { '@type': 'Person', name: SITE.name, url: SITE_URL },
                 }}
             />
-            <PostDetail post={post} />
+            <PostDetail post={post} shareUrl={`${SITE_URL}${post.href}`} />
         </>
     );
 }

@@ -7,7 +7,7 @@ import { BlogDoodles } from '@/features/blogDoodles';
 import { PostExplorer } from '@/features/postExplorer';
 import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
 import { getCommentCounts } from '@/entities/comment/services/comment.services';
-import { getPostList } from '@/entities/post/services/post.services';
+import { getPostLikeCounts, getPostList } from '@/entities/post/services/post.services';
 
 export const metadata: Metadata = {
     title: '블로그',
@@ -24,8 +24,22 @@ async function loadCommentCounts(): Promise<Record<string, number>> {
     }
 }
 
+/** 글마다의 좋아요 수. 조회에 실패하면 빈 값을 반환하되 목록은 그대로 표시한다 */
+async function loadLikeCounts(): Promise<Record<string, number>> {
+    try {
+        return await getPostLikeCounts();
+    } catch (error) {
+        console.error(error);
+        return {};
+    }
+}
+
 export default async function BlogPage() {
-    const [posts, commentCounts] = await Promise.all([getPostList(), loadCommentCounts()]);
+    const [posts, commentCounts, likeCounts] = await Promise.all([
+        getPostList(),
+        loadCommentCounts(),
+        loadLikeCounts(),
+    ]);
 
     return (
         <>
@@ -34,7 +48,11 @@ export default async function BlogPage() {
             </Backdrop>
             <div className="relative z-raised flex flex-1 flex-col">
                 <main className="flex-1">
-                    <PostExplorer posts={posts} commentCounts={commentCounts} />
+                    <PostExplorer
+                        posts={posts}
+                        commentCounts={commentCounts}
+                        likeCounts={likeCounts}
+                    />
                     <Contact />
                 </main>
                 <Footer />

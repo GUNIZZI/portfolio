@@ -4,13 +4,18 @@ import { updateTag } from 'next/cache';
 
 import { requireSession } from '@/entities/session/services/session.services';
 
-import { POST_CACHE_TAG } from '../model/post.constants';
-import { POST_SAVE_STATUS, type PostSaveStatus } from '../model/post.types';
+import {
+    POST_CACHE_TAG,
+    POST_LIKE_COUNT_CACHE_TAG,
+    toPostLikeCacheTag,
+} from '../model/post.constants';
+import { POST_SAVE_STATUS, type PostLikeResult, type PostSaveStatus } from '../model/post.types';
 import {
     createPostFromForm,
     deletePost,
     discardPostImage,
     setPostFeatured,
+    setPostLike,
     setPostPublished,
     updatePost,
 } from '../services/post.services';
@@ -77,11 +82,39 @@ export async function setPostFeaturedAction(
 }
 
 /**
- * 글 1건을 지운다. 되돌릴 수 없다
+ * 글 1건을 지운다. 되돌릴 수 없다. 지웠으면 그 글의 좋아요 수의 캐시도 지운다.
+ * 글 전체의 수의 캐시는 지우지 않는다. 지운 글은 목록에 나오지 않는다
  * @param id - 지울 글의 id
  */
 export async function deletePostAction(id: string): Promise<PostSaveStatus> {
-    return runChange(() => deletePost(id));
+    const status = await runChange(() => deletePost(id));
+    if (status === POST_SAVE_STATUS.SAVED) {
+        updateTag(toPostLikeCacheTag(id));
+    }
+    return status;
+}
+
+/**
+ * 글 1건의 좋아요 수를 1 올리거나 내린다. 세션을 검사하지 않는다. 로그인 없이 누구나 부른다.
+ * 수를 바꿨으면 그 글의 좋아요 수의 캐시와 목록 화면이 읽는 글 전체의 수의 캐시를 지운다. 블로그의 캐시는 지우지 않는다.
+ * 방문자의 IP 는 읽지 않는다.(docs/plan/blog/README.md 「좋아요」 · 「데이터」)
+ * @param id - 글의 id. 서버에서 다시 검증하므로 타입을 믿지 않는다
+ * @param isLiked - 누르면 참, 취소하면 거짓. 서버에서 다시 검증하므로 타입을 믿지 않는다
+ * @returns SAVED 면 바뀐 뒤의 수를 함께 낸다
+ */
+export async function setPostLikeAction(id: unknown, isLiked: unknown): Promise<PostLikeResult> {
+    let result: PostLikeResult;
+    try {
+        result = await setPostLike(id, isLiked);
+    } catch (error) {
+        console.error(error);
+        return { status: POST_SAVE_STATUS.FAILED };
+    }
+    if (result.status === POST_SAVE_STATUS.SAVED && typeof id === 'string') {
+        updateTag(toPostLikeCacheTag(id));
+        updateTag(POST_LIKE_COUNT_CACHE_TAG);
+    }
+    return result;
 }
 
 /**

@@ -60,19 +60,28 @@ describe('filterPostList', () => {
 });
 
 describe('toRowDoodle', () => {
+    const ids = Array.from({ length: 200 }, (_, index) => `post-${index}`);
+    const looks = ids.map((id) => toRowDoodle(id));
+    const drawn = looks.filter((look) => look !== null);
+
     it('같은 id 는 늘 같은 낙서를 고르고, 고른 값은 목록 안에 있다', () => {
-        const doodle = toRowDoodle('post-1');
-        expect(toRowDoodle('post-1')).toEqual(doodle);
-        expect(ROW_DOODLE_SHAPES).toContain(doodle.shape);
-        expect(ROW_DOODLE_TONES).toContain(doodle.tone);
-        expect(ROW_DOODLE_ROTATE_CLASSES).toContain(doodle.rotateClass);
-        expect(ROW_DOODLE_PLACE_CLASSES).toContain(doodle.placeClass);
+        expect(ids.map((id) => toRowDoodle(id))).toEqual(looks);
+        for (const doodle of drawn) {
+            expect(ROW_DOODLE_SHAPES).toContain(doodle.shape);
+            expect(ROW_DOODLE_TONES).toContain(doodle.tone);
+            expect(ROW_DOODLE_ROTATE_CLASSES).toContain(doodle.rotateClass);
+            expect(ROW_DOODLE_PLACE_CLASSES).toContain(doodle.placeClass);
+        }
     });
 
     it('글마다 낙서가 갈린다', () => {
-        const ids = Array.from({ length: 20 }, (_, index) => `post-${index}`);
-        const shapes = new Set(ids.map((id) => toRowDoodle(id).shape));
-        expect(shapes.size).toBeGreaterThan(1);
+        expect(new Set(drawn.map((doodle) => doodle.shape)).size).toBeGreaterThan(1);
+    });
+
+    it('낙서를 두지 않는 글이 10건에 3건꼴이다', () => {
+        const skipped = looks.length - drawn.length;
+        expect(skipped).toBeGreaterThan(looks.length * 0.2);
+        expect(skipped).toBeLessThan(looks.length * 0.4);
     });
 });
 

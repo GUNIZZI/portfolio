@@ -61,6 +61,17 @@ export const PostSchema = z.object({
     featured: z.boolean().default(false),
 });
 
+/**
+ * 좋아요 액션이 받는 글의 id. 저장소가 발급한 문서 id 의 모양만 받는다.
+ * 댓글의 대상 id 와 같은 규칙이다.(src/entities/comment/model/comment.schemas.ts 의 CommentTargetSchema)
+ */
+export const PostIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
+/** 저장소의 좋아요 수 1건. 문서나 값이 없거나 0 이상의 정수가 아니면 0 으로 읽는다 */
+export const PostLikeSchema = z.object({
+    count: z.number().int().min(0).catch(0),
+});
+
 export type PostDraftType = z.infer<typeof PostDraftSchema>;
 export type PostContentType = z.infer<typeof PostContentSchema>;
 export type PostType = z.infer<typeof PostSchema>;

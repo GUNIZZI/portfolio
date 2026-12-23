@@ -1,4 +1,12 @@
-import { POST_API_ERROR, POST_FIELD_ERROR } from '../../model/post.constants';
+import { cacheTag } from 'next/cache';
+
+import {
+    POST_API_ERROR,
+    POST_CACHE_TAG,
+    POST_FIELD_ERROR,
+    POST_LIKE_COUNT_CACHE_TAG,
+    toPostLikeCacheTag,
+} from '../../model/post.constants';
 import { POST_SAVE_STATUS, type PostResponse } from '../../model/post.types';
 import type { PostRepository } from '../../repositories/post.repositories';
 import {
@@ -12,15 +20,19 @@ import {
     getPostDraft,
     getPostEditor,
     getPostIdList,
+    getPostLikeCount,
+    getPostLikeCounts,
     getPostList,
     isPostApiToken,
     parsePostPage,
     parsePostStatusFilter,
     sanitizePostBody,
     setPostFeatured,
+    setPostLike,
     setPostPublished,
     sortPostList,
     toImageContentType,
+    toNextPostLikeCount,
     toPostDateText,
     updatePost,
     updatePostDraft,
@@ -34,6 +46,9 @@ const repository = vi.hoisted(() => ({
     updatePost: vi.fn<PostRepository['updatePost']>(),
     updatePostFlags: vi.fn<PostRepository['updatePostFlags']>(),
     deletePost: vi.fn<PostRepository['deletePost']>(),
+    getLikeCount: vi.fn<PostRepository['getLikeCount']>(),
+    getLikeCounts: vi.fn<PostRepository['getLikeCounts']>(),
+    updateLikeCount: vi.fn<PostRepository['updateLikeCount']>(),
     createImageUploadToken: vi.fn<PostRepository['createImageUploadToken']>(),
     uploadImage: vi.fn<PostRepository['uploadImage']>(),
     deleteImage: vi.fn<PostRepository['deleteImage']>(),
@@ -580,6 +595,89 @@ describe('조회 · 수정 API', () => {
         await updatePostDraft('hidden', { ...DRAFT, body: `<p>글</p>${IMG_A}` });
         expect(repository.deleteImage).toHaveBeenCalledTimes(1);
         expect(repository.deleteImage).toHaveBeenCalledWith(SRC_B);
+    });
+});
+
+describe('좋아요', () => {
+    /** 저장소가 지금의 수를 넘겨 바꿀 수를 받고, 그 수를 돌려주는 것을 흉내 낸다 */
+    function mockStoredCount(count: number) {
+        repository.updateLikeCount.mockImplementation((_id, decide) =>
+            Promise.resolve(decide(count)),
+        );
+    }
+
+    it('글 1건의 수를 저장소에서 읽는다', async () => {
+        repository.getLikeCount.mockResolvedValue(12);
+        expect(await getPostLikeCount('a')).toBe(12);
+        expect(repository.getLikeCount).toHaveBeenCalledWith('a');
+    });
+
+    it('글마다의 태그로 캐시한다', async () => {
+        repository.getLikeCount.mockResolvedValue(0);
+        await getPostLikeCount('a');
+        expect(cacheTag).toHaveBeenCalledWith('postLikes:a');
+        expect(toPostLikeCacheTag('b')).toBe('postLikes:b');
+    });
+
+    it('글 전체의 수를 한 번에 읽는다. 수의 문서가 없는 글은 싣지 않는다', async () => {
+        repository.getLikeCounts.mockResolvedValue({ a: 12, old: 0 });
+        expect(await getPostLikeCounts()).toEqual({ a: 12, old: 0 });
+        expect(repository.getLikeCounts).toHaveBeenCalledTimes(1);
+        expect(repository.getLikeCount).not.toHaveBeenCalled();
+    });
+
+    it('글 전체의 수는 글마다의 태그와 다른 태그 하나로 캐시한다', async () => {
+        repository.getLikeCounts.mockResolvedValue({});
+        await getPostLikeCounts();
+        expect(cacheTag).toHaveBeenCalledTimes(1);
+        expect(cacheTag).toHaveBeenCalledWith(POST_LIKE_COUNT_CACHE_TAG);
+        expect(POST_LIKE_COUNT_CACHE_TAG).toBe('postLikes');
+        expect(POST_LIKE_COUNT_CACHE_TAG).not.toBe(POST_CACHE_TAG);
+    });
+
+    it('글 전체의 수를 읽지 못하면 그대로 던진다', async () => {
+        repository.getLikeCounts.mockRejectedValue(new Error('저장소 오류'));
+        await expect(getPostLikeCounts()).rejects.toThrow('저장소 오류');
+    });
+
+    it('누르면 1 올리고 취소하면 1 내린다. 0 아래로 내려가지 않는다', () => {
+        expect(toNextPostLikeCount(0, true)).toBe(1);
+        expect(toNextPostLikeCount(12, true)).toBe(13);
+        expect(toNextPostLikeCount(12, false)).toBe(11);
+        expect(toNextPostLikeCount(0, false)).toBe(0);
+    });
+
+    it('바뀐 뒤의 수를 돌려준다', async () => {
+        mockStoredCount(3);
+        expect(await setPostLike('a', true)).toEqual({ status: POST_SAVE_STATUS.SAVED, count: 4 });
+        expect(await setPostLike('a', false)).toEqual({ status: POST_SAVE_STATUS.SAVED, count: 2 });
+        expect(repository.updateLikeCount).toHaveBeenCalledWith('a', expect.any(Function));
+    });
+
+    it('수가 0 인 글을 취소해도 0 이다', async () => {
+        mockStoredCount(0);
+        expect(await setPostLike('a', false)).toEqual({ status: POST_SAVE_STATUS.SAVED, count: 0 });
+    });
+
+    it('없는 글과 숨긴 글은 NOT_FOUND 다', async () => {
+        repository.updateLikeCount.mockResolvedValue(null);
+        expect(await setPostLike('hidden', true)).toEqual({ status: POST_SAVE_STATUS.NOT_FOUND });
+    });
+
+    it('id 나 값이 모양에 맞지 않으면 저장소를 부르지 않는다', async () => {
+        const INVALID = { status: POST_SAVE_STATUS.INVALID };
+        expect(await setPostLike('a/b', true)).toEqual(INVALID);
+        expect(await setPostLike('', true)).toEqual(INVALID);
+        expect(await setPostLike('a'.repeat(65), true)).toEqual(INVALID);
+        expect(await setPostLike(undefined, true)).toEqual(INVALID);
+        expect(await setPostLike('a', 'true')).toEqual(INVALID);
+        expect(await setPostLike('a', 1)).toEqual(INVALID);
+        expect(repository.updateLikeCount).not.toHaveBeenCalled();
+    });
+
+    it('저장소가 던지면 그대로 던진다. 서버 액션이 FAILED 로 바꾼다', async () => {
+        repository.updateLikeCount.mockRejectedValue(new Error('저장소 오류'));
+        await expect(setPostLike('a', true)).rejects.toThrow('저장소 오류');
     });
 });
 

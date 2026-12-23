@@ -7,11 +7,12 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '@/shared/util/firebaseAdmin';
 import { IMAGE_RULE } from '@/shared/util/image';
 
-import { POST_COLLECTION } from '../model/post.constants';
+import { POST_COLLECTION, POST_LIKE_COLLECTION } from '../model/post.constants';
 import {
     type PostContentType,
     type PostDraftType,
     type PostFlagsType,
+    PostLikeSchema,
     PostSchema,
 } from '../model/post.schemas';
 import type { PostResponse } from '../model/post.types';
@@ -60,11 +61,33 @@ export interface PostRepository {
     updatePostFlags(id: string, flags: Partial<PostFlagsType>): Promise<boolean>;
 
     /**
-     * 글 1건의 문서를 지운다
+     * 글 1건의 문서를 지운다. 같은 트랜잭션에서 그 글의 좋아요 수도 지운다.
+     * 따로 지우면 지우는 사이에 온 좋아요 요청이 수의 문서를 다시 만든다
      * @param id - 지울 글의 id
      * @returns 그 id 의 글이 없으면 false
      */
     deletePost(id: string): Promise<boolean>;
+
+    /**
+     * 글 1건의 좋아요 수를 읽는다. 글이 있는지와 공개 여부는 보지 않는다
+     * @param id - 글의 id
+     * @returns 수의 문서가 없으면 0
+     */
+    getLikeCount(id: string): Promise<number>;
+
+    /**
+     * 좋아요 수의 문서 전체를 한 번에 읽는다. 글이 있는지와 공개 여부는 보지 않는다
+     * @returns 글의 id 가 키인 수. 수의 문서가 없는 글은 싣지 않는다
+     */
+    getLikeCounts(): Promise<Record<string, number>>;
+
+    /**
+     * 글 1건의 좋아요 수를 바꾼다. 트랜잭션 안에서 글의 공개 여부와 지금의 수를 읽고, 공개한 글일 때만 쓴다
+     * @param id - 글의 id
+     * @param decide - 지금의 수를 받아 바꿀 수를 내는 함수. 충돌하면 다시 불릴 수 있어 순수 함수여야 한다
+     * @returns 바뀐 뒤의 수. 없는 글이거나 숨긴 글이면 null
+     */
+    updateLikeCount(id: string, decide: (count: number) => number): Promise<number | null>;
 
     /**
      * 브라우저가 이미지 저장소에 본문의 이미지를 바로 올릴 수 있게 토큰을 만든다. 형식과 크기의 제한을 토큰에 담는다
@@ -97,6 +120,15 @@ function toIsoString(value: unknown): string | null {
 
 function getCollection() {
     return getFirestoreDb().collection(POST_COLLECTION);
+}
+
+function getLikeCollection() {
+    return getFirestoreDb().collection(POST_LIKE_COLLECTION);
+}
+
+/** 수의 문서에서 좋아요 수를 읽는다. 문서가 없으면 0 이다 */
+function toLikeCount(data: FirebaseFirestore.DocumentData | undefined): number {
+    return PostLikeSchema.parse(data ?? {}).count;
 }
 
 function toPostResponse(id: string, data: FirebaseFirestore.DocumentData): PostResponse {
@@ -164,7 +196,32 @@ export const postRepository: PostRepository = {
                 return false;
             }
             transaction.delete(doc);
+            transaction.delete(getLikeCollection().doc(id));
             return true;
+        });
+    },
+
+    async getLikeCount(id) {
+        const snapshot = await getLikeCollection().doc(id).get();
+        return toLikeCount(snapshot.data());
+    },
+
+    async getLikeCounts() {
+        const snapshot = await getLikeCollection().get();
+        return Object.fromEntries(snapshot.docs.map((doc) => [doc.id, toLikeCount(doc.data())]));
+    },
+
+    async updateLikeCount(id, decide) {
+        const postDoc = getCollection().doc(id);
+        const likeDoc = getLikeCollection().doc(id);
+        return getFirestoreDb().runTransaction(async (transaction) => {
+            const [post, like] = await transaction.getAll(postDoc, likeDoc);
+            if (!post?.exists || post.get('published') !== true) {
+                return null;
+            }
+            const count = decide(toLikeCount(like?.data()));
+            transaction.set(likeDoc, { count });
+            return count;
         });
     },
 

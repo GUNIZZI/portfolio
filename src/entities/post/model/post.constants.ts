@@ -4,6 +4,28 @@ export const POST_COLLECTION = 'posts';
 /** 글의 캐시 태그. 등록하거나 바꾸거나 지우면 이 태그의 캐시를 지운다 */
 export const POST_CACHE_TAG = 'posts';
 
+/**
+ * 좋아요의 수를 두는 Firestore 컬렉션. 문서 1개가 글 1건의 수이고, 문서의 id 는 글의 id 다.
+ * 글의 문서에 두지 않는다. 글의 문서를 바꾸면 좋아요 1번에 블로그 전체의 캐시를 지우게 된다.
+ * (docs/plan/blog/README.md 「데이터」)
+ */
+export const POST_LIKE_COLLECTION = 'postLikes';
+
+/**
+ * 글 1건의 좋아요 수를 묶는 캐시 태그. 좋아요를 누르거나 글을 지우면 그 글의 태그만 지운다.
+ * 댓글이 대상마다 태그를 나눈 것과 같다.(docs/architecture.md 4.7절)
+ * @param id - 글의 id
+ */
+export function toPostLikeCacheTag(id: string): string {
+    return `${POST_LIKE_COLLECTION}:${id}`;
+}
+
+/**
+ * 글 전체의 좋아요 수를 묶는 캐시 태그. 목록 화면이 쓴다. 좋아요를 누르면 그 글의 태그와 함께 지운다.
+ * 목록 화면의 댓글 수가 태그를 따로 둔 것과 같다.(docs/plan/blog/README.md 「데이터」)
+ */
+export const POST_LIKE_COUNT_CACHE_TAG = 'postLikes';
+
 /** 이미지 저장소에서 본문의 이미지를 두는 폴더 */
 export const POST_IMAGE_FOLDER = 'posts';
 

@@ -142,6 +142,10 @@ features/*/ui   ← 특정 기능에서만 쓰는 UI
 
 `shared/ui` 의 Table · Pagination · DataTable · Select · Switch 와 확인 창(ConfirmDialog) · Toast 는 Kozipsa `packages/ui` 에서 가져왔다.(2026-11-18 사용자 결정) 원본과 다른 점은 컴포넌트마다의 문서에 있다.(`src/shared/ui/dataTable/dataTable.md`)
 
+`shared/ui` 의 Dialog 는 `radix-ui` 의 Dialog 를 바로 감싸 새로 만들었다. 블로그 글 상세의 공유 모달이 쓴다. 딤 · 면 · 연출은 확인 창과 같다. 파일 이름과 export 는 [conventions.md](./conventions.md) 2.5절을 따른다.(2026-12-23 사용자 결정, `src/shared/ui/dialog/dialog.md`, `src/features/postDetail/ui/PostShare.tsx`)
+
+`shared/ui/icon` 의 BrandIcon 은 서비스의 단색 로고다. 선으로 그리는 Icon 과 따로 둔다. 도형은 Simple Icons 에서 가져왔고 색은 글자색을 따른다.(2026-12-23 사용자 결정, `src/shared/ui/icon/Icon.md`)
+
 `shared/ui/tiptapEditor` 는 Tiptap 을 감싼 본문 에디터다. 읽는 화면인 `tiptapViewer` 와 같은 서식 CSS 를 쓴다.(2026-11-19 사용자 결정, `src/shared/ui/tiptapEditor/TiptapEditor.md`)
 
 `shared/ui/size` 는 컴포넌트가 아니다. Button · Input · Textarea 가 함께 읽는 크기 눈금을 둔다.(`src/shared/ui/size/size.constants.ts`, 2026-11-17 사용자 결정)
@@ -269,23 +273,24 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - IP 는 저장하지 않는다. 환경 변수 `GUESTBOOK_IP_SALT` 를 섞은 해시만 저장하고 화면으로 내보내지 않는다. 이 값이 없으면 낙서를 남기지 못한다.(`toIpHash`, `src/shared/util/serverEnv.ts`)
 - 환경 변수 `GUESTBOOK_SKIP_RATE_LIMIT` 가 `true` 면 도배 한도를 보지 않는다. 시험할 때만 켜고 배포한 곳에는 넣지 않는다.(2026-12-02 사용자 결정, `submitGuestbook`)
 - AI 검수는 환경 변수 `ANTHROPIC_API_KEY` 로 부른다. 이 값이 없거나 응답이 늦으면 낙서를 보류로 저장한다. 검수 없이 공개하지 않는다. 두 환경 변수가 없어도 빌드와 다른 화면은 동작한다.
-- 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`)
+- 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`) 글 상세의 공유 · 좋아요 줄은 토스트만 쓰고 줄 안에 둔다.(`src/features/postDetail/ui/PostActionBar.tsx`)
 - 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
 
 ### 4.6 블로그
 
 업무 중 겪은 문제와 해결 과정을 정리한 글은 entity `post` 가 다룬다.(2026-12-08 사용자 결정, `docs/plan/blog/README.md` · `docs/plan/admin/posts/README.md`)
 
-| 하는 일                                     | 위치                                                    |
-| ------------------------------------------- | ------------------------------------------------------- |
-| 글을 읽고 쓴다                              | `src/entities/post/repositories/post.repositories.ts`   |
-| 검증하고 정제해 등록한다. 화면용으로 바꾼다 | `src/entities/post/services/post.services.ts`           |
-| 등록 토큰을 견준다                          | 같은 파일의 `isPostApiToken`                            |
-| 고치고 공개 여부 · 홈 노출을 바꾸고 지운다  | `src/entities/post/actions/post.actions.ts`             |
-| 글 1건을 받는다                             | `src/app/api/posts/route.ts`                            |
-| 본문에 넣을 이미지 1장을 받는다             | `src/app/api/posts/images/route.ts`                     |
-| 글 1건을 내주고 고친다                      | `src/app/api/posts/[id]/route.ts`                       |
-| 출처와 태그로 거른다                        | `src/features/postExplorer/model/postExplorer.utils.ts` |
+| 하는 일                                     | 위치                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 글을 읽고 쓴다                              | `src/entities/post/repositories/post.repositories.ts`                                                              |
+| 검증하고 정제해 등록한다. 화면용으로 바꾼다 | `src/entities/post/services/post.services.ts`                                                                      |
+| 등록 토큰을 견준다                          | 같은 파일의 `isPostApiToken`                                                                                       |
+| 고치고 공개 여부 · 홈 노출을 바꾸고 지운다  | `src/entities/post/actions/post.actions.ts`                                                                        |
+| 좋아요의 수를 읽고 올리고 내린다            | 위 3개 파일의 `getPostLikeCount` · `getPostLikeCounts` · `setPostLikeAction` · `updateLikeCount` · `getLikeCounts` |
+| 글 1건을 받는다                             | `src/app/api/posts/route.ts`                                                                                       |
+| 본문에 넣을 이미지 1장을 받는다             | `src/app/api/posts/images/route.ts`                                                                                |
+| 글 1건을 내주고 고친다                      | `src/app/api/posts/[id]/route.ts`                                                                                  |
+| 출처와 태그로 거른다                        | `src/features/postExplorer/model/postExplorer.utils.ts`                                                            |
 
 - **글은 2가지 길로 등록한다.** 작성 스킬(`/blog-write`)이 등록 API 로 보내거나, 관리 화면의 글 등록 폼에서 직접 쓴다.(2026-12-09 사용자 결정, `createPostFromForm`) 스킬은 이 저장소가 아니라 사용자의 Claude 설정(`~/.claude/skills/blog-write/`)에 있다. 다른 프로젝트에서도 부른다.
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
@@ -298,6 +303,10 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 등록 API 와 수정 API 는 `revalidateTag` 로 캐시를 지운다. 라우트에서는 `updateTag` 를 부를 수 없다. 서버 액션은 다른 entity 처럼 `updateTag` 를 쓴다.(`src/app/api/posts/route.ts` · `src/app/api/posts/[id]/route.ts` · `src/entities/post/actions/post.actions.ts`)
 - 순서는 등록한 시각이 늦은 것부터다. `services` 가 놓는다.(`sortPostList`)
 - 관리 화면의 목록은 캐시한 글 전체에서 탭과 페이지에 맞는 것을 고른다. 저장소에 따로 묻지 않아 복합 색인이 필요 없다.(`getPostAdminPage`)
+- **좋아요의 수는 글과 다른 컬렉션(`postLikes`)에 둔다.** 문서의 id 는 글의 id 다. 글의 문서를 바꾸면 좋아요 1번에 블로그 전체의 캐시를 지우게 된다. 수는 글마다의 태그 `postLikes:<id>` 로 캐시한다. 목록에 적을 수는 전체 글의 것을 한 번에 읽어 태그 `postLikes` 로 따로 캐시한다. 좋아요 액션은 이 두 태그만 지우고 블로그의 캐시는 지우지 않는다.(2026-12-23 사용자 결정, `model/post.constants.ts` 의 `toPostLikeCacheTag` · `POST_LIKE_COUNT_CACHE_TAG`, `docs/plan/blog/README.md` 「데이터」)
+- **좋아요 액션은 세션을 검사하지 않는다.** 방문자의 IP 도 읽지 않아 되풀이해 올리는 요청을 가리지 않는다. 누른 표시는 브라우저의 `localStorage` 에만 있다.(2026-12-23 사용자 결정, `setPostLikeAction`, `src/features/postDetail/model/postDetail.utils.ts`)
+- 수는 트랜잭션 안에서 글의 공개 여부를 읽은 뒤에 바꾼다. 글을 지우는 트랜잭션이 수의 문서도 함께 지운다.(`updateLikeCount`, `deletePost`)
+- 카카오톡 공유는 환경 변수 `NEXT_PUBLIC_KAKAO_JS_KEY` 가 있을 때만 버튼을 그리고 SDK 를 부른다. 이 값이 없어도 빌드와 다른 버튼은 동작한다.(`src/features/postDetail/ui/PostActionBar.tsx`)
 
 ### 4.7 댓글
 

@@ -16,12 +16,15 @@ import {
     POST_CACHE_TAG,
     POST_FIELD_ERROR,
     POST_IMAGE_FOLDER,
+    POST_LIKE_COUNT_CACHE_TAG,
+    toPostLikeCacheTag,
 } from '../model/post.constants';
 import {
     PostContentSchema,
     type PostContentType,
     PostDraftSchema,
     type PostDraftType,
+    PostIdSchema,
 } from '../model/post.schemas';
 import {
     POST_SAVE_STATUS,
@@ -33,6 +36,7 @@ import {
     type PostDraftData,
     type PostEditorData,
     type PostImageUploadResult,
+    type PostLikeResult,
     type PostNeighborData,
     type PostResponse,
     type PostRowData,
@@ -533,7 +537,8 @@ export async function setPostFeatured(id: string, isFeatured: boolean): Promise<
 }
 
 /**
- * 글 1건을 지운다. 되돌릴 수 없다. 본문의 이미지도 이미지 저장소에서 지운다
+ * 글 1건을 지운다. 되돌릴 수 없다. 본문의 이미지도 이미지 저장소에서 지운다.
+ * 좋아요 수는 저장소가 글과 같은 트랜잭션에서 지운다
  * @param id - 지울 글의 id
  */
 export async function deletePost(id: string): Promise<PostSaveStatus> {
@@ -547,6 +552,64 @@ export async function deletePost(id: string): Promise<PostSaveStatus> {
     }
     await Promise.all(toBodyImageList(previous.body).map(removeImage));
     return POST_SAVE_STATUS.SAVED;
+}
+
+/**
+ * 글 1건의 좋아요 수. 글의 캐시와 따로 글마다의 태그로 캐시한다. 좋아요를 누르거나 글을 지우면 그 글의 태그만 지운다.
+ * 글이 있는지와 공개 여부는 보지 않는다. 글 상세의 페이지가 본다.(docs/plan/blog/README.md 「데이터」)
+ * @param id - 글의 id
+ * @returns 누른 적이 없는 글은 0
+ * @throws 저장소를 읽지 못했을 때. 화면은 좋아요 버튼을 그리지 않는다
+ */
+export async function getPostLikeCount(id: string): Promise<number> {
+    'use cache';
+    cacheTag(toPostLikeCacheTag(id));
+    cacheLife('days');
+
+    return postRepository.getLikeCount(id);
+}
+
+/**
+ * 글 전체의 좋아요 수. 목록 화면이 줄마다 보여 준다. 글마다의 캐시와 따로 태그 하나로 캐시한다.
+ * 좋아요를 누르면 이 캐시도 지운다. 글을 지울 때는 지우지 않는다. 지운 글은 목록에 나오지 않는다.
+ * (docs/plan/blog/README.md 「데이터」)
+ * @returns 글의 id 가 키인 수. 누른 적이 없는 글은 싣지 않는다
+ * @throws 저장소를 읽지 못했을 때
+ */
+export async function getPostLikeCounts(): Promise<Record<string, number>> {
+    'use cache';
+    cacheTag(POST_LIKE_COUNT_CACHE_TAG);
+    cacheLife('days');
+
+    return postRepository.getLikeCounts();
+}
+
+/**
+ * 좋아요를 누르거나 취소한 뒤의 수. 0 아래로 내려가지 않는다
+ * @param count - 지금의 수
+ * @param isLiked - 누르면 참, 취소하면 거짓
+ */
+export function toNextPostLikeCount(count: number, isLiked: boolean): number {
+    return isLiked ? count + 1 : Math.max(0, count - 1);
+}
+
+/**
+ * 글 1건의 좋아요 수를 1 올리거나 내린다. 로그인 없이 누구나 부른다. 공개한 글의 수만 바꾼다.
+ * 누가 눌렀는지는 받지도 남기지도 않는다. 누른 표시는 브라우저에만 있다.(docs/plan/blog/README.md 「좋아요」)
+ * @param id - 글의 id. 타입을 믿지 않는다
+ * @param isLiked - 누르면 참, 취소하면 거짓. 타입을 믿지 않는다
+ */
+export async function setPostLike(id: unknown, isLiked: unknown): Promise<PostLikeResult> {
+    const parsedId = PostIdSchema.safeParse(id);
+    if (!parsedId.success || typeof isLiked !== 'boolean') {
+        return { status: POST_SAVE_STATUS.INVALID };
+    }
+    const count = await postRepository.updateLikeCount(parsedId.data, (current) =>
+        toNextPostLikeCount(current, isLiked),
+    );
+    return count === null
+        ? { status: POST_SAVE_STATUS.NOT_FOUND }
+        : { status: POST_SAVE_STATUS.SAVED, count };
 }
 
 /**

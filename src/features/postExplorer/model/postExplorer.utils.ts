@@ -5,6 +5,7 @@ import {
     ROW_DOODLE_ROTATE_CLASSES,
     ROW_DOODLE_SHAPES,
     ROW_DOODLE_SIZE_CLASSES,
+    ROW_DOODLE_SKIP_PERCENT,
     ROW_DOODLE_TONES,
     ROW_UNDERLINE_PATHS,
     ROW_UNDERLINE_WIDTH_CLASSES,
@@ -86,15 +87,18 @@ export interface RowDoodleLook {
     tone: DoodleTone;
     rotateClass: string;
     sizeClass: string;
-    /** 줄 오른쪽 칸 안에서의 자리 */
+    /** 줄의 오른쪽 아래에 띄운 칸 안에서의 자리 */
     placeClass: string;
 }
 
 /**
  * 글의 id 로 그 줄의 낙서를 고른다. 글마다 다르고, 같은 글은 늘 같은 낙서다.
  * Math.random 을 쓰지 않는다. 미리 그린 HTML 과 브라우저가 그린 화면이 달라진다
+ * @returns 낙서를 두지 않는 글이면 null. 두지 않는 글도 id 로 정해 늘 같다
  */
-export function toRowDoodle(id: string): RowDoodleLook {
+export function toRowDoodle(id: string): RowDoodleLook | null {
+    if (toHash(`${id}:skip`) % 100 < ROW_DOODLE_SKIP_PERCENT) return null;
+
     // 항목마다 다른 값을 쓰게 id 에 이름을 붙여 따로 섞는다
     return {
         shape: pick(ROW_DOODLE_SHAPES, toHash(`${id}:shape`)),

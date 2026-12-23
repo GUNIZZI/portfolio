@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <nav aria-label="화면 바로가기">
-    <a href="#flow">유저 플로우</a><a href="#s01">S-01 글 목록</a><a href="#s02">S-02 글이 없음</a><a href="#s03">S-03 글 상세</a><a href="#s04">S-04 찾을 수 없음</a>
+    <a href="#flow">유저 플로우</a><a href="#s01">S-01 글 목록</a><a href="#s02">S-02 글이 없음</a><a href="#s03">S-03 글 상세</a><a href="#s04">S-04 찾을 수 없음</a><a href="#s05">S-05 공유 · 좋아요 줄의 상태</a><a href="#p01">P-01 주소 복사 결과</a><a href="#p02">P-02 실패 토스트</a><a href="#p03">P-03 공유 모달</a>
   </nav>
 </header>
 <main>
@@ -29,6 +29,10 @@
         <tr><td><a href="#s02">S-02</a></td><td>글이 없음</td><td>S-01 의 상태</td><td><code>/blog</code></td></tr>
         <tr><td><a href="#s03">S-03</a></td><td>글 상세</td><td>페이지</td><td><code>/blog/[id]</code></td></tr>
         <tr><td><a href="#s04">S-04</a></td><td>찾을 수 없음</td><td>S-03 의 상태</td><td><code>/blog/[id]</code></td></tr>
+        <tr><td><a href="#s05">S-05</a></td><td>공유 · 좋아요 줄의 상태</td><td>S-03 의 상태</td><td><code>/blog/[id]</code></td></tr>
+        <tr><td><a href="#p01">P-01</a></td><td>주소 복사 결과</td><td>P-03 의 상태</td><td>S-03</td></tr>
+        <tr><td><a href="#p02">P-02</a></td><td>실패 토스트</td><td>토스트</td><td>S-03</td></tr>
+        <tr><td><a href="#p03">P-03</a></td><td>공유 모달</td><td>다이얼로그</td><td>S-03</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -53,6 +57,8 @@ flowchart TD
     L -->|"글 줄"| D["S-03 글 상세"]:::screen
     D -->|"이전 글 · 다음 글"| D
     D -.->|"All Posts"| L
+    D -->|"공유 버튼"| SH(["글 공유하기"]):::done
+    D -->|"좋아요 버튼"| LK(["좋아요 누르기"]):::done
     D -->|"본문 아래로 스크롤"| C(["댓글 영역"]):::done
     BAD["없는 id · 숨긴 글의 id"]:::warn --> NF["S-04 찾을 수 없음"]:::warn
     NF -.->|"헤더의 Blog"| L
@@ -61,6 +67,7 @@ flowchart TD
 - 공개한 글만 목록과 상세에 나온다. 숨긴 글은 관리 화면에서 공개해야 보인다.
 - 상세 위의 All Posts 는 필터를 고르지 않은 전체 목록으로 간다. 브라우저의 뒤로 가기로 돌아가면 고른 필터가 남아 있다.
 - 댓글 영역의 흐름은 [댓글 유저 플로우](../comment/userflow.md)에 있다.
+- 공유와 좋아요의 흐름은 4절과 5절에 있다. 두 버튼은 본문 아래의 한 줄에 있다.
 
 ## 2. 글 찾기
 
@@ -94,10 +101,86 @@ flowchart TD
     B -->|"이전 글 · 다음 글"| G
     B -->|"본문의 링크"| EXT[/"외부 사이트"/]:::api
     B -->|"All Posts"| END(["S-01 글 목록"]):::done
+    B -->|"본문 아래의 공유 · 좋아요 줄"| ACT(["공유하기 · 좋아요 누르기"]):::done
 ```
 
 - 앞뒤 글은 목록의 순서를 따른다. 첫 글에는 이전 글이, 마지막 글에는 다음 글이 없다.
 - 빌드한 뒤에 공개한 글은 처음 열 때 본문 자리에 로고 로더가 보인다.
+- 공유 · 좋아요 줄은 본문과 이전 글 · 다음 글 사이에 있다.
+
+## 4. 글 공유하기
+
+```mermaid
+flowchart TD
+    D["S-03 글 상세"]:::screen -->|"공유 버튼"| BAR("P-03 공유 모달"):::dialog
+    BAR -.->|"닫기 버튼 · 바깥의 배경 · Esc"| D
+    BAR -->|"주소 칸의 복사 버튼"| CP[/"클립보드"/]:::api
+    CP --> CPOK{"복사했는가"}:::decision
+    CPOK -->|"예"| P1("P-01 복사 버튼이 체크로 바뀜"):::dialog
+    CPOK -->|"아니요"| P1F("P-01 주소 칸 아래에 실패 문구"):::dialog
+    P1 -.-> BAR
+    P1F -.-> BAR
+    BAR --> KEY{"카카오 키가 있는가"}:::decision
+    KEY -->|"아니요"| NOK["카카오톡 버튼 없음"]:::warn
+    KEY -->|"예"| KB["카카오톡"]:::step
+    KB --> KK[/"카카오톡 공유 창"/]:::api
+    KK -->|"열지 못함"| P2("P-02 실패 토스트"):::dialog
+    KK -->|"보냄"| END(["공유 끝"]):::done
+    BAR -->|"X · 페이스북"| SNS[/"그 서비스의 공유 화면 새 탭"/]:::api
+    SNS --> END
+    BAR --> SUP{"공유 시트를 지원하는가"}:::decision
+    SUP -->|"아니요"| NOS["다른 앱 버튼 없음"]:::warn
+    SUP -->|"예"| SB["다른 앱"]:::step
+    SB --> SS[/"기기 공유 시트"/]:::api
+    SS -->|"공유함"| END
+    SS -->|"실패"| P2
+    SS -.->|"취소"| D
+```
+
+- 줄에는 공유 버튼이 1개다. 누르면 배경이 어두워지고 화면 가운데에 공유 모달이 뜬다. 모달에는 제목 「공유하기」 와 닫기 버튼, 주소 칸, 수단의 줄이 있다.
+- 주소 칸의 복사 버튼은 주소를 복사하고 결과를 모달 안에서 알린다. 복사하면 버튼의 아이콘이 2초 동안 체크로 바뀌고, 복사하지 못하면 주소 칸 아래에 문구가 뜬다. 모달은 닫지 않는다.
+- 수단은 카카오톡 · X · 페이스북 · 다른 앱 순서다. 수단을 누르면 모달이 닫히고 그 수단을 실행한다.
+- 닫기 버튼을 누르거나 바깥의 어두운 배경을 누르거나 Esc 를 눌러도 닫힌다. 닫히면 포커스가 공유 버튼으로 돌아간다.
+- 수단의 실패를 알리는 토스트는 모달이 닫힌 뒤에 보인다.
+- 모든 수단이 서버가 만든 글의 주소를 보낸다. 브라우저의 주소에 붙은 해시와 쿼리는 넣지 않는다.
+- X · 페이스북은 그 서비스의 공유 화면을 새 탭으로 연다. X 에는 글의 제목과 주소를, 페이스북에는 주소만 넘긴다.
+- 카카오 키가 없으면 모달에 카카오톡 버튼을 그리지 않고 SDK 도 부르지 않는다. 공유 시트를 지원하지 않으면 「다른 앱」 버튼만 뺀다. 주소 칸과 X · 페이스북은 늘 있다.
+- 카카오 SDK 는 글 상세를 연 뒤 브라우저가 한가할 때 부른다. 모달을 열지 않아도 받는다. 받는 동안에는 모달의 카카오톡 버튼만 비활성이다. 받지 못한 채로 버튼을 누르면 P-02 가 뜬다.
+- 카카오톡 메시지의 제목 · 요약 · 이미지는 카카오가 글의 주소에서 읽는다.
+- 공유 시트를 지원하는지는 브라우저에서 확인한다. 화면의 폭으로 가르지 않는다.
+- 기기 공유 시트를 닫은 것은 실패가 아니다. 토스트를 띄우지 않는다. 공유 모달은 이미 닫혀 있다.
+
+## 5. 좋아요 누르기
+
+```mermaid
+flowchart TD
+    D["S-03 글 상세"]:::screen --> CNT{"수를 읽었는가"}:::decision
+    CNT -->|"읽는 중"| LOAD["S-05 수 로딩"]:::screen
+    CNT -->|"읽지 못함"| NONE["S-05 좋아요 버튼 없음"]:::warn
+    CNT -->|"예"| ST{"저장소를 쓸 수 있는가"}:::decision
+    ST -->|"아니요"| OFF["S-05 저장 불가"]:::screen
+    ST -->|"예"| ON["좋아요 버튼 활성"]:::step
+    ON -->|"누름"| RD["누른 표시를 다시 읽음"]:::step
+    RD --> LIKED{"표시가 있는가"}:::decision
+    LIKED -->|"아니요"| UP[/"수를 1 올림"/]:::api
+    LIKED -->|"예"| DOWN[/"수를 1 내림"/]:::api
+    UP --> OK{"반영했는가"}:::decision
+    DOWN --> OK
+    OK -->|"예"| DONE(["표시와 수를 바꿈"]):::done
+    OK -->|"아니요"| P2("P-02 실패 토스트"):::dialog
+    P2 -.-> ON
+    DONE -.-> ON
+```
+
+- 저장소는 브라우저의 `localStorage` 다. 읽기와 쓰기가 모두 되어야 버튼을 활성으로 둔다.
+- 미리 그린 화면의 버튼은 누르지 않은 모양이고 비활성이다. 브라우저에서 누른 표시를 읽은 뒤에 바뀐다.
+- 요청 직전에 누른 표시를 다시 읽는다. 다른 탭에서 누른 글이면 취소로 처리한다.
+- 보내는 동안에는 버튼이 실행 중이라 다시 누를 수 없다.
+- 서버는 공개한 글의 수만 바꾼다. 수는 0 아래로 내려가지 않는다.
+- 반영하면 글 목록(S-01)과 관리자 글 목록의 좋아요 수도 새로 읽힌다. 목록에서는 수를 보기만 하고 누르지 못한다.
+- 반영하지 못한 요청은 자동으로 다시 보내지 않는다. 표시와 수를 그대로 둔다.
+- 좋아요 수는 실제와 어긋날 수 있다. 여러 탭에서 함께 누르거나, 서버가 반영한 뒤의 응답을 받지 못하면 한 번 누른 것이 여러 번 세어진다. 탭 사이의 잠금은 두지 않는다.
+- 되풀이해 올리는 요청은 막지 않는다. 서버에 누가 눌렀는지 남기지 않는다.([README.md](./README.md) 「좋아요」)
 </script>
 <script src="../userflow.js"></script>
 <!-- userflow:end -->
@@ -118,15 +201,16 @@ flowchart TD
       </div>
       <div class="pf-sec rel"><span class="pf-lab">list</span><span class="m abs">3</span>
         <div class="pf-stack">
-          <div class="pf-panel"><div class="pf-stack"><span class="muted small">2026.12.08 · portfolio</span><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b><span class="muted small">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div></div>
-          <div class="pf-panel"><div class="pf-stack"><span class="muted small">2026.12.02 · Kozipsa</span><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b><span class="muted small">걸러서 정렬하는 조회에는 색인을 먼저 만든다.</span><div class="pf-chips"><span class="pf-chip">Firestore</span></div></div></div>
+          <div class="pf-panel"><div class="pf-stack"><div class="row"><span class="muted small">2026.12.08 · portfolio</span><span class="sp"></span><span class="rel"><span class="m abs r">4</span><span class="muted small">♡ 12</span></span><span class="muted small">댓글 3</span></div><b>라우트 핸들러에서 updateTag 를 부르면 오류가 난다</b><span class="muted small">서버 액션 밖에서는 revalidateTag 를 써야 한다.</span><div class="pf-chips"><span class="pf-chip">Next.js</span><span class="pf-chip">캐시</span></div></div></div>
+          <div class="pf-panel"><div class="pf-stack"><div class="row"><span class="muted small">2026.12.02 · Kozipsa</span><span class="sp"></span><span class="muted small">♡ 0</span><span class="muted small">댓글 0</span></div><b>Firestore 의 복합 색인이 없으면 조회가 실패한다</b><span class="muted small">걸러서 정렬하는 조회에는 색인을 먼저 만든다.</span><div class="pf-chips"><span class="pf-chip">Firestore</span></div></div></div>
         </div>
       </div>
     </div>
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>MarkerHeading</b> <code>shared/ui/markerHeading</code><p>페이지 제목이라 <code>h1</code>. 소개 문단과 캐릭터는 두지 않는다</p></div></li>
       <li><span class="m">2</span><div><b>PostFilterList</b> <code>features/postExplorer</code><p>출처 줄과 태그 줄. 줄마다 <code>전체</code> 와 글에 있는 값. 글이 많은 것부터 놓는다. 고른 버튼은 <code>aria-pressed</code>. 주소의 <code>source</code> · <code>tag</code> 와 짝. 태그를 붙인 글이 없으면 태그 줄을 그리지 않는다. 버튼이 넘치면 아래 줄로 내려간다</p></div></li>
-      <li><span class="m">3</span><div><b>PostRow</b> <code>features/postExplorer</code><p>글 1건이 한 줄. 작성일 · 출처 · 제목(<code>h2</code>) · 요약 · 태그. 줄 어디를 눌러도 <a href="#s03">S-03</a>. 등록한 시각이 늦은 것부터. 제목 아래에 마커 밑줄을 긋고, 넓은 화면에서는 앞에 번호, 뒤에 글마다 다른 낙서를 둔다</p></div></li>
+      <li><span class="m">3</span><div><b>PostRow</b> <code>features/postExplorer</code><p>글 1건이 한 줄. 작성일 · 출처 · 제목(<code>h2</code>) · 요약 · 태그. 줄 어디를 눌러도 <a href="#s03">S-03</a>. 등록한 시각이 늦은 것부터. 제목 아래에 마커 밑줄을 긋고, 넓은 화면에서는 앞에 번호, 오른쪽 아래에 글마다 다른 낙서를 둔다. 낙서는 자리를 차지하지 않고 글의 뒤에 깔리며, 낙서가 없는 글도 있다. 날짜 · 출처 줄의 오른쪽 끝에 좋아요 수와 댓글 수를 둔다. 댓글 수의 정책은 댓글 기획(../comment/README.md)에 있다</p></div></li>
+      <li><span class="m">4</span><div><b>Icon</b> <code>shared/ui/icon</code><p>좋아요 수. <code>heart</code> 와 숫자. 0 도 적는다. 누를 수 없고 포커스를 받지 않는다. 댓글 수의 앞에 두고 크기와 색은 댓글 수와 같다. 하트는 가리고 「좋아요」 를 스크린 리더에만 읽어 준다. 수를 읽지 못하면 줄마다 0 을 적는다. 좋아요는 <a href="#s03">S-03</a> 에서 누른다</p></div></li>
     </ol></aside>
   </div>
   <div class="spec">
@@ -178,10 +262,13 @@ flowchart TD
       <div class="pf-sec rel"><span class="pf-lab">body · Tiptap</span><span class="m abs">3</span>
         <div class="pf-panel pf-stack"><b>문제</b><span class="pf-line"></span><b>원인</b><span class="pf-line"></span><b>해결</b><span class="pf-line"></span><b>배운 점</b><span class="pf-line"></span></div>
       </div>
-      <div class="pf-sec rel"><span class="pf-lab">pager</span><span class="m abs">4</span>
+      <div class="pf-sec rel"><span class="pf-lab">actions</span><span class="m abs">4</span>
+        <div class="row"><span class="btn">♡ 12</span><span class="sp"></span><span class="btn" title="공유" aria-label="공유">공유</span></div>
+      </div>
+      <div class="pf-sec rel"><span class="pf-lab">pager</span><span class="m abs">5</span>
         <div class="row"><span class="btn">← 이전 글</span><span class="sp"></span><span class="btn">다음 글 →</span></div>
       </div>
-      <div class="pf-sec rel"><span class="pf-lab">comments</span><span class="m abs">5</span>
+      <div class="pf-sec rel"><span class="pf-lab">comments</span><span class="m abs">6</span>
         <div class="pf-stack"><b>댓글 4</b><span class="muted small">입력 폼과 댓글 목록. 댓글 와이어프레임(../comment/wireframe.html#s01)과 같다</span></div>
       </div>
     </div>
@@ -189,9 +276,23 @@ flowchart TD
       <li><span class="m">1</span><div><b>All Posts</b><p>필터를 고르지 않은 <a href="#s01">S-01</a> 로 간다</p></div></li>
       <li><span class="m">2</span><div><b>PostDetail</b> <code>features/postDetail</code><p>출처 · 작성일 · 제목(<code>h1</code>) · 요약 · 태그. 태그가 없으면 태그 줄을 그리지 않는다. 작성일은 <code>time</code> 요소</p></div></li>
       <li><span class="m">3</span><div><b>TiptapViewer</b> <code>shared/ui/tiptapViewer</code><p>정제해 저장한 HTML 을 Panel 안에 그린다. 절은 <code>h2</code>. 순서는 README 「상세」. 이미지는 관리 화면에서 올린 것만 나온다. 처음 여는 글은 이 자리에 로고 로더가 먼저 보인다</p></div></li>
-      <li><span class="m">4</span><div><b>PostPager</b> <code>features/postDetail</code><p>목록의 순서를 따른다. 첫 글에는 이전 글, 마지막 글에는 다음 글이 없다. 둘 다 없으면 그리지 않는다. 좁은 화면에서는 세로로 쌓는다</p></div></li>
-      <li><span class="m">5</span><div><b>댓글 영역</b> (제안)<p>이전 글 · 다음 글의 아래, 연락 섹션의 위. 작업 상세와 함께 쓰는 영역이다. 아직 구현하지 않았다. 화면과 정책은 <a href="../comment/wireframe.html#s01">댓글 와이어프레임 S-01</a> 과 댓글 기획(../comment/README.md)이 갖는다</p></div></li>
+      <li><span class="m">4</span><div><b>PostActionBar</b> <code>features/postDetail</code><p>공유 · 좋아요 줄. 본문의 아래, 이전 글 · 다음 글의 위. 어느 폭에서나 한 줄이다. 왼쪽은 좋아요, 오른쪽 끝은 공유 버튼 1개다. 버튼은 <b>Button</b> <code>shared/ui/button</code> 의 <code>outlineSlim</code> · <code>md</code>. 줄은 <code>role="group"</code>. 공유 버튼을 누르면 공유 모달(<a href="#p03">P-03</a>)이 뜬다. 토스트(<b>Toast</b> <code>shared/ui/toast</code>)를 줄 안에 둔다. 상태는 <a href="#s05">S-05</a>, 정책은 README 「공유」 · 「좋아요」</p></div></li>
+      <li><span class="m">5</span><div><b>PostPager</b> <code>features/postDetail</code><p>목록의 순서를 따른다. 첫 글에는 이전 글, 마지막 글에는 다음 글이 없다. 둘 다 없으면 그리지 않는다. 좁은 화면에서는 세로로 쌓는다</p></div></li>
+      <li><span class="m">6</span><div><b>CommentThread</b> <code>features/commentThread</code><p>댓글 영역. 이전 글 · 다음 글의 아래, 연락 섹션의 위. 작업 상세와 함께 쓰는 영역이다. 화면과 정책은 <a href="../comment/wireframe.html#s01">댓글 와이어프레임 S-01</a> 과 댓글 기획(../comment/README.md)이 갖는다</p></div></li>
     </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>공유 · 좋아요 줄의 버튼</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>버튼</th><th>곳</th><th>아이콘</th><th>이름</th><th>누르면</th></tr></thead>
+        <tbody>
+          <tr><td>좋아요</td><td>줄의 왼쪽</td><td><b>Icon</b> <code>shared/ui/icon</code> 의 <code>heart</code> 와 수</td><td>좋아요 12</td><td>수를 올리거나 내린다. <code>aria-pressed</code>. 실패하면 <a href="#p02">P-02</a></td></tr>
+          <tr><td>공유</td><td>줄의 오른쪽 끝</td><td>lucide-react 의 <code>Share2</code></td><td>공유</td><td>공유 모달 <a href="#p03">P-03</a> 을 연다. 모달 안의 버튼은 P-03 의 명세에 있다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">버튼은 아이콘만 그리고 이름은 <code>aria-label</code> 과 <code>title</code> 로 적는다. 그림의 글자는 아이콘의 자리다. 색은 4계층의 글자색과 <code>primary</code> 만 쓴다.</p>
+    </div>
   </div>
 </section>
 
@@ -203,6 +304,114 @@ flowchart TD
       <div class="lab">없는 id · 숨긴 글의 id</div>
       <div class="empty"><div class="ic"></div>찾을 수 없음 화면</div>
       <div class="help">화면은 찾을 수 없음 와이어프레임(../not-found/wireframe.html)이 갖는다. 헤더와 푸터는 그대로 둔다. 숨긴 글과 없는 글을 구분하지 않는다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S-05 공유 · 좋아요 줄의 상태 ============ -->
+<section class="screen" id="s05">
+  <div class="screen-h"><span class="id">S-05</span><h2>공유 · 좋아요 줄의 상태</h2><span class="route">/blog/[id]</span></div>
+  <div class="state-grid">
+    <div class="state">
+      <div class="lab">누른 표시를 읽기 전</div>
+      <div class="row"><span class="btn dis" aria-disabled="true">♡ 12</span><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help">미리 그린 화면. 좋아요는 누르지 않은 모양이고 비활성이다. 브라우저에서 확인한 뒤에 바뀐다. 공유 버튼은 처음부터 그대로다</div>
+    </div>
+    <div class="state">
+      <div class="lab">좋아요를 누름</div>
+      <div class="row"><span class="btn" aria-pressed="true">♥ 13</span><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help">하트를 <code>primary</code> 로 채운다. <code>aria-pressed="true"</code>. 다시 누르면 취소한다</div>
+    </div>
+    <div class="state">
+      <div class="lab">좋아요를 보내는 중</div>
+      <div class="row"><span class="btn dis" aria-busy="true">◌</span><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help">버튼이 실행 중(<code>isLoading</code>)이다. 다시 누를 수 없다. 공유 버튼은 그대로 쓴다</div>
+    </div>
+    <div class="state">
+      <div class="lab">저장 불가</div>
+      <div class="row"><span class="btn dis" aria-disabled="true">♡ 12</span><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help"><code>localStorage</code> 를 읽거나 쓸 수 없다. 좋아요는 비활성으로 남는다. 수는 보인다</div>
+    </div>
+    <div class="state">
+      <div class="lab">수 로딩</div>
+      <div class="row"><span class="btn dis" aria-disabled="true">♡</span><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help">수를 읽는 동안 수가 없는 비활성 버튼을 둔다. 본문과 공유 버튼은 기다리지 않는다</div>
+    </div>
+    <div class="state">
+      <div class="lab">수를 읽지 못함</div>
+      <div class="row"><span class="sp"></span><span class="btn">공유</span></div>
+      <div class="help">좋아요 버튼을 그리지 않는다. 공유 버튼은 오른쪽 끝에 그대로 둔다</div>
+    </div>
+    <div class="state">
+      <div class="lab">공유 모달 열림</div>
+      <div class="row"><span class="btn">♡ 12</span><span class="sp"></span><span class="btn focus">공유</span></div>
+      <div class="help">공유 버튼을 누르면 <a href="#p03">P-03</a> 이 화면 가운데에 뜬다. 줄의 모양과 높이는 바뀌지 않는다. 모달이 닫히면 포커스가 공유 버튼으로 돌아간다. 카카오 키 없음 · 카카오 SDK 를 받는 중 · 공유 시트 미지원은 P-03 의 상태다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P-01 주소 복사 결과 ============ -->
+<section class="screen" id="p01">
+  <div class="screen-h"><span class="id">P-01</span><h2>주소 복사 결과</h2><span class="route">S-03</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="pf-stack rel"><span class="m abs">1</span><b>주소</b><div class="row"><span class="inp ro sp">https://사이트의 주소/blog/글의 id</span><span class="btn sm" title="주소 복사" aria-label="주소 복사">✓</span></div></div>
+      <div class="pf-stack rel"><span class="m abs">2</span><b>주소</b><div class="row"><span class="inp ro sp">https://사이트의 주소/blog/글의 id</span><span class="btn sm" title="주소 복사" aria-label="주소 복사">복사</span></div><span class="muted small">주소를 복사하지 못했습니다.</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>복사함</b><p>공유 모달의 주소 칸. 복사 버튼의 아이콘을 2초 동안 체크로 바꾼다. 스크린 리더에 「주소를 복사했습니다.」 를 읽어 준다. 토스트는 띄우지 않는다. 모달의 배경 뒤에 깔리기 때문이다</p></div></li>
+      <li><span class="m">2</span><div><b>복사하지 못함</b><p>주소 칸 아래에 문구를 적는다. 클립보드에 쓰지 못했을 때</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+<!-- ============ P-02 실패 토스트 ============ -->
+<section class="screen" id="p02">
+  <div class="screen-h"><span class="id">P-02</span><h2>실패 토스트</h2><span class="route">S-03</span></div>
+  <div class="wrap">
+    <div class="frame">
+      <div class="row rel"><span class="m abs">1</span><span class="toast">⊘ 카카오톡 공유를 열지 못했습니다.</span></div>
+      <div class="row rel"><span class="m abs">2</span><span class="toast">⊘ 공유 창을 열지 못했습니다.</span></div>
+      <div class="row rel"><span class="m abs">3</span><span class="toast">⊘ 좋아요를 반영하지 못했습니다.</span></div>
+    </div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>카카오톡 실패</b> <b>Toast</b> <code>shared/ui/toast</code><p><code>toast.error</code>. SDK 를 받지 못했거나 공유 창을 열지 못했을 때</p></div></li>
+      <li><span class="m">2</span><div><b>공유 시트 실패</b><p>공유 창을 열지 못했을 때. 방문자가 창을 닫은 것(취소)에는 띄우지 않는다</p></div></li>
+      <li><span class="m">3</span><div><b>좋아요 실패</b><p>서버가 수를 바꾸지 못했을 때. 누른 표시와 수를 그대로 둔다. 자동으로 다시 보내지 않는다</p></div></li>
+    </ol></aside>
+  </div>
+</section>
+
+<!-- ============ P-03 공유 모달 ============ -->
+<section class="screen" id="p03">
+  <div class="screen-h"><span class="id">P-03</span><h2>공유 모달</h2><span class="route">S-03</span></div>
+  <div class="wrap">
+    <div class="dlg-stage"><div class="dlg sm" role="dialog">
+      <div class="dh rel"><span class="m abs">1</span><div><h6>공유하기</h6></div><span class="x" aria-label="닫기">✕</span></div>
+      <div class="db">
+        <div class="pf-stack rel"><span class="m abs">2</span><b>주소</b><div class="row"><span class="inp ro sp">https://사이트의 주소/blog/글의 id</span><span class="btn sm" title="주소 복사" aria-label="주소 복사">복사</span></div></div>
+        <div class="pf-stack rel"><span class="m abs">3</span><b>공유할 곳</b><div class="row"><div class="pf-stack"><span class="btn">로고</span><span class="muted small">카카오톡</span></div><div class="pf-stack"><span class="btn">로고</span><span class="muted small">X</span></div><div class="pf-stack"><span class="btn">로고</span><span class="muted small">페이스북</span></div><div class="pf-stack"><span class="btn">…</span><span class="muted small">다른 앱</span></div></div></div>
+      </div>
+    </div></div>
+    <aside class="notes"><h3>화면 명세</h3><ol>
+      <li><span class="m">1</span><div><b>Dialog</b> <code>shared/ui/dialog</code><p>화면 가운데의 카드. 배경이 어두워지고 뒤의 화면은 누를 수 없다. 제목 「공유하기」 가 모달의 이름이다. 오른쪽 위에 닫기 버튼. 닫기 버튼 · 바깥의 배경 · Esc 로 닫히고, 포커스가 공유 버튼으로 돌아간다. 설명 문장과 장식 아이콘은 두지 않는다</p></div></li>
+      <li><span class="m">2</span><div><b>주소 칸</b><p>서버가 만든 글의 주소. 읽기 전용이다. 오른쪽 끝의 복사 버튼은 주소를 클립보드에 복사한다. 결과는 모달 안에서 알린다(<a href="#p01">P-01</a>). 모달은 닫지 않는다</p></div></li>
+      <li><span class="m">3</span><div><b>수단</b> <b>Icon</b> <code>shared/ui/icon</code><p>가로 한 줄. 순서는 카카오톡 · X · 페이스북 · 다른 앱. 아이콘 아래에 이름표를 둔다. 누르면 모달을 닫고 실행한다. 로고는 단색이고 글자색을 따른다. 그림의 「로고」 는 아이콘의 자리다. 한 줄에 들지 않으면 아래 줄로 내려간다</p></div></li>
+    </ol></aside>
+  </div>
+  <div class="spec">
+    <div class="spec-block">
+      <h4>수단</h4>
+      <div class="spec-tw"><table class="spec-t">
+        <thead><tr><th>수단</th><th>아이콘</th><th>누르면</th><th>빠지거나 비활성인 때</th></tr></thead>
+        <tbody>
+          <tr><td>카카오톡</td><td>단색 로고. <code>shared/ui/icon</code> 에 더한다</td><td>카카오톡 공유 창을 연다. 열지 못하면 <a href="#p02">P-02</a></td><td>카카오 키가 없으면 그리지 않는다. SDK 를 받는 동안에는 비활성이다</td></tr>
+          <tr><td>X</td><td>단색 로고. <code>shared/ui/icon</code> 에 더한다</td><td>X 의 공유 화면을 새 탭으로 연다. 글의 제목과 주소를 넘긴다</td><td>늘 있다</td></tr>
+          <tr><td>페이스북</td><td>단색 로고. <code>shared/ui/icon</code> 에 더한다</td><td>페이스북의 공유 화면을 새 탭으로 연다. 주소를 넘긴다</td><td>늘 있다</td></tr>
+          <tr><td>다른 앱</td><td>lucide-react 의 <code>Ellipsis</code></td><td>OS 의 공유 창을 연다. 글의 제목과 주소를 넘긴다. 취소는 알리지 않는다. 실패하면 <a href="#p02">P-02</a></td><td>브라우저가 Web Share API 를 지원하지 않으면 그리지 않는다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="spec-note">카카오 키가 없고 공유 시트도 지원하지 않으면 X · 페이스북 2개가 남는다. 주소 칸은 늘 있다. 카카오 SDK 는 모달을 열지 않아도 받는다. 연출은 확인 창과 같게 한다. 명세는 README 「모션」 에 있다.</p>
     </div>
   </div>
 </section>
