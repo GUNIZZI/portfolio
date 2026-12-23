@@ -130,6 +130,7 @@ orca orchestration worker-start --environment local --worktree current \
 - **지시문 경로는 셸 변수 없이 적는다.** 훅은 변수의 값을 알 수 없어 지시문을 읽지 못한다. 읽지 못했다면 워커를 다시 시작하지 않고 `python3 .claude/hooks/verify_log.py --record <지시문 경로>` 로 기록한다.(`.claude/hooks/verify_log.py` 의 `main`)
 - **시작에 실패한 워커는 기록하지 않는다.** `worker-start` 가 출력한 `dispatchId` 의 개수를 시작한 워커의 개수와 대조한다.(`.claude/hooks/verify_log.py` 의 `main`)
 - **기록은 그 파일을 커밋하면 효력을 잃는다.** 커밋한 뒤에 다시 고친 파일은 다시 검증받는다.
+- **한 파일을 두 커밋으로 나누면 뒤 커밋은 검증을 다시 받는다.** 앞 커밋이 그 파일의 기록을 지우기 때문이다. `.md` 는 한글 문장 검증을 건너뛸 수 없으므로 워커를 한 번 더 쓴다. 지시문에는 이미 검증받은 문장이라고 적고, 그때 놓친 것만 검증받는다.(2026-12-23 사용자 결정)
 - 검증받은 뒤 지적을 반영해 고친 파일은 기록이 그대로 유효하다. 4절이 재검증을 금지하기 때문이다.
 
 ### 5.2 차단
@@ -146,6 +147,7 @@ orca orchestration worker-start --environment local --worktree current \
 ### 5.3 건너뛰기
 
 **접근 방식만 건너뛸 수 있다.** 훅은 로직이 바뀌었는지 판정하지 못한다.
+한글 문장과 기획 타당성은 토큰으로 건너뛰지 못한다. `검증 생략` 을 분할표에 적기 전에 그 파일이 `.md` 인지 확인한다.
 
 1. 커밋 스킬의 분할표에 `검증 생략 — 사유` 를 적어 승인받는다.
 2. 승인받은 뒤에 `.git/.commit-verify-skip` 을 발급한다. 커밋 1회에만 유효하다.

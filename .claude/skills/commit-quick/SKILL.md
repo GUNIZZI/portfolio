@@ -35,6 +35,7 @@ description: 디자인 시스템을 건드리지 않은 변경을 빠르게 커�
 `/commit` 5단계의 (1) 스테이징 → (2) 토큰 발급(단독 호출) → (3) `git commit -m … -m …` 을 커밋마다 반복한다.
 `.commit-docs-ok` 는 발급할 일이 없다.
 `검증 생략` 을 승인받은 커밋이면 `.commit-verify-skip` 을 `/commit` 5단계와 같이 발급한다.
+한 파일을 두 커밋으로 나누는 경우에는 `/commit` 4단계에 따라 처리한다.
 
 영역명이 확실하면 `docs/commit.md` 를 읽지 않는다. 헷갈릴 때만 읽는다.
 **Co-Authored-By 등 생성 도구 서명을 붙이지 않는다.**
