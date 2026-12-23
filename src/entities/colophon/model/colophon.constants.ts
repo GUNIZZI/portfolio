@@ -114,10 +114,10 @@ export const COLOPHON_DEFAULT_CONTENT = {
             'Claude Code와 함께 사이트를 만들면서 반복 작업을 자동화하고 프로젝트 규칙을 문서로 정리했습니다. 코드와 화면은 제가 직접 검토했습니다. 문서는 GPT의 검토 의견을 원문과 대조해 다듬었습니다.',
         stats: [
             { label: '작업 시작일', value: '2026.11.12' },
-            { label: '커밋', value: '173개' },
-            { label: '테스트', value: '540개' },
+            { label: '커밋', value: '193개' },
+            { label: '테스트', value: '595개' },
         ],
-        statsDate: '2026.12.22',
+        statsDate: '2026.12.23',
     },
     process: {
         items: [
@@ -242,21 +242,21 @@ export const COLOPHON_DEFAULT_CONTENT = {
             },
             {
                 name: '훅',
-                count: '3개',
-                prevents: '디자인 토큰 사용, 코드 포맷, 커밋 절차',
+                count: '4개',
+                prevents: '디자인 토큰 사용, 코드 포맷, 커밋 절차, 교차 검토 기록',
                 // 아래 숫자는 화면에 보여 주는 예시 문구다. 모션 값이 아니라 토큰으로 바꾸지 않는다
                 example: 'duration: 0.6처럼 값을 직접 쓰면 디자인 토큰을 사용하도록 안내합니다.',
             },
             {
                 name: '스킬',
-                count: '7개',
+                count: '8개',
                 prevents: '반복 작업을 정해진 절차대로 수행하는지',
                 example: '커밋은 전용 스킬로 진행하고, 훅에서 해당 절차를 확인합니다.',
             },
             {
                 name: '에이전트',
-                count: '2개',
-                prevents: '자동 검사로 확인하기 어려운 구현 세부 사항',
+                count: '4개',
+                prevents: '기획 문서 작성과 단위 구현, 자동 검사로 확인하기 어려운 구현 세부 사항',
                 example:
                     '애니메이션을 수정하면 운영체제의 동작 줄이기 설정이 반영되는지 확인합니다.',
             },
