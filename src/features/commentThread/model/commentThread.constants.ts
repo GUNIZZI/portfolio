@@ -22,7 +22,7 @@ export const THREAD_MESSAGE = {
     LOAD_FAILED: '댓글을 불러오지 못했습니다.',
     RETRY: '다시 시도',
     PUBLISHED: '댓글을 남겼습니다.',
-    HELD: '확인한 뒤에 공개합니다.',
+    HELD: '관리자가 확인한 뒤에 공개됩니다.',
     RATE_LIMITED: '잠시 뒤에 다시 남겨 주세요.',
     REJECTED: '남길 수 없는 내용이 있습니다. 고친 뒤에 다시 남겨 주세요.',
     FAILED: '댓글을 남기지 못했습니다. 다시 시도해 주세요.',
@@ -74,6 +74,11 @@ export const REJECT_REASON_MESSAGE = {
         'AI 검토 결과 이 댓글은 공개할 수 없습니다. 내용을 수정한 뒤 다시 남겨 주세요.',
     [COMMENT_SUBMIT_REASON.PARENT_GONE]: () => '답글을 달려는 댓글을 찾을 수 없습니다.',
 } as const;
+
+/** 금칙어로 받지 않았을 때, 걸린 낱말을 알리는 문구.(2026-12-29 사용자 결정) */
+export function toBannedWordMessage(word: string): string {
+    return `사용할 수 없는 단어(${word})가 있습니다. 수정한 뒤에 다시 남겨 주세요.`;
+}
 
 /** 비밀번호를 여러 번 틀렸을 때의 문구 */
 export function toDeleteWaitMessage(waitMinutes: number): string {

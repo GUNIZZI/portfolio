@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { markNotificationsCheckedAction } from '@/entities/notification/actions/notification.actions';
+import { HOLD_REASON_LABEL } from '@/shared/util/adminMemo';
 import { cn } from '@/shared/util/cn';
 
 import { CENTER_MESSAGE, KIND_LABEL, SOURCE_LABEL } from '../model/notificationCenter.constants';
@@ -86,6 +87,11 @@ export default function NotificationList({ notifications, hasNew, readAt }: OwnP
                         <span className="text-body wrap-anywhere whitespace-pre-line text-foreground">
                             {notification.message}
                         </span>
+                        {notification.holdReason ? (
+                            <span className="text-caption wrap-anywhere text-muted-foreground">
+                                {HOLD_REASON_LABEL}: {notification.holdReason}
+                            </span>
+                        ) : null}
                     </Link>
                 </li>
             ))}

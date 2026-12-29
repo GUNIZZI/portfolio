@@ -27,6 +27,7 @@ interface EventSource {
     name: string;
     message: string;
     isHeld: boolean;
+    holdReason: string | null;
     createdAt: string | null;
     reportHiddenAt: string | null;
     /** 갈래마다 가리키는 주소 */
@@ -43,6 +44,7 @@ function toEvents(item: EventSource): NotificationEvent[] {
             ...base,
             id: `${item.source}:${item.id}:created`,
             kind,
+            holdReason: item.isHeld ? item.holdReason : null,
             time: item.createdAt,
             href: item.toHref(kind),
         });
@@ -53,6 +55,7 @@ function toEvents(item: EventSource): NotificationEvent[] {
             ...base,
             id: `${item.source}:${item.id}:reported`,
             kind,
+            holdReason: null,
             time: item.reportHiddenAt,
             href: item.toHref(kind),
         });

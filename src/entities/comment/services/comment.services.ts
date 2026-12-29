@@ -4,8 +4,15 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
+import { toModerationOutcome } from '@/shared/util/aiModeration';
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
-import { findBlockedContent, toIpHash, toTextHash } from '@/shared/util/moderation';
+import {
+    BLOCKED_CONTENT,
+    findBannedWord,
+    findBlockedContent,
+    toIpHash,
+    toTextHash,
+} from '@/shared/util/moderation';
 import { notifyAdmin } from '@/shared/util/notifyAdmin';
 import { getServerEnv } from '@/shared/util/serverEnv';
 import {
@@ -196,6 +203,7 @@ export function toCommentAdminThread(list: readonly CommentResponse[]): CommentA
             isDeleted: comment.isDeleted,
             reportCount: comment.reportCount,
             createdAtText: toUpdatedAtText(comment.createdAt),
+            holdReason: comment.isDeleted ? null : toHoldReason(comment),
             depth,
             replyTo: comment.isDeleted ? null : toReplyTo(depth, parent),
             replies,
@@ -308,6 +316,7 @@ export async function getCommentRecentList(limit: number): Promise<CommentRecent
             status: comment.status,
             createdAt: comment.createdAt,
             reportHiddenAt: comment.reportHiddenAt,
+            holdReason: toHoldReason(comment),
         });
     }
     return [...comments.values()];
@@ -328,14 +337,9 @@ function getVisitorEnv() {
     };
 }
 
-/** AI 에 판정을 받는다. 판정하지 못했거나 응답이 없으면 unsure 다. 검수 없이 공개하지 않는다 */
-async function getVerdict(input: { name: string; message: string }) {
-    try {
-        return (await commentModerationRepository.getVerdict(input)) ?? 'unsure';
-    } catch (error) {
-        console.error(error);
-        return 'unsure';
-    }
+/** 지금 보류인 댓글의 보류한 이유. 공개하거나 숨긴 뒤에는 보여 주지 않는다 */
+function toHoldReason(comment: CommentResponse): string | null {
+    return comment.status === COMMENT_STATUS.HELD ? comment.holdReason : null;
 }
 
 /** 답글을 달 수 있는 댓글인가. 공개이고 지우지 않았으며 같은 대상의 댓글이어야 한다 */
@@ -404,10 +408,16 @@ export async function submitComment(
     // 3. 글. 저장소를 부르지 않는 검사라 먼저 본다. 거부한 것은 한도에 세지 않는다
     const blocked = findBlockedContent([input.name, input.message]);
     if (blocked) {
+        // 금칙어면 걸린 낱말을 함께 알린다. 무엇을 고칠지 방문자가 알 수 있다
+        const bannedWord =
+            blocked === BLOCKED_CONTENT.BANNED_WORD
+                ? findBannedWord([input.name, input.message])
+                : null;
         return {
             result: {
                 status: COMMENT_SUBMIT_STATUS.REJECTED,
                 reason: COMMENT_SUBMIT_REASON[blocked],
+                ...(bannedWord ? { bannedWord } : {}),
             },
             target: null,
         };
@@ -444,7 +454,9 @@ export async function submitComment(
     }
 
     // 5. AI 검수. 비밀번호는 보내지 않는다
-    const verdict = await getVerdict(input);
+    const { verdict, holdReason } = await toModerationOutcome(() =>
+        commentModerationRepository.getVerdict(input),
+    );
     if (verdict === 'reject') {
         return {
             result: { status: COMMENT_SUBMIT_STATUS.REJECTED, reason: COMMENT_SUBMIT_REASON.AI },
@@ -462,6 +474,7 @@ export async function submitComment(
         isAdmin: false,
         passwordHash: toPasswordHash(password),
         ipHash,
+        holdReason,
     });
     // 저장한 댓글은 도배 기록을 적지 못해도 알린다
     notifyAdmin({
@@ -471,6 +484,7 @@ export async function submitComment(
         ),
         name: input.name,
         message: input.message,
+        ...(holdReason ? { reason: holdReason } : {}),
     });
     await commentRepository.updateUsage(ipHash, dayKey, (usage) =>
         addUsagePost(usage, messageHash, now, COMMENT_RATE),
@@ -683,6 +697,7 @@ export async function submitAdminReply(
         isAdmin: true,
         passwordHash: null,
         ipHash: null,
+        holdReason: null,
     });
     return { result: COMMENT_CHANGE_STATUS.SAVED, target: toTarget(parent) };
 }

@@ -149,8 +149,8 @@ flowchart TD
 - 접근 토큰이 끝나기 1분 전부터는 쓸 수 없는 것으로 본다.
 - 텔레그램의 환경 변수는 `TELEGRAM_BOT_TOKEN` 과 `TELEGRAM_CHAT_ID` 다. 2개가 모두 있어야 보낸다. 대화의 id 는 `pnpm telegram-connect` 로 찾는다.
 - 텔레그램은 저장한 토큰이 없다. 토큰을 갱신하지 않는다.
-- 메시지에는 제목과 남긴 사람의 이름 · 글을 싣는다. 카카오톡은 버튼 「알림 보기」 가, 텔레그램은 글에 적은 주소가 S-01 을 연다.
-- 카카오톡은 메시지가 오지만 휴대폰 푸시는 울리지 않는다. 텔레그램의 휴대폰 푸시는 아직 확인하지 못했다.
+- 메시지에는 제목과 남긴 사람의 이름 · 글을 싣는다. 보류의 알림이면 제목 다음 줄에 보류 사유를 싣는다. 카카오톡은 버튼 「알림 보기」 가, 텔레그램은 글에 적은 주소가 S-01 을 연다.
+- 카카오톡은 메시지가 오지만 휴대폰 푸시는 울리지 않는다. 텔레그램은 휴대폰 푸시가 울린다.(2026-12-29 사용자 확인)
 - 관리 화면의 알림과 따로 동작한다. 메시지를 보냈는지는 확인한 시각과 상관없다.
 </script>
 <script src="../../userflow.js"></script>
@@ -167,7 +167,7 @@ flowchart TD
         <table>
           <thead><tr><th>알림</th><th class="c">생긴 곳</th><th>이름</th><th>글</th><th class="c">생긴 일시</th></tr></thead>
           <tbody>
-            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">3</span><span class="chg">●</span></span> <b>보류된 댓글</b></td><td class="c"><span class="badge b-type">블로그</span></td><td>지나가던 개발자</td><td><span class="rel"><span class="m abs">4</span>이 부분은 어떻게 처리하셨나요</span></td><td><div class="cell2">2026.12.17<small>(11:00)</small></div></td></tr>
+            <tr class="hover"><td class="title"><span class="rel"><span class="m abs">3</span><span class="chg">●</span></span> <b>보류된 댓글</b></td><td class="c"><span class="badge b-type">블로그</span></td><td>지나가던 개발자</td><td><span class="rel"><span class="m abs">4</span>이 부분은 어떻게 처리하셨나요</span><br><span class="muted small">보류 사유: AI 가 적은 이유 한 문장</span></td><td><div class="cell2">2026.12.17<small>(11:00)</small></div></td></tr>
             <tr><td class="title"><span class="chg">●</span> <b>신고로 숨겨진 낙서</b></td><td class="c"><span class="badge b-type">방명록</span></td><td>김토끼</td><td>잘 보고 갑니다</td><td><div class="cell2">2026.12.17<small>(10:12)</small></div></td></tr>
             <tr><td class="title">새 댓글</td><td class="c"><span class="badge b-type">프로젝트</span></td><td>옆자리 동료</td><td>구조가 깔끔하네요</td><td><div class="cell2">2026.12.16<small>(21:40)</small></div></td></tr>
           </tbody>
@@ -191,6 +191,7 @@ flowchart TD
           <tr><td>생긴 곳</td><td>방명록 · 블로그 · 프로젝트. 글 · 프로젝트의 제목은 적지 않는다</td><td>—</td></tr>
           <tr><td>이름</td><td><code>name</code></td><td>—</td></tr>
           <tr><td>글</td><td><code>message</code>. 줄이지 않는다. 줄바꿈을 그대로 둔다</td><td>—</td></tr>
+          <tr><td>보류 사유</td><td><code>holdReason</code>. 보류의 알림에만 글 아래에 「보류 사유: …」 로 1줄 적는다. 저장한 이유가 없으면 적지 않는다. 값은 README 「목록」</td><td>—</td></tr>
           <tr><td>생긴 일시</td><td>남긴 알림은 <code>createdAt</code>, 신고로 숨겨진 알림은 <code>reportHiddenAt</code>. <code>2026.12.17 (11:00)</code></td><td>—</td></tr>
           <tr><td>줄</td><td>—</td><td>관리 화면으로 이동</td></tr>
         </tbody>

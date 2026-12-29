@@ -1,3 +1,5 @@
+import { HOLD_REASON } from '@/shared/util/aiModeration';
+
 import {
     COMMENT_PASSWORD_RATE,
     COMMENT_STATUS,
@@ -99,6 +101,7 @@ function toComment(overrides: Partial<CommentResponse> = {}): CommentResponse {
         reportCount: 0,
         createdAt: '2026-12-16T03:00:00.000Z',
         reportHiddenAt: null,
+        holdReason: null,
         ...overrides,
     };
 }
@@ -122,7 +125,7 @@ beforeEach(() => {
     repository.deleteComment.mockResolvedValue(true);
     repository.markDeleted.mockResolvedValue(true);
     repository.updateStatus.mockResolvedValue(true);
-    moderation.getVerdict.mockResolvedValue('allow');
+    moderation.getVerdict.mockResolvedValue({ verdict: 'allow', reason: '평범한 인사다' });
 });
 
 describe('toPasswordHash · isPasswordMatch', () => {
@@ -294,6 +297,20 @@ describe('submitComment', () => {
         expect(moderation.getVerdict).not.toHaveBeenCalled();
     });
 
+    it('금칙어가 있으면 걸린 낱말을 함께 알리고 거부한다', async () => {
+        const { result } = await submitComment(
+            { ...SUBMISSION, message: '텔-레-그램 봇 테스트' },
+            IP,
+            NOW,
+        );
+        expect(result).toEqual({
+            status: COMMENT_SUBMIT_STATUS.REJECTED,
+            reason: COMMENT_SUBMIT_REASON.BANNED_WORD,
+            bannedWord: '텔레그램',
+        });
+        expect(moderation.getVerdict).not.toHaveBeenCalled();
+    });
+
     it('답글을 달 댓글이 없어졌으면 받지 않고 그 대상의 캐시를 지우게 한다', async () => {
         repository.getComment.mockResolvedValue(null);
         const { result, target } = await submitComment(
@@ -330,7 +347,7 @@ describe('submitComment', () => {
     });
 
     it('AI 가 거부하면 저장하지 않는다', async () => {
-        moderation.getVerdict.mockResolvedValue('reject');
+        moderation.getVerdict.mockResolvedValue({ verdict: 'reject', reason: '광고다' });
         const { result } = await submitComment(SUBMISSION, IP, NOW);
         expect(result).toEqual({
             status: COMMENT_SUBMIT_STATUS.REJECTED,
@@ -340,16 +357,36 @@ describe('submitComment', () => {
     });
 
     it.each([
-        ['판정하지 못했을 때', () => moderation.getVerdict.mockResolvedValue('unsure')],
-        ['API 키가 없을 때', () => moderation.getVerdict.mockResolvedValue(null)],
-        ['응답이 없을 때', () => moderation.getVerdict.mockRejectedValue(new Error('timeout'))],
-    ])('%s 보류로 남기고 캐시는 지우지 않는다', async (_name, arrange) => {
+        [
+            '판정하지 못했을 때',
+            () =>
+                moderation.getVerdict.mockResolvedValue({
+                    verdict: 'unsure',
+                    reason: '비꼬는 말인지 가리기 어렵다',
+                }),
+            '비꼬는 말인지 가리기 어렵다',
+        ],
+        [
+            'API 키가 없을 때',
+            () => moderation.getVerdict.mockResolvedValue(null),
+            HOLD_REASON.NO_KEY,
+        ],
+        [
+            '응답이 없을 때',
+            () => moderation.getVerdict.mockRejectedValue(new Error('timeout')),
+            HOLD_REASON.NO_ANSWER,
+        ],
+    ])('%s 보류한 이유와 함께 남기고 캐시는 지우지 않는다', async (_name, arrange, holdReason) => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         arrange();
         const { result, target } = await submitComment(SUBMISSION, IP, NOW);
         expect(result.status).toBe(COMMENT_SUBMIT_STATUS.HELD);
         expect(target).toBeNull();
-        expect(repository.createComment.mock.calls[0]?.[0].status).toBe(COMMENT_STATUS.HELD);
+        expect(repository.createComment.mock.calls[0]?.[0]).toMatchObject({
+            status: COMMENT_STATUS.HELD,
+            holdReason,
+        });
+        expect(notifyAdmin).toHaveBeenCalledWith(expect.objectContaining({ reason: holdReason }));
     });
 
     it('비밀 값이 없으면 던진다', async () => {
@@ -535,6 +572,7 @@ describe('getCommentRecentList', () => {
             status: COMMENT_STATUS.HIDDEN,
             createdAt: '2026-12-16T03:00:00.000Z',
             reportHiddenAt: '2026-12-17T03:00:00.000Z',
+            holdReason: null,
         });
     });
 });

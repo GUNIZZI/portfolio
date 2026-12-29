@@ -81,6 +81,21 @@ const PHONE_PATTERN =
     /(?<!\d)(?:(?:\+82[-.\s]?|0)\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}|1[568]\d{2}[-.\s]?\d{4})(?!\d)/;
 
 /**
+ * 글에 든 금칙어를 찾는다. 방문자에게 무엇을 고쳐야 하는지 알릴 때 쓴다.(2026-12-29 사용자 결정)
+ * @param texts - 볼 글. 이름과 글처럼 방문자가 적은 것 모두
+ * @returns 처음 걸린 목록의 낱말. 방문자가 적은 글자가 아니다. 없으면 null
+ */
+export function findBannedWord(texts: readonly string[]): string | null {
+    const normalized = texts.map(normalizeForBannedWords);
+    return (
+        BANNED_WORDS.find((word) => {
+            const target = normalizeForBannedWords(word);
+            return normalized.some((text) => text.includes(target));
+        }) ?? null
+    );
+}
+
+/**
  * 입력값 중 하나라도 금지된 내용을 포함하면 위반 유형을 반환한다. 연락처를 금칙어보다 먼저 검사한다
  * @param texts - 볼 글. 이름과 글처럼 방문자가 적은 것 모두
  * @returns 금지한 내용이 없으면 null
@@ -94,11 +109,7 @@ export function findBlockedContent(texts: readonly string[]): BlockedContent | n
     ) {
         return BLOCKED_CONTENT.CONTACT;
     }
-    const hasBannedWord = texts.some((text) => {
-        const normalized = normalizeForBannedWords(text);
-        return BANNED_WORDS.some((word) => normalized.includes(normalizeForBannedWords(word)));
-    });
-    return hasBannedWord ? BLOCKED_CONTENT.BANNED_WORD : null;
+    return findBannedWord(texts) === null ? null : BLOCKED_CONTENT.BANNED_WORD;
 }
 
 /** 방문자의 IP 를 되돌릴 수 없는 값으로 바꾼다. IP 는 저장하지 않는다 */

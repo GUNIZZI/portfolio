@@ -54,6 +54,11 @@ export const REJECT_REASON_MESSAGE = {
         'AI 검토 결과 이 낙서는 공개할 수 없어요. 내용을 수정한 뒤 다시 남겨 주세요',
 } as const;
 
+/** 금칙어로 받지 않았을 때, 걸린 낱말을 알리는 문구.(2026-12-29 사용자 결정) */
+export function toBannedWordMessage(word: string): string {
+    return `쓸 수 없는 말(${word})이 들어 있어요. 고친 뒤에 다시 남겨 주세요`;
+}
+
 /**
  * 낙서의 글자색. 낙서 벽의 글만 글자색 4계층 밖의 색을 쓴다.
  * (docs/theme.md 1.3절, docs/plan/guestbook/README.md 요구사항 12)

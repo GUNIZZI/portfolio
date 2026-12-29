@@ -278,6 +278,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - IP 는 저장하지 않는다. 환경 변수 `GUESTBOOK_IP_SALT` 를 섞은 해시만 저장하고 화면으로 내보내지 않는다. 이 값이 없으면 낙서를 남기지 못한다.(`toIpHash`, `src/shared/util/serverEnv.ts`)
 - 환경 변수 `GUESTBOOK_SKIP_RATE_LIMIT` 가 `true` 면 도배 한도를 보지 않는다. 시험할 때만 켜고 배포한 곳에는 넣지 않는다.(2026-12-02 사용자 결정, `submitGuestbook`)
 - AI 검수는 환경 변수 `ANTHROPIC_API_KEY` 로 부른다. 이 값이 없거나 응답이 늦으면 낙서를 보류로 저장한다. 검수 없이 공개하지 않는다. 두 환경 변수가 없어도 빌드와 다른 화면은 동작한다.
+- **보류한 이유를 낙서와 댓글의 문서에 `holdReason` 으로 적는다.** AI 가 판정과 함께 한 문장으로 답한 이유다. 이유가 없거나 검수를 하지 못했으면 정해 둔 문구를 적는다. 관리 화면의 목록 · 알림 · 관리자에게 보내는 메시지에만 보여 주고 방문자에게는 보여 주지 않는다.(2026-12-29 사용자 결정, `src/shared/util/aiModeration.ts` 의 `toModerationOutcome` · `HOLD_REASON`)
 - 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`) 글 상세의 공유 · 좋아요 줄은 토스트만 쓰고 줄 안에 둔다.(`src/features/postDetail/ui/PostActionBar.tsx`)
 - 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
 
@@ -399,7 +400,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
 - widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 봇으로 시험 메시지가 전송되는 것만 확인했다. 실제 낙서와 댓글로 오는지, 휴대폰 푸시가 울리는지는 확인하지 못했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 개발 서버에서 메시지가 오고 휴대폰 푸시가 울리는 것을 확인했다.(2026-12-29 사용자 확인) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

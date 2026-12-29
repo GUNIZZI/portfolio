@@ -26,6 +26,8 @@ export interface NotificationData {
     /** 남긴 사람의 이름 */
     name: string;
     message: string;
+    /** 보류한 이유. 보류 알림에만 있다 */
+    holdReason: string | null;
     /** 알림이 생긴 일시. `2026.12.17 (10:12)` */
     timeText: string | null;
     /** 마지막으로 확인한 뒤에 생겼는가 */

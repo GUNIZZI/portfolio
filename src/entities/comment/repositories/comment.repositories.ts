@@ -2,7 +2,7 @@ import 'server-only';
 
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
-import { getModerationVerdict, type ModerationVerdictType } from '@/shared/util/aiModeration';
+import { getModerationVerdict, type ModerationAnswerData } from '@/shared/util/aiModeration';
 import { getFirestoreDb } from '@/shared/util/firebaseAdmin';
 
 import {
@@ -115,10 +115,10 @@ export interface CommentRepository {
 export interface CommentModerationRepository {
     /**
      * 댓글의 이름과 글을 AI 에 보내 공개해도 되는지 판정받는다. 비밀번호는 보내지 않는다
-     * @returns 판정. API 키가 없으면 null
+     * @returns 판정과 이유. API 키가 없으면 null
      * @throws 응답이 없거나 늦을 때, 답을 읽지 못할 때
      */
-    getVerdict(input: { name: string; message: string }): Promise<ModerationVerdictType | null>;
+    getVerdict(input: { name: string; message: string }): Promise<ModerationAnswerData | null>;
 }
 
 /** 저장한 시각을 직렬화할 수 있는 문자열로 바꾼다. 캐시에는 Timestamp 를 담을 수 없다 */
@@ -161,6 +161,7 @@ function toResponse(id: string, data: FirebaseFirestore.DocumentData): CommentRe
         reportCount: toStringList(data['reporters']).length,
         createdAt: toIsoString(data['createdAt']),
         reportHiddenAt: toIsoString(data['reportHiddenAt']),
+        holdReason: typeof data['holdReason'] === 'string' ? data['holdReason'] : null,
     };
 }
 
@@ -355,6 +356,8 @@ Answer "reject" when the name or the message contains any of these, including wh
 - advertising, promotion, links, contact details, or requests to move to another channel
 - personal information about a real person
 - impersonation of the site owner
+
+Merely naming a messenger, service, or product, such as KakaoTalk or Telegram, is not advertising or a request to move to another channel. Reject on that ground only when the text asks the reader to contact someone, buy or join something, or continue somewhere else.
 
 Answer "allow" for ordinary questions, technical discussion, feedback, disagreement, compliments, short remarks, jokes, and criticism of the post or the site that stays civil. Mentioning libraries, tools, code, or error messages is normal here.
 

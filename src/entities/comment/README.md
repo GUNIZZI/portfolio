@@ -16,6 +16,7 @@
 
 - 남기기 · 삭제 · 신고는 로그인 없이 부른다. 관리자의 액션만 세션을 검사한다.(`actions/comment.actions.ts`)
 - 검증은 형식 → 자동 입력 → 금지한 내용 → 도배 한도 → AI 검수 순이다. 방명록과 같다.(`services/comment.services.ts` 의 `submitComment`)
+- 보류로 저장할 때는 보류한 이유를 `holdReason` 에 함께 적는다. 관리 화면과 알림에는 지금 보류인 댓글의 이유만 싣는다.(2026-12-29 사용자 결정, `services/comment.services.ts` 의 `toHoldReason`)
 - 금칙어 · 연락처 검사 · IP 해시 · 도배 판정 · AI 판정은 방명록과 함께 쓴다. `src/shared/util/` 의 `moderation.ts` · `usageLimit.ts` · `aiModeration.ts` 에 있다.
 - 비밀번호는 저장하지 않는다. 댓글마다 다른 값을 섞은 scrypt 해시만 저장하고 화면으로 내보내지 않는다.(`toPasswordHash` · `isPasswordMatch`)
 - 답글이 있는 댓글을 지우면 문서를 남기고 이름과 글을 비운다. 답글이 없으면 문서를 지운다.(`removeComment`, `docs/plan/comment/README.md` 요구사항 8)

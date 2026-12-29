@@ -15,6 +15,8 @@ export interface GuestbookResponse {
     createdAt: string | null;
     /** 신고가 쌓여 숨겨진 시각(ISO 8601). 그렇게 숨겨진 적이 없거나 다시 공개했으면 null */
     reportHiddenAt: string | null;
+    /** 보류한 이유. 관리자에게만 보여 준다. 보류된 적이 없거나 이유를 적기 전에 남긴 것이면 null */
+    holdReason: string | null;
 }
 
 /** 저장소에 새로 넣는 낙서 1건 */
@@ -23,6 +25,8 @@ export interface GuestbookCreateData {
     message: string;
     status: GuestbookStatus;
     ipHash: string;
+    /** 보류한 이유. 보류가 아니면 null */
+    holdReason: string | null;
 }
 
 /** 도배 기록. 모양은 댓글과 함께 쓴다.(src/shared/util/usageLimit.ts) */
@@ -53,6 +57,8 @@ export interface GuestbookRowData {
     reportCount: number;
     /** 남긴 일시. `2026.12.01 (10:12)`. 기록이 없으면 null */
     createdAtText: string | null;
+    /** 보류한 이유. 지금 보류인 낙서에만 있다 */
+    holdReason: string | null;
 }
 
 /** 관리 화면의 알림이 읽는 낙서 1건. 시각을 문구로 바꾸지 않고 그대로 싣는다. 알림이 순서와 새것을 가린다 */
@@ -65,6 +71,8 @@ export interface GuestbookRecentData {
     createdAt: string | null;
     /** 신고가 쌓여 숨겨진 시각(ISO 8601). 없으면 null */
     reportHiddenAt: string | null;
+    /** 보류한 이유. 지금 보류인 낙서에만 있다 */
+    holdReason: string | null;
 }
 
 /** 관리 화면이 걸러 보는 탭. 상태 3개와 전체다 */
@@ -130,6 +138,8 @@ export interface GuestbookSubmitResult {
     reason?: GuestbookSubmitReason;
     /** 다시 남길 수 있을 때까지 남은 시간(분). TOO_SOON 과 TOO_MANY_TRIES 일 때 있다 */
     waitMinutes?: number;
+    /** 걸린 금칙어. BANNED_WORD 일 때 있다 */
+    bannedWord?: string;
     /** 공개로 저장한 낙서. 낙서 벽의 맨 위에 바로 그린다 */
     note?: GuestbookNoteData;
     /** 입력란마다의 오류 문구. INVALID 일 때 있다 */

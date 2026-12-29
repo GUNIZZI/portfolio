@@ -12,6 +12,7 @@ import type {
 } from '@/entities/guestbook/model/guestbook.types';
 import { DataTable } from '@/shared/ui/dataTable/dataTable';
 import Panel from '@/shared/ui/panel/Panel';
+import { HOLD_REASON_LABEL } from '@/shared/util/adminMemo';
 import { cn } from '@/shared/util/cn';
 
 import { MANAGER_MESSAGE, STATUS_LABEL, toListHref } from '../model/guestbookManager.constants';
@@ -24,7 +25,16 @@ const COLUMNS: ColumnDef<GuestbookRowData>[] = [
         header: '글',
         meta: { className: 'px-4' },
         // 글은 80자까지라 줄이지 않고 모두 보여 준다
-        cell: ({ row }) => <span className="text-strong">{row.original.message}</span>,
+        cell: ({ row }) => (
+            <span className="flex flex-col gap-1">
+                <span className="text-strong">{row.original.message}</span>
+                {row.original.holdReason ? (
+                    <span className="text-caption text-muted-foreground">
+                        {HOLD_REASON_LABEL}: {row.original.holdReason}
+                    </span>
+                ) : null}
+            </span>
+        ),
     },
     {
         id: 'name',
@@ -40,9 +50,9 @@ const COLUMNS: ColumnDef<GuestbookRowData>[] = [
             <span
                 className={cn(
                     'text-caption',
-                    // 확인을 기다리는 보류만 도드라지게 적는다
+                    // 확인을 기다리는 보류만 경고 색으로 도드라지게 적는다.(2026-12-29 사용자 결정)
                     row.original.status === GUESTBOOK_STATUS.HELD
-                        ? 'font-semibold text-strong'
+                        ? 'font-semibold text-warning'
                         : 'text-muted-foreground',
                 )}
             >

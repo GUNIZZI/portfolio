@@ -21,7 +21,11 @@ import { Field, FieldError } from '@/shared/ui/field/field';
 import { Input } from '@/shared/ui/input/input';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 
-import { REJECT_REASON_MESSAGE, WALL_MESSAGE } from '../model/guestbookWall.constants';
+import {
+    REJECT_REASON_MESSAGE,
+    toBannedWordMessage,
+    WALL_MESSAGE,
+} from '../model/guestbookWall.constants';
 
 /** 이유를 받지 못했을 때 폼 아래에 적는 문구.(docs/plan/guestbook/wireframe.html P-02) */
 const REJECT_MESSAGE = {
@@ -108,6 +112,10 @@ export default function GuestbookForm({
             case GUESTBOOK_SUBMIT_STATUS.RATE_LIMITED:
             case GUESTBOOK_SUBMIT_STATUS.REJECTED:
             case GUESTBOOK_SUBMIT_STATUS.FAILED:
+                if (result.bannedWord) {
+                    setRejectMessage(toBannedWordMessage(result.bannedWord));
+                    break;
+                }
                 setRejectMessage(
                     result.reason
                         ? REJECT_REASON_MESSAGE[result.reason](result.waitMinutes ?? 1)

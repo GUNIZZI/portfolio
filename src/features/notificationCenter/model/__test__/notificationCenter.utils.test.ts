@@ -14,6 +14,7 @@ function toNote(overrides: Partial<GuestbookRecentData> = {}): GuestbookRecentDa
         status: GUESTBOOK_STATUS.PUBLIC,
         createdAt: '2026-12-17T01:00:00.000Z',
         reportHiddenAt: null,
+        holdReason: null,
         ...overrides,
     };
 }
@@ -28,6 +29,7 @@ function toComment(overrides: Partial<CommentRecentData> = {}): CommentRecentDat
         status: COMMENT_STATUS.PUBLIC,
         createdAt: '2026-12-17T02:00:00.000Z',
         reportHiddenAt: null,
+        holdReason: null,
         ...overrides,
     };
 }
@@ -138,6 +140,31 @@ describe('toNotificationCenterData', () => {
 
         expect(data.notifications).toEqual([]);
         expect(data.newCount).toBe(0);
+    });
+});
+
+describe('보류한 이유', () => {
+    it('보류 알림에만 싣는다. 신고로 숨겨진 알림과 공개된 것에는 싣지 않는다', () => {
+        const { notifications } = toNotificationCenterData(
+            [
+                toNote({
+                    id: 'held',
+                    status: GUESTBOOK_STATUS.HELD,
+                    holdReason: '광고인지 가리기 어렵다',
+                }),
+                toNote({ id: 'public', holdReason: '옛 이유' }),
+            ],
+            [],
+            null,
+            30,
+        );
+
+        expect(notifications.find((item) => item.id === 'guestbook:held:created')?.holdReason).toBe(
+            '광고인지 가리기 어렵다',
+        );
+        expect(
+            notifications.find((item) => item.id === 'guestbook:public:created')?.holdReason,
+        ).toBeNull();
     });
 });
 

@@ -24,6 +24,8 @@ export interface CommentResponse {
     createdAt: string | null;
     /** 신고가 쌓여 숨겨진 시각(ISO 8601). 그렇게 숨겨진 적이 없거나 다시 공개했으면 null */
     reportHiddenAt: string | null;
+    /** 보류한 이유. 관리자에게만 보여 준다. 보류된 적이 없거나 이유를 적기 전에 남긴 것이면 null */
+    holdReason: string | null;
 }
 
 /** 저장소에 새로 넣는 댓글 1건 */
@@ -39,6 +41,8 @@ export interface CommentCreateData {
     passwordHash: string | null;
     /** 남긴 방문자의 IP 해시. 관리자가 단 답글은 null */
     ipHash: string | null;
+    /** 보류한 이유. 보류가 아니면 null */
+    holdReason: string | null;
 }
 
 /** 도배 기록. 방명록과 같은 모양에 비밀번호를 틀린 시각을 더한다 */
@@ -102,6 +106,8 @@ export interface CommentAdminNodeData {
     depth: number;
     replyTo: string | null;
     replies: CommentAdminNodeData[];
+    /** 보류한 이유. 지금 보류인 댓글에만 있다 */
+    holdReason: string | null;
 }
 
 /** 관리 화면의 댓글 구역 */
@@ -135,6 +141,8 @@ export interface CommentRecentData {
     createdAt: string | null;
     /** 신고가 쌓여 숨겨진 시각(ISO 8601). 없으면 null */
     reportHiddenAt: string | null;
+    /** 보류한 이유. 지금 보류인 댓글에만 있다 */
+    holdReason: string | null;
 }
 
 export const COMMENT_SUBMIT_STATUS = {
@@ -189,6 +197,8 @@ export interface CommentSubmitResult {
     reason?: CommentSubmitReason;
     /** 다시 남길 수 있을 때까지 남은 시간(분). TOO_SOON 과 TOO_MANY_TRIES 일 때 있다 */
     waitMinutes?: number;
+    /** 걸린 금칙어. BANNED_WORD 일 때 있다 */
+    bannedWord?: string;
     /** 입력란마다의 오류 문구. INVALID 일 때 있다 */
     fieldErrors?: Partial<Record<'name' | 'password' | 'message', string>>;
 }

@@ -23,6 +23,7 @@ import {
     REJECT_MESSAGE,
     REJECT_REASON_MESSAGE,
     THREAD_MESSAGE,
+    toBannedWordMessage,
 } from '../model/commentThread.constants';
 
 interface OwnProps {
@@ -115,6 +116,10 @@ export default function CommentForm({
             case COMMENT_SUBMIT_STATUS.RATE_LIMITED:
             case COMMENT_SUBMIT_STATUS.REJECTED:
             case COMMENT_SUBMIT_STATUS.FAILED:
+                if (result.bannedWord) {
+                    setRejectMessage(toBannedWordMessage(result.bannedWord));
+                    break;
+                }
                 setRejectMessage(
                     result.reason
                         ? REJECT_REASON_MESSAGE[result.reason](result.waitMinutes ?? 1)

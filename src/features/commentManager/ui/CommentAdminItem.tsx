@@ -25,6 +25,7 @@ import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider'
 import { Button } from '@/shared/ui/button/button';
 import { Textarea } from '@/shared/ui/textarea/textarea';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { HOLD_REASON_LABEL } from '@/shared/util/adminMemo';
 import { cn } from '@/shared/util/cn';
 
 import { MANAGER_MESSAGE, STATUS_LABEL } from '../model/commentManager.constants';
@@ -49,6 +50,7 @@ export default function CommentAdminItem({ comment }: OwnProps) {
     const { addConfirmDialog } = useConfirmDialog();
     const isPublic = comment.status === COMMENT_STATUS.PUBLIC;
     const isHidden = comment.status === COMMENT_STATUS.HIDDEN;
+    const isHeld = comment.status === COMMENT_STATUS.HELD;
     const replyLength = cleanCommentMessage(reply).length;
     // 답글이 이 댓글보다 한 단 들어가는가. 3단까지만 들여쓴다
     const isIndented = comment.depth < COMMENT_LIMIT.INDENT_MAX;
@@ -141,10 +143,10 @@ export default function CommentAdminItem({ comment }: OwnProps) {
                                 <span
                                     className={cn(
                                         'text-2xs',
-                                        // 확인을 기다리는 보류와 숨김만 도드라지게 적는다
-                                        isPublic
-                                            ? 'text-muted-foreground'
-                                            : 'font-semibold text-strong',
+                                        // 확인을 기다리는 보류와 숨김만 도드라지게 적는다. 보류는 경고 색이다.(2026-12-29 사용자 결정)
+                                        isPublic && 'text-muted-foreground',
+                                        isHeld && 'font-semibold text-warning',
+                                        isHidden && 'font-semibold text-strong',
                                     )}
                                 >
                                     {STATUS_LABEL[comment.status]}
@@ -233,6 +235,11 @@ export default function CommentAdminItem({ comment }: OwnProps) {
                             ) : null}
                             {comment.message}
                         </p>
+                        {comment.holdReason ? (
+                            <p className="text-caption wrap-anywhere text-muted-foreground">
+                                {HOLD_REASON_LABEL}: {comment.holdReason}
+                            </p>
+                        ) : null}
                         {isReplying ? (
                             <div className="flex flex-col gap-2 pt-2">
                                 <Textarea

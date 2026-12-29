@@ -2,9 +2,11 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { toModerationOutcome } from '@/shared/util/aiModeration';
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
 import {
     BLOCKED_CONTENT,
+    findBannedWord,
     findBlockedContent,
     normalizeForBannedWords,
     toIpHash,
@@ -71,6 +73,7 @@ export function toGuestbookRowData(note: GuestbookResponse): GuestbookRowData {
         status: note.status,
         reportCount: note.reportCount,
         createdAtText: toUpdatedAtText(note.createdAt),
+        holdReason: toHoldReason(note),
     };
 }
 
@@ -119,6 +122,18 @@ export function toBlockedReason(input: GuestbookInputType): GuestbookSubmitReaso
     return blocked ? BLOCKED_REASON[blocked] : null;
 }
 
+/** 금칙어로 거부했으면 걸린 낱말을 결과에 싣는다. 무엇을 고칠지 방문자에게 알린다 */
+function toBannedWordDetail(
+    reason: GuestbookSubmitReason,
+    input: GuestbookInputType,
+): { bannedWord?: string } {
+    if (reason !== GUESTBOOK_SUBMIT_REASON.BANNED_WORD) {
+        return {};
+    }
+    const bannedWord = findBannedWord([input.name, input.message]);
+    return bannedWord ? { bannedWord } : {};
+}
+
 /** 이름이나 글에 금지한 내용이 있는지 본다 */
 export function hasBlockedContent(input: GuestbookInputType): boolean {
     return toBlockedReason(input) !== null;
@@ -163,14 +178,9 @@ export function addPost(usage: GuestbookUsage, messageHash: string, now: number)
     return addUsagePost(usage, messageHash, now, GUESTBOOK_RATE);
 }
 
-/** AI 에 판정을 받는다. 판정하지 못했거나 응답이 없으면 unsure 다. 검수 없이 공개하지 않는다 */
-async function getVerdict(input: GuestbookInputType) {
-    try {
-        return (await guestbookModerationRepository.getVerdict(input)) ?? 'unsure';
-    } catch (error) {
-        console.error(error);
-        return 'unsure';
-    }
+/** 지금 보류인 낙서의 보류한 이유. 공개하거나 숨긴 뒤에는 보여 주지 않는다 */
+function toHoldReason(note: GuestbookResponse): string | null {
+    return note.status === GUESTBOOK_STATUS.HELD ? note.holdReason : null;
 }
 
 /**
@@ -223,7 +233,11 @@ export async function submitGuestbook(
     // 4. 글. 저장소를 부르지 않는 검사라 도배 기록을 쓰기 전에 본다. 거부한 것은 한도에 세지 않는다
     const blockedReason = toBlockedReason(input);
     if (blockedReason) {
-        return { status: GUESTBOOK_SUBMIT_STATUS.REJECTED, reason: blockedReason };
+        return {
+            status: GUESTBOOK_SUBMIT_STATUS.REJECTED,
+            reason: blockedReason,
+            ...toBannedWordDetail(blockedReason, input),
+        };
     }
 
     // 3. 도배. 한도 안이면 AI 검수를 1번 부르는 것으로 적어 둔다
@@ -239,7 +253,9 @@ export async function submitGuestbook(
     }
 
     // 5. AI 검수
-    const verdict = await getVerdict(input);
+    const { verdict, holdReason } = await toModerationOutcome(() =>
+        guestbookModerationRepository.getVerdict(input),
+    );
     if (verdict === 'reject') {
         return { status: GUESTBOOK_SUBMIT_STATUS.REJECTED, reason: GUESTBOOK_SUBMIT_REASON.AI };
     }
@@ -249,12 +265,14 @@ export async function submitGuestbook(
         ...input,
         status: isPublic ? GUESTBOOK_STATUS.PUBLIC : GUESTBOOK_STATUS.HELD,
         ipHash,
+        holdReason,
     });
     // 저장한 낙서는 도배 기록을 적지 못해도 알린다
     notifyAdmin({
         title: isPublic ? GUESTBOOK_MEMO_TITLE.CREATED : GUESTBOOK_MEMO_TITLE.HELD,
         name: note.name,
         message: note.message,
+        ...(holdReason ? { reason: holdReason } : {}),
     });
     await guestbookRepository.updateUsage(ipHash, dayKey, (usage) =>
         addPost(usage, messageHash, now),
@@ -360,6 +378,7 @@ export async function getGuestbookRecentList(limit: number): Promise<GuestbookRe
             status: note.status,
             createdAt: note.createdAt,
             reportHiddenAt: note.reportHiddenAt,
+            holdReason: toHoldReason(note),
         });
     }
     return [...notes.values()];

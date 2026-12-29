@@ -1,3 +1,5 @@
+import { HOLD_REASON } from '@/shared/util/aiModeration';
+
 import { GUESTBOOK_RATE, GUESTBOOK_STATUS } from '../../model/guestbook.constants';
 import { cleanGuestbookText } from '../../model/guestbook.schemas';
 import {
@@ -77,6 +79,7 @@ function toNote(overrides: Partial<GuestbookResponse> = {}): GuestbookResponse {
         reportCount: 0,
         createdAt: '2026-12-01T03:00:00.000Z',
         reportHiddenAt: null,
+        holdReason: null,
         ...overrides,
     };
 }
@@ -92,7 +95,7 @@ beforeEach(() => {
     repository.createNote.mockImplementation((note) =>
         Promise.resolve(toNote({ name: note.name, message: note.message, status: note.status })),
     );
-    moderation.getVerdict.mockResolvedValue('allow');
+    moderation.getVerdict.mockResolvedValue({ verdict: 'allow', reason: '평범한 인사다' });
 });
 
 describe('글 정리', () => {
@@ -255,7 +258,7 @@ describe('낙서 남기기', () => {
             dateText: '2026.12.01',
         });
         expect(repository.createNote).toHaveBeenCalledWith(
-            expect.objectContaining({ status: GUESTBOOK_STATUS.PUBLIC }),
+            expect.objectContaining({ status: GUESTBOOK_STATUS.PUBLIC, holdReason: null }),
         );
         // IP 는 저장하지 않고 해시만 넘긴다
         expect(repository.createNote.mock.calls[0]?.[0].ipHash).not.toContain('1.2.3.4');
@@ -320,8 +323,22 @@ describe('낙서 남기기', () => {
         expect(result.status).toBe(GUESTBOOK_SUBMIT_STATUS.PUBLISHED);
     });
 
+    it('금칙어가 있으면 걸린 낱말을 함께 알리고 거부한다', async () => {
+        const result = await submitGuestbook(
+            { ...SUBMISSION, message: '텔-레-그램 봇 테스트' },
+            '1.2.3.4',
+            NOW,
+        );
+
+        expect(result).toEqual({
+            status: GUESTBOOK_SUBMIT_STATUS.REJECTED,
+            reason: GUESTBOOK_SUBMIT_REASON.BANNED_WORD,
+            bannedWord: '텔레그램',
+        });
+    });
+
     it('AI 검수가 거부하면 저장하지 않는다', async () => {
-        moderation.getVerdict.mockResolvedValue('reject');
+        moderation.getVerdict.mockResolvedValue({ verdict: 'reject', reason: '광고다' });
 
         const result = await submitGuestbook(SUBMISSION, '1.2.3.4', NOW);
 
@@ -332,10 +349,36 @@ describe('낙서 남기기', () => {
     });
 
     it.each([
-        ['가리지 못하면', () => moderation.getVerdict.mockResolvedValue('unsure')],
-        ['API 키가 없으면', () => moderation.getVerdict.mockResolvedValue(null)],
-        ['응답이 없으면', () => moderation.getVerdict.mockRejectedValue(new Error('timeout'))],
-    ])('AI 검수가 %s 보류로 저장한다', async (_label, arrange) => {
+        [
+            '가리지 못하면',
+            () =>
+                moderation.getVerdict.mockResolvedValue({
+                    verdict: 'unsure',
+                    reason: '광고인지 인사인지 가리기 어렵다',
+                }),
+            '광고인지 인사인지 가리기 어렵다',
+        ],
+        [
+            '이유 없이 가리지 못하면',
+            () => moderation.getVerdict.mockResolvedValue({ verdict: 'unsure', reason: ' ' }),
+            HOLD_REASON.UNSURE,
+        ],
+        [
+            '답을 읽지 못하면',
+            () => moderation.getVerdict.mockResolvedValue({ verdict: 'unsure', reason: null }),
+            HOLD_REASON.UNREADABLE,
+        ],
+        [
+            'API 키가 없으면',
+            () => moderation.getVerdict.mockResolvedValue(null),
+            HOLD_REASON.NO_KEY,
+        ],
+        [
+            '응답이 없으면',
+            () => moderation.getVerdict.mockRejectedValue(new Error('timeout')),
+            HOLD_REASON.NO_ANSWER,
+        ],
+    ])('AI 검수가 %s 보류한 이유와 함께 저장하고 알린다', async (_label, arrange, holdReason) => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         arrange();
 
@@ -344,12 +387,13 @@ describe('낙서 남기기', () => {
         expect(result.status).toBe(GUESTBOOK_SUBMIT_STATUS.HELD);
         expect(result.note).toBeUndefined();
         expect(repository.createNote).toHaveBeenCalledWith(
-            expect.objectContaining({ status: GUESTBOOK_STATUS.HELD }),
+            expect.objectContaining({ status: GUESTBOOK_STATUS.HELD, holdReason }),
         );
         expect(notifyAdmin).toHaveBeenCalledWith({
             title: '방명록 · 보류된 낙서',
             name: '지나가던 개발자',
             message: '반가워요!',
+            reason: holdReason,
         });
     });
 
@@ -465,6 +509,7 @@ describe('getGuestbookRecentList', () => {
                 status: GUESTBOOK_STATUS.PUBLIC,
                 createdAt: '2026-12-01T03:00:00.000Z',
                 reportHiddenAt: null,
+                holdReason: null,
             },
             {
                 id: 'note-2',
@@ -473,6 +518,7 @@ describe('getGuestbookRecentList', () => {
                 status: GUESTBOOK_STATUS.HIDDEN,
                 createdAt: '2026-12-01T03:00:00.000Z',
                 reportHiddenAt: '2026-12-02T03:00:00.000Z',
+                holdReason: null,
             },
         ]);
     });

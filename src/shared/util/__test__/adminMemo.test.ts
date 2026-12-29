@@ -7,6 +7,18 @@ describe('toAdminMemoText', () => {
         expect(toAdminMemoText(MEMO, 200)).toBe('[방명록 · 새 낙서]\n지나가던 개발자: 반가워요!');
     });
 
+    it('보류한 이유가 있으면 제목 다음 줄에 적는다. 글이 잘려도 이유는 남는다', () => {
+        const text = toAdminMemoText(
+            { ...MEMO, reason: '광고인지 가리기 어렵다', message: '가'.repeat(300) },
+            200,
+        );
+
+        expect(text.startsWith('[방명록 · 새 낙서]\n보류 사유: 광고인지 가리기 어렵다\n')).toBe(
+            true,
+        );
+        expect(text).toHaveLength(200);
+    });
+
     it('한도를 넘으면 뒤를 자르고 말줄임표를 붙인다', () => {
         const text = toAdminMemoText({ ...MEMO, message: '가'.repeat(300) }, 200);
 
