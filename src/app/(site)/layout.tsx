@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import SiteAnalytics from '@/_app/SiteAnalytics';
 import { Header } from '@/widgets/header';
 import { PageTransition } from '@/widgets/pageTransition';
+import { VisitTracker } from '@/features/visitTracker';
 
 /**
  * 헤더가 있는 공개 화면의 틀. 헤더를 여기서 한 번만 그려, 페이지를 옮겨도 헤더는 남고 그 아래만 바뀐다.
@@ -26,6 +27,8 @@ export default function SiteLayout({ children }: LayoutProps<'/'>) {
             </Suspense>
             {children}
             <SiteAnalytics />
+            {/* 방문 로그의 수집기. GA 와 따로 쌓는다. 운영 배포에서만 그려진다 (docs/plan/admin/logs/README.md 「수집」) */}
+            <VisitTracker />
         </div>
     );
 }

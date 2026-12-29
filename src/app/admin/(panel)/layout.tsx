@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { AdminHeader } from '@/widgets/adminHeader';
 import { AdminGuard } from '@/features/adminAuth';
+import { AdminMark } from '@/features/visitTracker';
 import { ConfirmDialogProvider } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { ToastProvider } from '@/shared/ui/toast/ToastProvider';
 
@@ -18,6 +19,8 @@ export default function AdminPanelLayout({ children }: LayoutProps<'/admin'>) {
                 <Suspense fallback={null}>
                     <AdminGuard>
                         <AdminHeader />
+                        {/* 세션 검사를 통과한 브라우저에 관리자 표시를 남긴다. 방문 로그의 수집기가 이 브라우저의 방문을 뺀다 (docs/plan/admin/logs/README.md 「관리자 방문 제외」) */}
+                        <AdminMark />
                     </AdminGuard>
                 </Suspense>
                 {children}

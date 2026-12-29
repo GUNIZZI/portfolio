@@ -14,6 +14,7 @@ test('로그인하지 않고 관리 화면에 들어가면 로그인 화면으�
         '/admin/colophon',
         '/admin/guestbook',
         '/admin/notifications',
+        '/admin/logs',
     ]) {
         await page.goto(path);
         // /admin 은 화면이 없어 갈 곳을 붙이지 않는다. 나머지는 들어오려던 주소를 붙인다

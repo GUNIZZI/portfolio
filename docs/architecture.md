@@ -38,7 +38,7 @@ portfolio/
     ├── app/          App Router 라우트
     ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader, adminReturn)
     ├── features/     기능 단위 (hero, featuredProjects, …)
-    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, uses, analytics, guestbook, post, comment, notification)
+    ├── entities/     도메인 데이터 (project, experience, session, about, colophon, uses, analytics, guestbook, post, comment, notification, visit)
     ├── shared/       앱 공용 (ui/, util/)
     ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
@@ -94,12 +94,13 @@ flowchart TD
 
 이 절의 규칙은 ESLint 가 검사한다.(`eslint.config.mjs` 의 `boundaries/dependencies` 와 `no-restricted-imports`)
 
-**라우트 핸들러(`route.ts`)는 서버 액션으로 받을 수 없는 요청에만 둔다.** 지금은 2곳이다.
+**라우트 핸들러(`route.ts`)는 서버 액션으로 받을 수 없는 요청에만 둔다.** 지금은 3곳이다.
 
 - 썸네일을 올릴 권한을 내준다. `@vercel/blob` 의 `upload` 가 주소로 토큰을 요청한다.(`src/app/admin/api/project-images/route.ts`)
 - 블로그의 글을 받고, 내주고, 고친다. 다른 저장소의 작성 스킬이 부른다.(`src/app/api/posts/route.ts` · `src/app/api/posts/[id]/route.ts`, 4.6절)
+- 공개 화면의 방문 기록을 받는다. 화면을 떠날 때의 전송(`navigator.sendBeacon`)은 주소로만 보낼 수 있다.(`src/app/api/visits/route.ts`, 4.9절)
 
-요청을 보낸 쪽을 검사하고 entity 의 `services` 를 부르는 일만 한다. 앞의 것은 세션을, 뒤의 것은 등록 토큰을 검사한다.
+요청을 보낸 쪽을 검사하고 entity 의 `services` 를 부르는 일만 한다. 첫째는 세션을, 둘째는 등록 토큰을 검사한다. 셋째는 누구나 부르고, 세션 쿠키가 있는 요청을 버린다.
 
 **사이트의 절대 주소는 `SITE_URL` 하나에서 읽는다.** Vercel 이 빌드할 때 넣는 `VERCEL_PROJECT_PRODUCTION_URL` 로 만들고, 없으면 개발 서버의 주소다. 메타데이터 · sitemap · robots · JSON-LD 가 쓴다.(`src/config/site.ts`, 2026-12-16 사용자 결정)
 
@@ -190,7 +191,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 문서가 없을 수 있는 섹션은 `repositories` 가 null 로 내고, `services` 가 코드의 처음 값으로 채운다. 저장소에 옮기는 단계 없이 화면이 열린다.(`src/entities/colophon/repositories/colophon.repositories.ts` · `src/entities/colophon/services/colophon.services.ts`)
 - 여러 건을 두는 컬렉션은 문서 1개가 1건이고, 문서의 id 는 저장소가 발급한다. 순서는 `services` 가 정한다.(`src/entities/experience/repositories/experience.repositories.ts` · `src/entities/experience/services/experience.services.ts`)
 - 빌드할 때도 저장소를 읽는다. 빌드하는 곳에 환경 변수 5개가 있어야 한다.(`src/shared/util/serverEnv.ts`)
-- 걸러서 정렬하는 조회에는 복합 색인이 있어야 한다. 지금은 공개된 낙서를 최근 것부터 읽는 조회 1곳이다. 컬렉션 `guestbook` 의 `status` 오름차순 · `createdAt` 내림차순이다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` 의 `getPublicList`)
+- 걸러서 정렬하는 조회에는 복합 색인이 있어야 한다. 지금은 컬렉션 2곳이다. 공개된 낙서를 최근 것부터 읽는 조회는 컬렉션 `guestbook` 의 `status` 오름차순 · `createdAt` 내림차순을 쓴다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` 의 `getPublicList`) 사용자 1명의 방문 기록을 읽고 세는 조회는 컬렉션 `visitLogs` 의 색인 2개를 쓴다.(4.9절)
 - 순서를 정해 두는 컬렉션은 문서에 `order` 를 두고, `services` 가 그 값으로 놓는다.(`src/entities/project/services/project.services.ts` 의 `sortProjectList`)
 - 폼이 다루지 않는 항목(순서 · 등록 시각)이 있는 문서는 통째로 바꾸지 않고 폼의 항목만 바꾼다. 비운 선택 항목은 항목째로 지운다.(`src/entities/project/repositories/project.repositories.ts` 의 `updateProject`)
 - 에디터로 받은 HTML 은 `services` 가 저장하기 전에 정제한다. 읽는 화면은 정제하지 않는다.(`src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`, `src/shared/ui/tiptapViewer/TiptapViewer.md`)
@@ -231,6 +232,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - **뒤로 가기로 돌아온 목록 화면은 그사이 관리 화면이 바꾼 것이 있을 때만 다시 읽는다.** Next 는 떠난 화면을 없애지 않고 숨겨 두었다가 그대로 다시 보여 준다. 그래서 다른 화면에서 바꾼 것이 돌아온 목록에 보이지 않았다.(2026-12-29 사용자 결정, `src/widgets/adminReturn/RefreshOnReturn.tsx`, `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`)
     - 데이터를 바꾸는 서버 액션을 부른 화면은 끝난 뒤에 `markAdminChanged` 를 부른다. 액션을 새로 만들면 함께 넣는다.(`src/shared/util/adminFreshness.ts`)
     - 목록 페이지는 `RefreshOnReturn` 으로 감싼다. 방명록 · 알림 · 블로그 · 프로젝트 · 경력의 목록이다. 다시 읽는 동안에는 예전 내용 대신 로더를 그린다.(`src/app/admin/(panel)/`)
+    - 로그의 목록은 감싸지 않는다. 관리 화면이 바꾸는 것이 없는 읽기 전용 화면이다.(2026-12-29 사용자 결정, `src/app/admin/(panel)/logs/page.tsx`)
     - 입력 폼이 있는 수정 화면은 감싸지 않는다. 다시 읽은 값이 작성 중인 내용을 덮어쓰지 않게 한다.
     - 방문자가 그사이 새로 남긴 글은 뒤로 가기에서는 보이지 않는다. 메뉴로 들어가거나 새로 고치면 보인다.
 - 쿠키는 `services` 의 `getSession` 이 읽고, `actions` 가 쓰고 지운다.(`src/entities/session/`)
@@ -386,6 +388,34 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 텔레그램은 환경 변수 `TELEGRAM_BOT_TOKEN` 과 `TELEGRAM_CHAT_ID` 가 모두 있어야 보낸다. 없어도 빌드와 다른 화면은 동작한다. 대화 id 가 숫자가 아니면 텔레그램 발송만 실패한다. 저장소에 두는 값은 없다.(`src/shared/util/serverEnv.ts`, `src/shared/util/telegramMemo.ts`)
 - 대화 id 는 봇에게 말을 1번 건 뒤 `pnpm telegram-connect` 로 찾는다. 값을 넣고 다시 실행하면 확인 메시지를 보낸다.(`scripts/connect-telegram.mjs`)
 
+### 4.9 방문 로그
+
+방문자가 어느 화면을 봤고 얼마나 머물렀는지는 entity `visit` 가 다룬다. GA 와 따로 Firestore 에 쌓는다.(2026-12-29 사용자 결정, `docs/plan/admin/logs/README.md`)
+
+| 하는 일                                      | 위치                                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| 익명 ID 를 저장하고 보인 시간을 세어 보낸다  | `src/features/visitTracker/ui/VisitCollector.tsx`                          |
+| 관리자의 브라우저에 표시를 남긴다            | `src/features/visitTracker/ui/AdminMark.tsx`                               |
+| 방문 기록을 받는다                           | `src/app/api/visits/route.ts`                                              |
+| 요청 헤더에서 위치를 읽는다                  | `src/entities/visit/services/visit.services.ts` 의 `readVisitLocation`     |
+| 모바일인지 데스크톱인지 판정한다             | `src/features/visitTracker/model/visitTracker.utils.ts` 의 `toVisitDevice` |
+| 받은 값을 검증하고 무엇을 쓸지 판정한다      | `src/entities/visit/services/visit.services.ts`                            |
+| 방문 기록 1건을 트랜잭션으로 쓴다. 읽고 센다 | `src/entities/visit/repositories/`                                         |
+| 사용자 목록과 사용자가 본 화면을 그린다      | `src/features/visitLog/`                                                   |
+| 경로에 화면의 이름을 붙인다                  | `src/features/visitLog/model/visitLog.utils.ts`                            |
+
+- 수집기는 `(site)` 레이아웃에만 둔다. GA 의 추적 코드와 같은 곳이다.(`src/app/(site)/layout.tsx`)
+- **운영 배포에서만 쌓는다.** Vercel 이 넣는 `VERCEL_ENV` 가 `production` 인지로 가린다. 개발 서버와 미리보기 배포에서는 수집기를 그리지 않고 라우트도 버린다.(`src/entities/visit/services/visit.services.ts` 의 `isVisitCollected`)
+- **쌓는 라우트는 세션을 검사하지 않는다.** 로그인 없이 누구나 부른다. 그 대신 `services` 가 형식 · 경로 · 본문의 크기를 보고, 하루 3,000건을 채우면 새 방문 기록을 만들지 않는다.(`src/entities/visit/services/visit.services.ts` 의 `saveVisit` · `toVisitChange`)
+- 관리자의 방문은 2곳에서 뺀다. 서버는 세션 쿠키가 있는 요청을 버리고, 수집기는 관리자 표시가 있는 브라우저에서 보내지 않는다. 표시는 `(panel)` 레이아웃의 `AdminGuard` 안에서 남긴다.(`src/app/api/visits/route.ts`, `src/app/admin/(panel)/layout.tsx`)
+- 방문 ID 1개에 방문 기록을 1번만 만들고 머문 시간은 큰 값만 남긴다. 요청의 순서가 바뀌거나 겹쳐도 결과가 같다. 판정은 `services` 의 순수 함수가 하고 `repositories` 는 트랜잭션으로 읽고 쓰기만 한다.(`toVisitChange`, `src/entities/visit/repositories/visit.repositories.ts` 의 `updateVisit`)
+- **IP 와 사용자 에이전트 문자열은 쌓지 않는다.** 위치는 Vercel 이 요청에 붙이는 헤더 3개(국가 · 시도 · 도시)에서 읽고, 기기는 수집기가 브라우저에서 판정한 `mobile` · `desktop` 한 단어만 받는다.(2026-12-29 사용자 결정, `src/entities/visit/model/visit.constants.ts` 의 `VISIT_LOCATION_HEADER` · `VISIT_DEVICE`)
+- 위치와 기기는 사용자의 문서(`visitors`)에만 둔다. 사용자를 만들 때와 최근 방문이 더 늦어질 때만 적어, 최근 방문 1건의 값이 남는다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `updateVisit`)
+- 방문 기록과 사용자의 문서는 60일 뒤의 만료 시각(`expireAt`)을 갖는다. 지우는 것은 Firebase 콘솔에서 건 TTL 정책이 하고, 읽을 때도 60일 하한을 건다.(`src/entities/visit/README.md`)
+- 컬렉션 `visitLogs` 에 복합 색인 2개가 있어야 한다. `visitorId` · `enteredAt` 오름차순과 `visitorId` · `enteredAt` · `visibleMs` 오름차순이다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `getLogList` · `getSummary`)
+- 수집기는 스키마를 값으로 가져오지 않는다. zod 가 공개 화면의 번들에 들지 않게 익명 ID 의 모양과 경로 판정을 feature 에 다시 적었다. 함께 고친다.(`src/features/visitTracker/model/visitTracker.utils.ts`, `src/entities/visit/model/visit.schemas.ts`)
+- 관리 화면은 캐시하지 않고 열 때마다 읽는다.(`src/entities/visit/services/visit.services.ts` 의 `getVisitorPage` · `getVisitLogPage`)
+
 ## 금지사항
 
 | 금지                                       | 대신                                 | 근거                                                             |
@@ -399,13 +429,13 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 ## 미정리 항목
 
-- feature 는 홈의 `hero` · `featuredProjects` · `featuredPosts` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 사용 도구의 `uses` · `usesDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter`, 404 와 에러 화면의 `statusScreen` 이다.
+- feature 는 홈의 `hero` · `featuredProjects` · `featuredPosts` · `skills` · `about` · `homeDoodles`, 소개의 `aboutIntro` · `experienceTimeline` · `workPrinciples` · `skillGroups` · `aboutDoodles`, 작업의 `projectExplorer` · `projectDetail` · `workDoodles`, 제작 과정의 `colophon` · `colophonDoodles`, 사용 도구의 `uses` · `usesDoodles`, 방명록의 `guestbookWall` · `guestbookDoodles`, 블로그의 `postExplorer` · `postDetail` · `blogDoodles`, 글 상세와 작업 상세가 함께 쓰는 `commentThread`, 관리의 `adminAuth` · `aboutEditor` · `experienceEditor` · `projectEditor` · `colophonEditor` · `dashboard` · `guestbookManager` · `postManager` · `commentManager` · `notificationCenter` · `visitLog`, 공개 화면 전체의 `visitTracker`, 404 와 에러 화면의 `statusScreen` 이다.
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader` · `adminReturn`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader` · `adminReturn`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` · `visit` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 개발 서버에서 메시지가 오고 휴대폰 푸시가 울리는 것을 확인했다.(2026-12-29 사용자 확인) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17), 로그(2026-12-29)까지 구현했다. 로그는 운영 배포에서 방문 기록이 쌓이는지 확인하지 못했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 개발 서버에서 메시지가 오고 휴대폰 푸시가 울리는 것을 확인했다.(2026-12-29 사용자 확인) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법
