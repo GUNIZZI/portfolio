@@ -112,6 +112,12 @@ export const PLAN_DOCS = [
         name: '관리 > 알림',
         route: '/admin/notifications',
     },
+    {
+        /** 기획 폴더의 경로. 뷰어의 주소 해시이고, 조회를 모으는 주소의 끝부분이다 */
+        key: 'admin/logs',
+        name: '관리 > 로그',
+        route: '/admin/logs',
+    },
 ] as const;
 
 export type PlanDoc = (typeof PLAN_DOCS)[number];

@@ -39,6 +39,7 @@ Kozipsa(`admin-next/apps/kozipsa/docs/plan/`)의 기획 체계를 가져왔다.(
 | 방명록 관리 (`/admin/guestbook`)   | [admin/guestbook/](./admin/guestbook/README.md)         |
 | 블로그 관리 (`/admin/posts`)       | [admin/posts/](./admin/posts/README.md)                 |
 | 알림 (`/admin/notifications`)      | [admin/notifications/](./admin/notifications/README.md) |
+| 로그 (`/admin/logs`)               | [admin/logs/](./admin/logs/README.md)                   |
 
 **와이어프레임은 [index.html](./index.html) 한 곳에서 모두 본다.**
 왼쪽 메뉴에 기획 문서마다 스코프(`작업 > 목록 · 상세`)와 라우트가 있고, 누르면 오른쪽에 그 와이어프레임이 열린다.
