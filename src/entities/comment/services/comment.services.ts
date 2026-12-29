@@ -5,8 +5,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
-import { notifyAdmin } from '@/shared/util/kakaoMemo';
 import { findBlockedContent, toIpHash, toTextHash } from '@/shared/util/moderation';
+import { notifyAdmin } from '@/shared/util/notifyAdmin';
 import { getServerEnv } from '@/shared/util/serverEnv';
 import {
     addUsageAiCall,

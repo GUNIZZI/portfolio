@@ -3,7 +3,6 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
-import { notifyAdmin } from '@/shared/util/kakaoMemo';
 import {
     BLOCKED_CONTENT,
     findBlockedContent,
@@ -11,6 +10,7 @@ import {
     toIpHash,
     toTextHash,
 } from '@/shared/util/moderation';
+import { notifyAdmin } from '@/shared/util/notifyAdmin';
 import { getServerEnv } from '@/shared/util/serverEnv';
 import {
     addUsageAiCall,

@@ -27,6 +27,11 @@ const ServerEnvSchema = z.object({
     KAKAO_REST_API_KEY: z.string().min(1).optional(),
     // 카카오 앱의 클라이언트 시크릿. 콘솔에서 켜 두었을 때만 넣는다
     KAKAO_CLIENT_SECRET: z.string().min(1).optional(),
+    // 휴대폰 알림(텔레그램)이 쓰는 봇의 토큰. BotFather 가 준다. 대화 id 와 함께 있어야 보낸다
+    // 두 값의 형식은 여기서 보지 않는다. 잘못 적어도 텔레그램 발송만 실패해야 한다(src/shared/util/telegramMemo.ts)
+    TELEGRAM_BOT_TOKEN: z.string().optional(),
+    // 봇이 메시지를 보낼 대화의 id. pnpm telegram-connect 가 알려 준다
+    TELEGRAM_CHAT_ID: z.string().optional(),
 });
 
 export type ServerEnvType = z.infer<typeof ServerEnvSchema>;

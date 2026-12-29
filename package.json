@@ -18,7 +18,8 @@
         "prepare": "husky",
         "plan-index": "node scripts/build-plan-index.mjs",
         "plan-publish": "node scripts/publish-plan-viewer.mjs",
-        "kakao-connect": "node --env-file=.env.local scripts/connect-kakao.mjs"
+        "kakao-connect": "node --env-file=.env.local scripts/connect-kakao.mjs",
+        "telegram-connect": "node --env-file=.env.local scripts/connect-telegram.mjs"
     },
     "dependencies": {
         "@anthropic-ai/sdk": "^1.16.0",

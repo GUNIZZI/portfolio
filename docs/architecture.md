@@ -348,8 +348,11 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 낙서와 댓글을 알림으로 바꾸고 새 알림을 가린다    | `src/features/notificationCenter/model/notificationCenter.utils.ts` |
 | 머리의 종에 새 알림의 수를 적는다                 | `src/features/notificationCenter/ui/NotificationBell.tsx`           |
 | 알림을 최근 것부터 보여 주고 확인한 것으로 적는다 | `src/features/notificationCenter/ui/NotificationCenter.tsx`         |
+| 응답을 보낸 뒤 두 채널로 메시지를 보낸다          | `src/shared/util/notifyAdmin.ts`                                    |
 | 관리자의 카카오톡으로 메시지를 보낸다             | `src/shared/util/kakaoMemo.ts`                                      |
+| 관리자의 텔레그램으로 메시지를 보낸다             | `src/shared/util/telegramMemo.ts`                                   |
 | 카카오 토큰을 받아 저장소에 넣는다                | `scripts/connect-kakao.mjs`                                         |
+| 텔레그램의 대화 id 를 찾고 확인 메시지를 보낸다   | `scripts/connect-telegram.mjs`                                      |
 
 - **알림 1건을 따로 저장하지 않는다.** 낙서와 댓글에서 바로 읽고, 저장하는 것은 마지막으로 확인한 시각 하나다. 낙서와 댓글을 남기는 서버 액션이 알림을 쓰려면 entity 끼리 import 해야 한다.(3절, `src/entities/notification/README.md`)
 - 알림은 3가지다. 새로 남긴 것, 보류된 것, 신고가 쌓여 숨겨진 것이다. 관리자가 단 답글과 지운 댓글은 알림이 아니다.(`model/notificationCenter.types.ts` 의 `NOTIFICATION_KIND`, `getCommentRecentList`)
@@ -360,18 +363,22 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 복합 색인을 쓰지 않는다. 항목 하나(`createdAt` · `reportHiddenAt`)로만 정렬해 읽는다.(`getRecentList` · `getReportHiddenList`)
 - 알림이 가리키는 관리 화면의 주소는 feature 끼리 import 하지 않아 `notificationCenter` 에 다시 적었다. 함께 고친다.(`model/notificationCenter.constants.ts` 의 `NOTIFICATION_TARGET_ROUTE`)
 
-**휴대폰 알림은 카카오톡 나에게 보내기로 보낸다.**(2026-12-29 사용자 결정, `docs/plan/admin/notifications/README.md` 「휴대폰 알림」)
+**휴대폰 알림은 카카오톡 나에게 보내기와 텔레그램 봇으로 보낸다.**(2026-12-29 사용자 결정, `docs/plan/admin/notifications/README.md` 「휴대폰 알림」)
 
-- 메시지는 「나와의 채팅」 에 오고 휴대폰 푸시는 울리지 않는다. 직접 보내 확인했다.(2026-12-29)
+- 알림 1건을 두 채널에 모두 보낸다. 한 곳에 보내지 못해도 다른 곳에는 보낸다.(`src/shared/util/notifyAdmin.ts` 의 `sendAdminMemo`)
+- 카카오톡의 메시지는 「나와의 채팅」 에 오고 휴대폰 푸시는 울리지 않는다. 직접 보내 확인했다.(2026-12-29)
 - 보내는 때는 관리 화면의 알림 3가지와 같다. 낙서와 댓글의 `services` 가 저장하거나 신고로 숨긴 뒤에 `notifyAdmin` 을 부른다.(`src/entities/guestbook/services/guestbook.services.ts` 의 `submitGuestbook` · `reportGuestbook`, `src/entities/comment/services/comment.services.ts` 의 `submitComment` · `reportComment`)
-- 방문자에게 응답한 뒤 메시지를 보낸다. 방문자는 카카오의 응답을 기다리지 않는다. 전송에 실패하면 오류만 기록하고 낙서와 댓글 저장은 마친다.(`notifyAdmin` 의 `after`)
-- 메시지에는 제목 · 남긴 사람의 이름 · 글을 싣는다. 200자를 넘으면 뒤를 자른다. 버튼은 알림 화면을 연다.(2026-12-29 사용자 결정, `toAdminMemoText`)
+- 방문자에게 응답한 뒤 메시지를 보낸다. 방문자는 카카오와 텔레그램의 응답을 기다리지 않는다. 전송에 실패하면 오류만 기록하고 낙서와 댓글 저장은 마친다.(`notifyAdmin` 의 `after`)
+- 메시지에는 제목 · 남긴 사람의 이름 · 글을 싣는다. 카카오톡은 200자, 텔레그램은 3500자를 넘으면 뒤를 자른다.(2026-12-29 사용자 결정, `src/shared/util/adminMemo.ts` 의 `toAdminMemoText`)
+- 카카오톡은 버튼이 알림 화면을 연다. 텔레그램은 글 아래에 알림 화면의 주소를 적는다. 텔레그램이 버튼의 주소로 `localhost` 를 받지 않아 개발 서버에서 보내지 못하기 때문이다. 글에 적은 `localhost` 도 링크가 되지 않아 `127.0.0.1` 로 바꿔 적는다.(2026-12-29 직접 보내 확인, `sendKakaoMemo` · `src/shared/util/telegramMemo.ts` 의 `toTelegramLink`)
 - 제목은 관리 화면의 알림과 같은 이름을 쓴다. entity 가 feature 를 import 하지 못하므로 이름을 각각 정한다. 이름을 바꾸면 두 곳을 함께 고친다.(`src/entities/guestbook/model/guestbook.constants.ts` 의 `GUESTBOOK_MEMO_TITLE`, `src/entities/comment/model/comment.constants.ts` 의 `COMMENT_MEMO_SOURCE` · `COMMENT_MEMO_KIND`)
 - 환경 변수 `KAKAO_REST_API_KEY` 가 없으면 보내지 않는다. 빌드와 다른 화면은 동작한다. 카카오 콘솔에서 클라이언트 시크릿을 켜 두었으면 `KAKAO_CLIENT_SECRET` 도 넣는다.(`src/shared/util/serverEnv.ts`)
 - **카카오 토큰은 `shared/util` 이 Firestore 에서 직접 읽고 쓴다.** 컬렉션 `kakaoToken` 의 문서 `admin` 1개다. 낙서와 댓글의 entity 가 함께 부르는 코드라 entity 의 `repositories` 에 둘 수 없다.(3절, `src/shared/util/kakaoMemo.ts` 의 `getAccessToken`)
 - 접근 토큰이 끝나기 1분 전부터는 갱신 토큰으로 새로 받아 저장한다. 갱신 토큰은 카카오가 새로 줄 때만 바꾼다.(`isKakaoTokenFresh` · `toNextKakaoToken`)
 - 토큰은 `pnpm kakao-connect` 로 1번 받는다. 관리 화면에 연결하는 화면은 없다. 토큰의 문서가 없으면 보내지 않는다.(2026-12-29 사용자 결정, `scripts/connect-kakao.mjs`)
 - 알림이 약 2개월 동안 1건도 없으면 갱신 토큰이 끝난다. 그때는 `pnpm kakao-connect` 를 다시 실행한다.(`scripts/connect-kakao.mjs`)
+- 텔레그램은 환경 변수 `TELEGRAM_BOT_TOKEN` 과 `TELEGRAM_CHAT_ID` 가 모두 있어야 보낸다. 없어도 빌드와 다른 화면은 동작한다. 대화 id 가 숫자가 아니면 텔레그램 발송만 실패한다. 저장소에 두는 값은 없다.(`src/shared/util/serverEnv.ts`, `src/shared/util/telegramMemo.ts`)
+- 대화 id 는 봇에게 말을 1번 건 뒤 `pnpm telegram-connect` 로 찾는다. 값을 넣고 다시 실행하면 확인 메시지를 보낸다.(`scripts/connect-telegram.mjs`)
 
 ## 금지사항
 
@@ -392,7 +399,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
 - widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 봇으로 시험 메시지가 전송되는 것만 확인했다. 실제 낙서와 댓글로 오는지, 휴대폰 푸시가 울리는지는 확인하지 못했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

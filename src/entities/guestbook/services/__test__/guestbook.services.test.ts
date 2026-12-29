@@ -58,7 +58,7 @@ vi.mock('../../repositories/guestbook.repositories', () => ({
     guestbookModerationRepository: moderation,
 }));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
-vi.mock('@/shared/util/kakaoMemo', () => ({ notifyAdmin }));
+vi.mock('@/shared/util/notifyAdmin', () => ({ notifyAdmin }));
 vi.mock('@/shared/util/serverEnv', () => ({ getServerEnv: () => env }));
 
 const NOW = Date.parse('2026-12-01T03:00:00.000Z');

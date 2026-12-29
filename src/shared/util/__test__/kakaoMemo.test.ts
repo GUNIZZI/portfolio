@@ -1,8 +1,9 @@
+import { z } from 'zod';
+
 import {
     isKakaoTokenFresh,
     type KakaoTokenData,
-    sendAdminMemo,
-    toAdminMemoText,
+    sendKakaoMemo,
     toNextKakaoToken,
 } from '../kakaoMemo';
 
@@ -12,7 +13,6 @@ const tokenDoc = vi.hoisted(() => ({
     set: vi.fn<(value: unknown) => void>(),
 }));
 
-vi.mock('next/server', () => ({ after: vi.fn() }));
 vi.mock('../serverEnv', () => ({ getServerEnv: () => env }));
 vi.mock('../firebaseAdmin', () => ({
     getFirestoreDb: () => ({
@@ -58,19 +58,6 @@ beforeEach(() => {
     fetchMock.mockImplementation(() => Promise.resolve(toJsonResponse({ result_code: 0 })));
 });
 
-describe('toAdminMemoText', () => {
-    it('제목 다음 줄에 이름과 글을 적는다', () => {
-        expect(toAdminMemoText(MEMO)).toBe('[방명록 · 새 낙서]\n지나가던 개발자: 반가워요!');
-    });
-
-    it('200자를 넘으면 뒤를 자르고 말줄임표를 붙인다', () => {
-        const text = toAdminMemoText({ ...MEMO, message: '가'.repeat(300) });
-
-        expect(text).toHaveLength(200);
-        expect(text.endsWith('…')).toBe(true);
-    });
-});
-
 describe('토큰', () => {
     it('끝나기 1분 전부터는 쓸 수 없는 것으로 본다', () => {
         expect(isKakaoTokenFresh(SAVED, NOW)).toBe(true);
@@ -92,11 +79,11 @@ describe('토큰', () => {
     });
 });
 
-describe('sendAdminMemo', () => {
+describe('sendKakaoMemo', () => {
     it('REST API 키가 없으면 보내지 않는다', async () => {
         delete env.KAKAO_REST_API_KEY;
 
-        await expect(sendAdminMemo(MEMO, NOW)).resolves.toBe(false);
+        await expect(sendKakaoMemo(MEMO, NOW)).resolves.toBe(false);
         expect(tokenDoc.get).not.toHaveBeenCalled();
         expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -104,12 +91,12 @@ describe('sendAdminMemo', () => {
     it('토큰을 받아 둔 적이 없으면 보내지 않는다', async () => {
         tokenDoc.get.mockResolvedValue({ data: () => undefined });
 
-        await expect(sendAdminMemo(MEMO, NOW)).resolves.toBe(false);
+        await expect(sendKakaoMemo(MEMO, NOW)).resolves.toBe(false);
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('접근 토큰을 쓸 수 있으면 그대로 1번 보낸다', async () => {
-        await expect(sendAdminMemo(MEMO, NOW)).resolves.toBe(true);
+        await expect(sendKakaoMemo(MEMO, NOW)).resolves.toBe(true);
 
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [url, init] = fetchMock.mock.calls[0] ?? [];
@@ -124,6 +111,15 @@ describe('sendAdminMemo', () => {
         expect(tokenDoc.set).not.toHaveBeenCalled();
     });
 
+    it('200자를 넘는 글은 잘라서 보낸다', async () => {
+        await sendKakaoMemo({ ...MEMO, message: '가'.repeat(300) }, NOW);
+
+        const template = z
+            .object({ text: z.string() })
+            .parse(JSON.parse(getForm(0).get('template_object') ?? '{}'));
+        expect(template.text).toHaveLength(200);
+    });
+
     it('접근 토큰이 끝났으면 새로 받아 저장한 뒤에 보낸다', async () => {
         env.KAKAO_CLIENT_SECRET = 'secret';
         tokenDoc.get.mockResolvedValue({ data: () => ({ ...SAVED, accessExpiresAt: NOW - 1 }) });
@@ -131,7 +127,7 @@ describe('sendAdminMemo', () => {
             toJsonResponse({ access_token: 'access-new', expires_in: 21599 }),
         );
 
-        await expect(sendAdminMemo(MEMO, NOW)).resolves.toBe(true);
+        await expect(sendKakaoMemo(MEMO, NOW)).resolves.toBe(true);
 
         expect(fetchMock.mock.calls[0]?.[0]).toBe('https://kauth.kakao.com/oauth/token');
         expect(Object.fromEntries(getForm(0))).toEqual({
@@ -158,7 +154,7 @@ describe('sendAdminMemo', () => {
             toJsonResponse({ access_token: 'access-new', expires_in: 21599 }),
         );
 
-        await sendAdminMemo(MEMO, NOW);
+        await sendKakaoMemo(MEMO, NOW);
 
         expect(tokenDoc.set).toHaveBeenCalledWith(
             expect.objectContaining({ refreshToken: 'refresh-new' }),
@@ -168,12 +164,12 @@ describe('sendAdminMemo', () => {
     it('요청은 받았지만 보내지 못했다는 결과가 오면 던진다', async () => {
         fetchMock.mockResolvedValue(toJsonResponse({ result_code: -1 }));
 
-        await expect(sendAdminMemo(MEMO, NOW)).rejects.toThrow('보내지 못했다');
+        await expect(sendKakaoMemo(MEMO, NOW)).rejects.toThrow('보내지 못했다');
     });
 
     it('카카오가 요청을 받지 않으면 던진다', async () => {
         fetchMock.mockResolvedValue(toJsonResponse({ msg: 'insufficient scopes' }, 403));
 
-        await expect(sendAdminMemo(MEMO, NOW)).rejects.toThrow('403');
+        await expect(sendKakaoMemo(MEMO, NOW)).rejects.toThrow('403');
     });
 });

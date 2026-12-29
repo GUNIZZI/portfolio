@@ -1,11 +1,10 @@
 import 'server-only';
 
-import { after } from 'next/server';
-
 import { z } from 'zod';
 
 import { SITE_URL } from '@/config/site';
 
+import { ADMIN_MEMO_LINK_PATH, type AdminMemoData, toAdminMemoText } from './adminMemo';
 import { getFirestoreDb } from './firebaseAdmin';
 import { getServerEnv } from './serverEnv';
 
@@ -25,8 +24,6 @@ const KAKAO_TIMEOUT_MS = 5000;
 const TOKEN_MARGIN_MS = 60 * 1000;
 /** 텍스트 메시지에 실을 수 있는 글자 수. 카카오가 정한 한도다 */
 const MEMO_TEXT_MAX = 200;
-/** 메시지의 버튼이 여는 관리 화면의 주소.(src/features/notificationCenter/model/notificationCenter.constants.ts 의 NOTIFICATION_ROUTE) */
-const MEMO_LINK_PATH = '/admin/notifications';
 const MEMO_BUTTON_TITLE = '알림 보기';
 
 /** 저장해 두는 카카오 토큰 */
@@ -35,15 +32,6 @@ export interface KakaoTokenData {
     /** 접근 토큰이 끝나는 시각(ms) */
     accessExpiresAt: number;
     refreshToken: string;
-}
-
-/** 관리자에게 보내는 메시지 1건 */
-export interface AdminMemoData {
-    /** 생긴 곳과 갈래. `방명록 · 보류된 낙서` */
-    title: string;
-    /** 남긴 사람의 이름 */
-    name: string;
-    message: string;
 }
 
 const KakaoTokenSchema = z.object({
@@ -62,15 +50,6 @@ type KakaoRefreshType = z.infer<typeof KakaoRefreshSchema>;
 
 /** 메시지를 보낸 결과. 보냈으면 `result_code` 가 0 이다 */
 const KakaoMemoResultSchema = z.object({ result_code: z.number() });
-
-/**
- * 메시지에 실을 글. 한도를 넘으면 뒤를 자르고 말줄임표를 붙인다
- * @returns `[방명록 · 보류된 낙서]` 다음 줄에 `이름: 글`
- */
-export function toAdminMemoText(memo: AdminMemoData): string {
-    const text = `[${memo.title}]\n${memo.name}: ${memo.message}`;
-    return text.length > MEMO_TEXT_MAX ? `${text.slice(0, MEMO_TEXT_MAX - 1)}…` : text;
-}
 
 /** 접근 토큰을 아직 쓸 수 있는가 */
 export function isKakaoTokenFresh(token: KakaoTokenData, now: number): boolean {
@@ -160,7 +139,7 @@ async function getAccessToken(
  * @returns 보냈으면 true
  * @throws 카카오가 응답하지 않거나 요청을 받지 않았을 때, 메시지를 보내지 못했을 때
  */
-export async function sendAdminMemo(memo: AdminMemoData, now: number): Promise<boolean> {
+export async function sendKakaoMemo(memo: AdminMemoData, now: number): Promise<boolean> {
     const env = getServerEnv();
     if (!env.KAKAO_REST_API_KEY) {
         return false;
@@ -169,14 +148,14 @@ export async function sendAdminMemo(memo: AdminMemoData, now: number): Promise<b
     if (!accessToken) {
         return false;
     }
-    const url = `${SITE_URL}${MEMO_LINK_PATH}`;
+    const url = `${SITE_URL}${ADMIN_MEMO_LINK_PATH}`;
     const sent = KakaoMemoResultSchema.safeParse(
         await postForm(
             KAKAO_MEMO_URL,
             {
                 template_object: JSON.stringify({
                     object_type: 'text',
-                    text: toAdminMemoText(memo),
+                    text: toAdminMemoText(memo, MEMO_TEXT_MAX),
                     link: { web_url: url, mobile_web_url: url },
                     button_title: MEMO_BUTTON_TITLE,
                 }),
@@ -189,22 +168,4 @@ export async function sendAdminMemo(memo: AdminMemoData, now: number): Promise<b
         throw new Error('카카오가 메시지를 보내지 못했다');
     }
     return true;
-}
-
-/**
- * 응답을 보낸 뒤에 관리자에게 메시지 1건을 보낸다. 방명록과 댓글이 함께 쓴다.
- * 방문자를 기다리게 하지 않고, 보내지 못해도 낙서와 댓글의 저장은 그대로 끝난다.
- * @param memo - 보낼 메시지. 저장소를 읽어야 만들 수 있으면 함수로 넘긴다. null 을 내면 보내지 않는다
- */
-export function notifyAdmin(memo: AdminMemoData | (() => Promise<AdminMemoData | null>)): void {
-    after(async () => {
-        try {
-            const resolved = typeof memo === 'function' ? await memo() : memo;
-            if (resolved) {
-                await sendAdminMemo(resolved, Date.now());
-            }
-        } catch (error) {
-            console.error(error);
-        }
-    });
 }

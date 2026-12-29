@@ -31,7 +31,7 @@
         <tr><td><a href="#s03">S-03</a></td><td>GNB 의 종</td><td>공통 메뉴의 부분</td><td>로그인을 뺀 모든 관리 화면</td></tr>
       </tbody>
     </table></div>
-    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ · src/widgets/ · src/features/ 에 있는 것만 적었다. 확인 창과 토스트는 없다. 휴대폰 알림은 카카오톡 나에게 보내기로 보낸다. 화면이 없어 README 「휴대폰 알림」 에만 있다.</p>
+    <p class="spec-note">컴포넌트 이름은 src/shared/ui/ · src/widgets/ · src/features/ 에 있는 것만 적었다. 확인 창과 토스트는 없다. 휴대폰 알림은 카카오톡 나에게 보내기와 텔레그램 봇으로 보낸다. 화면이 없어 README 「휴대폰 알림」 에만 있다.</p>
   </div>
 </div>
 
@@ -122,8 +122,9 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["낙서 · 댓글을 저장하거나 신고로 숨김"]:::step --> RES["방문자에게 응답을 보냄"]:::step
-    RES --> ENV{"환경 변수가 있는가"}:::decision
-    ENV -->|"아니요"| SKIP(["보내지 않음"]):::done
+    RES --> ENV{"카카오 환경 변수가 있는가"}:::decision
+    RES --> TENV{"텔레그램 환경 변수가 있는가"}:::decision
+    ENV -->|"아니요"| SKIP(["카카오톡으로 보내지 않음"]):::done
     ENV -->|"예"| TK{"저장한 토큰이 있는가"}:::decision
     TK -->|"아니요"| SKIP
     TK -->|"예"| FR{"접근 토큰을 쓸 수 있는가"}:::decision
@@ -134,14 +135,22 @@ flowchart TD
     OK -->|"예"| CHAT(["관리자의 카카오톡 「나와의 채팅」"]):::done
     OK -->|"아니요"| LOG["오류를 기록함"]:::warn
     RF -->|"받지 못함"| LOG
+    TENV -->|"아니요"| TSKIP(["텔레그램으로 보내지 않음"]):::done
+    TENV -->|"예"| TSEND[/"텔레그램 봇의 sendMessage"/]:::api
+    TSEND --> TOK{"보냈는가"}:::decision
+    TOK -->|"예"| TCHAT(["관리자와 봇의 텔레그램 대화"]):::done
+    TOK -->|"아니요"| LOG
     LOG --> KEEP(["낙서 · 댓글의 저장은 그대로 끝남"]):::done
 ```
 
 - 보내는 때는 3번 절의 알림 3가지와 같다. 공개로 저장했을 때, 보류로 저장했을 때, 신고가 쌓여 숨겼을 때다.
-- 환경 변수는 `KAKAO_REST_API_KEY` 다. 토큰은 `pnpm kakao-connect` 로 1번 받아 둔다.([README.md](./README.md) 「휴대폰 알림」)
+- 알림 1건을 카카오톡과 텔레그램 2곳에 모두 보낸다. 한 곳에 보내지 못해도 다른 곳에는 보낸다.
+- 카카오의 환경 변수는 `KAKAO_REST_API_KEY` 다. 토큰은 `pnpm kakao-connect` 로 1번 받아 둔다.([README.md](./README.md) 「휴대폰 알림」)
 - 접근 토큰이 끝나기 1분 전부터는 쓸 수 없는 것으로 본다.
-- 메시지에는 제목과 남긴 사람의 이름 · 글을 싣는다. 버튼 「알림 보기」 가 S-01 을 연다.
-- 메시지는 오지만 휴대폰 푸시는 울리지 않는다.
+- 텔레그램의 환경 변수는 `TELEGRAM_BOT_TOKEN` 과 `TELEGRAM_CHAT_ID` 다. 2개가 모두 있어야 보낸다. 대화의 id 는 `pnpm telegram-connect` 로 찾는다.
+- 텔레그램은 저장한 토큰이 없다. 토큰을 갱신하지 않는다.
+- 메시지에는 제목과 남긴 사람의 이름 · 글을 싣는다. 카카오톡은 버튼 「알림 보기」 가, 텔레그램은 글에 적은 주소가 S-01 을 연다.
+- 카카오톡은 메시지가 오지만 휴대폰 푸시는 울리지 않는다. 텔레그램의 휴대폰 푸시는 아직 확인하지 못했다.
 - 관리 화면의 알림과 따로 동작한다. 메시지를 보냈는지는 확인한 시각과 상관없다.
 </script>
 <script src="../../userflow.js"></script>
