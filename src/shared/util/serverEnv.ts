@@ -23,6 +23,10 @@ const ServerEnvSchema = z.object({
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
     // 블로그의 등록 API 가 요청을 받을지 정하는 비밀 값. 없으면 등록 API 가 모든 요청을 거절하고 다른 화면은 동작한다
     POST_API_TOKEN: z.string().min(32).optional(),
+    // 휴대폰 알림(카카오톡 나에게 보내기)이 쓰는 카카오 앱의 REST API 키. 없으면 알림을 보내지 않고 다른 화면은 동작한다
+    KAKAO_REST_API_KEY: z.string().min(1).optional(),
+    // 카카오 앱의 클라이언트 시크릿. 콘솔에서 켜 두었을 때만 넣는다
+    KAKAO_CLIENT_SECRET: z.string().min(1).optional(),
 });
 
 export type ServerEnvType = z.infer<typeof ServerEnvSchema>;

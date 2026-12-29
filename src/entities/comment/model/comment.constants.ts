@@ -98,3 +98,17 @@ export const COMMENT_MODERATION = {
 
 /** 관리자가 단 답글에 붙는 표시.(docs/plan/comment/README.md 요구사항 11) */
 export const COMMENT_ADMIN_LABEL = '작성자';
+
+/**
+ * 휴대폰 알림의 제목에 적는 이름. 관리 화면의 알림과 같은 이름이다. 함께 고친다.
+ * (src/features/notificationCenter/model/notificationCenter.constants.ts 의 SOURCE_LABEL · KIND_LABEL)
+ */
+export const COMMENT_MEMO_SOURCE: Record<CommentTarget, string> = {
+    [COMMENT_TARGET.POST]: '블로그',
+    [COMMENT_TARGET.PROJECT]: '프로젝트',
+};
+export const COMMENT_MEMO_KIND = {
+    CREATED: '새 댓글',
+    HELD: '보류된 댓글',
+    REPORTED: '신고로 숨겨진 댓글',
+} as const;

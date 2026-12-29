@@ -53,6 +53,12 @@ export interface GuestbookRepository {
     countList(status: GuestbookStatus | null): Promise<number>;
 
     /**
+     * 낙서 1건을 읽는다
+     * @returns 그 id 의 낙서가 없으면 null
+     */
+    getNote(id: string): Promise<GuestbookResponse | null>;
+
+    /**
      * 낙서 1건을 넣는다. id 는 저장소가 발급하고 남긴 시각은 서버가 기록한다
      * @returns 넣은 낙서
      */
@@ -171,6 +177,12 @@ export const guestbookRepository: GuestbookRepository = {
     async countList(status) {
         const snapshot = await getQuery(status).count().get();
         return snapshot.data().count;
+    },
+
+    async getNote(id) {
+        const snapshot = await getCollection().doc(id).get();
+        const data = snapshot.data();
+        return data ? toResponse(snapshot.id, data) : null;
     },
 
     async createNote(note) {

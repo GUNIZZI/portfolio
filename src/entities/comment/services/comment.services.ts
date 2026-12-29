@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
+import { notifyAdmin } from '@/shared/util/kakaoMemo';
 import { findBlockedContent, toIpHash, toTextHash } from '@/shared/util/moderation';
 import { getServerEnv } from '@/shared/util/serverEnv';
 import {
@@ -18,6 +19,8 @@ import { SITE } from '@/config/site';
 
 import {
     COMMENT_LIMIT,
+    COMMENT_MEMO_KIND,
+    COMMENT_MEMO_SOURCE,
     COMMENT_PASSWORD_RATE,
     COMMENT_RATE,
     COMMENT_STATUS,
@@ -345,6 +348,11 @@ function isReplyable(parent: CommentResponse | null, target: CommentTargetType):
     );
 }
 
+/** 휴대폰 알림의 제목. `블로그 · 새 댓글` */
+function toMemoTitle(targetType: CommentTarget, kind: string): string {
+    return `${COMMENT_MEMO_SOURCE[targetType]} · ${kind}`;
+}
+
 /**
  * 댓글이나 답글 1건을 검증하고 남긴다. 형식 → 자동 입력 → 글 → 도배 → AI 검수 순으로 본다.
  * 순서와 판정은 방명록과 같다. 비용이 드는 AI 검수를 마지막에 둔다.(docs/plan/comment/README.md 「검증」)
@@ -454,6 +462,15 @@ export async function submitComment(
         isAdmin: false,
         passwordHash: toPasswordHash(password),
         ipHash,
+    });
+    // 저장한 댓글은 도배 기록을 적지 못해도 알린다
+    notifyAdmin({
+        title: toMemoTitle(
+            targetType,
+            isPublic ? COMMENT_MEMO_KIND.CREATED : COMMENT_MEMO_KIND.HELD,
+        ),
+        name: input.name,
+        message: input.message,
     });
     await commentRepository.updateUsage(ipHash, dayKey, (usage) =>
         addUsagePost(usage, messageHash, now, COMMENT_RATE),
@@ -589,6 +606,13 @@ export async function reportComment(
         return { result: { isSent: true }, target: null };
     }
     const comment = await commentRepository.getComment(id);
+    if (comment) {
+        notifyAdmin({
+            title: toMemoTitle(comment.targetType, COMMENT_MEMO_KIND.REPORTED),
+            name: comment.name,
+            message: comment.message,
+        });
+    }
     return { result: { isSent: true }, target: comment ? toTarget(comment) : null };
 }
 

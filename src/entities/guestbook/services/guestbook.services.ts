@@ -3,6 +3,7 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { toDateText, toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
+import { notifyAdmin } from '@/shared/util/kakaoMemo';
 import {
     BLOCKED_CONTENT,
     findBlockedContent,
@@ -22,6 +23,7 @@ import {
 import {
     GUESTBOOK_CACHE_TAG,
     GUESTBOOK_LIMIT,
+    GUESTBOOK_MEMO_TITLE,
     GUESTBOOK_RATE,
     GUESTBOOK_STATUS,
     type GuestbookStatus,
@@ -248,6 +250,12 @@ export async function submitGuestbook(
         status: isPublic ? GUESTBOOK_STATUS.PUBLIC : GUESTBOOK_STATUS.HELD,
         ipHash,
     });
+    // 저장한 낙서는 도배 기록을 적지 못해도 알린다
+    notifyAdmin({
+        title: isPublic ? GUESTBOOK_MEMO_TITLE.CREATED : GUESTBOOK_MEMO_TITLE.HELD,
+        name: note.name,
+        message: note.message,
+    });
     await guestbookRepository.updateUsage(ipHash, dayKey, (usage) =>
         addPost(usage, messageHash, now),
     );
@@ -275,6 +283,19 @@ export async function reportGuestbook(
         toIpHash(ip, salt),
         GUESTBOOK_LIMIT.REPORT_HIDE_COUNT,
     );
+    if (isHidden) {
+        // 낙서를 읽는 일은 응답을 보낸 뒤로 미룬다. 읽지 못해도 신고는 그대로 끝난다
+        notifyAdmin(async () => {
+            const note = await guestbookRepository.getNote(id);
+            return (
+                note && {
+                    title: GUESTBOOK_MEMO_TITLE.REPORTED,
+                    name: note.name,
+                    message: note.message,
+                }
+            );
+        });
+    }
     return { isSent: true, isHidden };
 }
 

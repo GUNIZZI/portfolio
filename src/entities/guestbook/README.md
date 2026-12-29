@@ -3,14 +3,14 @@
 방명록에 방문자가 남기는 낙서다. 이름과 글 1줄이 한 건이다.
 저장소는 Firestore 의 `guestbook` 컬렉션이고 낙서 1건이 문서 1개다. 도배 기록은 `guestbookUsage` 컬렉션에 따로 둔다.(`docs/architecture.md` 4.5절, `docs/plan/guestbook/README.md` 「데이터」)
 
-| 파일                                     | 내용                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `model/guestbook.constants.ts`           | 컬렉션 이름, 캐시 태그, 상태, 입력과 도배의 한도, 오류 문구, AI 검수의 모델        |
-| `model/guestbook.schemas.ts`             | 낙서 1건의 스키마와 글을 정리하는 함수. 폼과 서버가 같이 쓴다                      |
-| `model/guestbook.types.ts`               | `GuestbookResponse`(원문) · 화면용 `~Data` · 남긴 결과(`GUESTBOOK_SUBMIT_STATUS`)  |
-| `repositories/guestbook.repositories.ts` | 낙서와 도배 기록을 읽고 쓴다. AI 에 판정을 받는다                                  |
-| `services/guestbook.services.ts`         | 낙서 벽의 묶음을 캐시한다. 검증해 남기고, 신고를 세고, 관리 화면의 페이지를 만든다 |
-| `actions/guestbook.actions.ts`           | 남기기 · 더 보기 · 신고 · 상태 바꾸기 · 삭제 서버 액션                             |
+| 파일                                     | 내용                                                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `model/guestbook.constants.ts`           | 컬렉션 이름, 캐시 태그, 상태, 입력과 도배의 한도, 오류 문구, AI 검수의 모델, 휴대폰 알림의 제목                              |
+| `model/guestbook.schemas.ts`             | 낙서 1건의 스키마와 글을 정리하는 함수. 폼과 서버가 같이 쓴다                                                                |
+| `model/guestbook.types.ts`               | `GuestbookResponse`(원문) · 화면용 `~Data` · 남긴 결과(`GUESTBOOK_SUBMIT_STATUS`)                                            |
+| `repositories/guestbook.repositories.ts` | 낙서와 도배 기록을 읽고 쓴다. AI 에 판정을 받는다                                                                            |
+| `services/guestbook.services.ts`         | 낙서 벽의 묶음을 캐시한다. 검증해 남기고, 신고를 세고, 관리 화면의 페이지를 만든다. 남기거나 신고로 숨기면 관리자에게 알린다 |
+| `actions/guestbook.actions.ts`           | 남기기 · 더 보기 · 신고 · 상태 바꾸기 · 삭제 서버 액션                                                                       |
 
 서버에서만 실행한다. 클라이언트 컴포넌트는 `actions` 의 서버 액션과 `model` 만 가져온다.(`docs/architecture.md` 4절)
 

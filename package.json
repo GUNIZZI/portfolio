@@ -17,7 +17,8 @@
         "check": "pnpm tc && pnpm lint && pnpm format:check && pnpm test",
         "prepare": "husky",
         "plan-index": "node scripts/build-plan-index.mjs",
-        "plan-publish": "node scripts/publish-plan-viewer.mjs"
+        "plan-publish": "node scripts/publish-plan-viewer.mjs",
+        "kakao-connect": "node --env-file=.env.local scripts/connect-kakao.mjs"
     },
     "dependencies": {
         "@anthropic-ai/sdk": "^1.16.0",

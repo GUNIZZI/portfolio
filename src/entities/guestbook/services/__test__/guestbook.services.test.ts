@@ -34,11 +34,13 @@ const repository = vi.hoisted(() => ({
     getPublicList: vi.fn<GuestbookRepository['getPublicList']>(),
     getList: vi.fn<GuestbookRepository['getList']>(),
     getReportHiddenList: vi.fn<GuestbookRepository['getReportHiddenList']>(),
+    getNote: vi.fn<GuestbookRepository['getNote']>(),
     createNote: vi.fn<GuestbookRepository['createNote']>(),
     updateStatus: vi.fn<GuestbookRepository['updateStatus']>(),
     addReport: vi.fn<GuestbookRepository['addReport']>(),
     updateUsage: vi.fn<GuestbookRepository['updateUsage']>(),
 }));
+const notifyAdmin = vi.hoisted(() => vi.fn<(memo: unknown) => void>());
 const moderation = vi.hoisted(() => ({
     getVerdict: vi.fn<GuestbookModerationRepository['getVerdict']>(),
 }));
@@ -56,6 +58,7 @@ vi.mock('../../repositories/guestbook.repositories', () => ({
     guestbookModerationRepository: moderation,
 }));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock('@/shared/util/kakaoMemo', () => ({ notifyAdmin }));
 vi.mock('@/shared/util/serverEnv', () => ({ getServerEnv: () => env }));
 
 const NOW = Date.parse('2026-12-01T03:00:00.000Z');
@@ -325,6 +328,7 @@ describe('낙서 남기기', () => {
         expect(result.status).toBe(GUESTBOOK_SUBMIT_STATUS.REJECTED);
         expect(result.reason).toBe(GUESTBOOK_SUBMIT_REASON.AI);
         expect(repository.createNote).not.toHaveBeenCalled();
+        expect(notifyAdmin).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -342,6 +346,21 @@ describe('낙서 남기기', () => {
         expect(repository.createNote).toHaveBeenCalledWith(
             expect.objectContaining({ status: GUESTBOOK_STATUS.HELD }),
         );
+        expect(notifyAdmin).toHaveBeenCalledWith({
+            title: '방명록 · 보류된 낙서',
+            name: '지나가던 개발자',
+            message: '반가워요!',
+        });
+    });
+
+    it('공개로 저장하면 관리자에게 새 낙서를 알린다', async () => {
+        await submitGuestbook(SUBMISSION, '1.2.3.4', NOW);
+
+        expect(notifyAdmin).toHaveBeenCalledWith({
+            title: '방명록 · 새 낙서',
+            name: '지나가던 개발자',
+            message: '반가워요!',
+        });
     });
 
     it('IP 해시에 섞을 비밀 값이 없으면 던진다', async () => {
@@ -385,6 +404,23 @@ describe('낙서 벽과 신고', () => {
             toIpHash('1.2.3.4', 'test-salt-0123456789'),
             3,
         );
+    });
+
+    it('이 신고로 숨겼을 때만 관리자에게 알린다. 낙서는 알릴 때 읽는다', async () => {
+        repository.addReport.mockResolvedValue(false);
+        await reportGuestbook('note-1', '1.2.3.4');
+        expect(notifyAdmin).not.toHaveBeenCalled();
+
+        repository.addReport.mockResolvedValue(true);
+        repository.getNote.mockResolvedValue(toNote({ status: GUESTBOOK_STATUS.HIDDEN }));
+        await reportGuestbook('note-1', '1.2.3.4');
+
+        const memo = notifyAdmin.mock.calls[0]?.[0] as () => Promise<unknown>;
+        expect(await memo()).toEqual({
+            title: '방명록 · 신고로 숨겨진 낙서',
+            name: '지나가던 개발자',
+            message: '반가워요!',
+        });
     });
 });
 

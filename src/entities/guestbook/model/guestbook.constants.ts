@@ -69,3 +69,13 @@ export const GUESTBOOK_MODERATION = {
     TIMEOUT_MS: 5000,
     MAX_TOKENS: 256,
 } as const;
+
+/**
+ * 휴대폰 알림의 제목. 관리 화면의 알림과 같은 이름이다. 함께 고친다.
+ * (src/features/notificationCenter/model/notificationCenter.constants.ts 의 SOURCE_LABEL · KIND_LABEL)
+ */
+export const GUESTBOOK_MEMO_TITLE = {
+    CREATED: '방명록 · 새 낙서',
+    HELD: '방명록 · 보류된 낙서',
+    REPORTED: '방명록 · 신고로 숨겨진 낙서',
+} as const;

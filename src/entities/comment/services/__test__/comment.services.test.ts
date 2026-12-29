@@ -48,6 +48,7 @@ const repository = vi.hoisted(() => ({
     addReport: vi.fn<CommentRepository['addReport']>(),
     updateUsage: vi.fn<CommentRepository['updateUsage']>(),
 }));
+const notifyAdmin = vi.hoisted(() => vi.fn());
 const moderation = vi.hoisted(() => ({
     getVerdict: vi.fn<CommentModerationRepository['getVerdict']>(),
 }));
@@ -65,6 +66,7 @@ vi.mock('../../repositories/comment.repositories', () => ({
     commentModerationRepository: moderation,
 }));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock('@/shared/util/kakaoMemo', () => ({ notifyAdmin }));
 vi.mock('@/shared/util/serverEnv', () => ({ getServerEnv: () => env }));
 
 const NOW = Date.parse('2026-12-16T03:00:00.000Z');
@@ -247,6 +249,11 @@ describe('submitComment', () => {
         expect(created?.passwordHash).not.toContain(SUBMISSION.password);
         expect(isPasswordMatch(SUBMISSION.password, created?.passwordHash ?? '')).toBe(true);
         expect(moderation.getVerdict).toHaveBeenCalledWith({
+            name: SUBMISSION.name,
+            message: SUBMISSION.message,
+        });
+        expect(notifyAdmin).toHaveBeenCalledWith({
+            title: '블로그 · 새 댓글',
             name: SUBMISSION.name,
             message: SUBMISSION.message,
         });
@@ -441,12 +448,18 @@ describe('reportComment', () => {
             result: { isSent: true },
             target: null,
         });
+        expect(notifyAdmin).not.toHaveBeenCalled();
 
         repository.addReport.mockResolvedValue(true);
         repository.getComment.mockResolvedValue(toComment({ status: COMMENT_STATUS.HIDDEN }));
         await expect(reportComment('c1', IP)).resolves.toEqual({
             result: { isSent: true },
             target: TARGET,
+        });
+        expect(notifyAdmin).toHaveBeenCalledWith({
+            title: '블로그 · 신고로 숨겨진 댓글',
+            name: '지나가던 개발자',
+            message: '잘 읽었습니다.',
         });
     });
 });
