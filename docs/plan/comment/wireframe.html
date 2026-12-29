@@ -345,7 +345,7 @@ flowchart TD
           <div class="row rel"><span class="m abs">2</span><b>댓글 5</b><span class="muted small">보류 1 · 숨김 1</span></div>
 
           <div class="pf-panel pf-stack rel"><span class="m abs">3</span>
-            <div class="row"><b>지나가던 개발자</b><span class="badge">공개</span><span class="muted small">2026.12.16 (10:12)</span><span class="sp"></span><span class="rel"><span class="m abs">4</span><span class="btn sm">답글</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></span></div>
+            <div class="row"><b>지나가던 개발자</b><span class="pf-chip">N</span><span class="badge">공개</span><span class="muted small">2026.12.16 (10:12)</span><span class="sp"></span><span class="rel"><span class="m abs">4</span><span class="btn sm">답글</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></span></div>
             <span>updateTag 와 revalidateTag 의 차이를 이 글로 알았습니다.</span>
             <div class="pf-panel pf-stack rel"><span class="m abs">5</span>
               <div class="row"><b>GUNI</b><span class="pf-chip">작성자</span><span class="badge">공개</span><span class="muted small">2026.12.16 (11:40)</span><span class="sp"></span><span class="btn sm">답글</span><span class="btn sm">숨김</span><span class="btn sm danger">삭제</span></div>
@@ -370,7 +370,7 @@ flowchart TD
     <aside class="notes"><h3>화면 명세</h3><ol>
       <li><span class="m">1</span><div><b>댓글 구역</b><p>상세의 폼 아래에 둔다. 관리 메뉴는 늘리지 않는다. 글의 댓글은 블로그 관리의 상세에, 작업의 댓글은 프로젝트 관리의 상세에 있다. 정책은 README 「댓글 관리」</p></div></li>
       <li><span class="m">2</span><div><b>제목</b><p>그 대상의 모든 댓글의 수와 확인할 댓글(보류 · 숨김)의 수. 같은 수를 목록 화면의 그 줄에도 보여 준다</p></div></li>
-      <li><span class="m">3</span><div><b>댓글 1건</b><p>이름 · 상태 · 남긴 일시 · 글. 공개 · 보류 · 숨김을 모두 답글 구조 그대로 보여 준다. 공개 화면과 같은 순서다. 들여쓰기도 3단까지다</p></div></li>
+      <li><span class="m">3</span><div><b>댓글 1건</b><p>이름 · 상태 · 남긴 일시 · 글. 남긴 지 24시간이 지나지 않은 댓글은 이름 옆에 N 을 붙인다(<code>isNew</code>). <b>NewBadge</b> <code>shared/ui/newBadge</code> 로 그리고 보조 기술은 「신규 댓글」 로 읽는다. 지운 댓글에는 붙이지 않는다. 공개 · 보류 · 숨김을 모두 답글 구조 그대로 보여 준다. 공개 화면과 같은 순서다. 들여쓰기도 3단까지다</p></div></li>
       <li><span class="m">4</span><div><b>답글 · 숨김 · 삭제</b> <b>Button</b> <code>shared/ui/button</code><p>공개한 댓글의 버튼. 답글은 그 댓글 아래에 글 입력란만 있는 폼을 연다. 이름과 비밀번호는 받지 않는다. 삭제 → <a href="#p08">P-08</a></p></div></li>
       <li><span class="m">5</span><div><b>관리자의 답글</b><p>「작성자」 표시가 붙는다. 검증 없이 바로 공개로 저장한다</p></div></li>
       <li><span class="m">6</span><div><b>보류한 댓글</b><p>AI 검수가 판정하지 못한 댓글. 공개 버튼이 공개로 바꾼다. 공개 화면에는 아직 보이지 않는다. 글 아래에 「보류 사유: …」 를 1줄 적는다(<code>holdReason</code>). 지금 보류인 댓글에만 적고, 저장한 이유가 없으면 적지 않는다. 값은 README 「댓글 관리」</p></div></li>

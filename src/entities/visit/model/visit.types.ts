@@ -107,6 +107,8 @@ export interface VisitorData {
     lastSeenText: string;
     /** 처음 방문 — `2026.12.01 (09:30)` */
     firstSeenText: string;
+    /** 신규 방문자인가. 처음 방문이 24시간 안이다 */
+    isNew: boolean;
     /** 보관 기간 안의 방문 기록 건수 */
     viewCount: number;
     /** 보관 기간 안의 머문 시간 합 — `12분 40초`. 받은 값이 없으면 null */

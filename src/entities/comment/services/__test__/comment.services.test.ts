@@ -205,14 +205,38 @@ describe('toCommentThread', () => {
 
 describe('toCommentAdminThread', () => {
     it('보류와 숨김을 함께 싣고 수를 센다', () => {
-        const thread = toCommentAdminThread([
-            toComment({ id: 'a' }),
-            toComment({ id: 'b', status: COMMENT_STATUS.HELD }),
-            toComment({ id: 'c', status: COMMENT_STATUS.HIDDEN }),
-            toComment({ id: 'd', isDeleted: true }),
-        ]);
+        const thread = toCommentAdminThread(
+            [
+                toComment({ id: 'a' }),
+                toComment({ id: 'b', status: COMMENT_STATUS.HELD }),
+                toComment({ id: 'c', status: COMMENT_STATUS.HIDDEN }),
+                toComment({ id: 'd', isDeleted: true }),
+            ],
+            NOW,
+        );
         expect(thread).toMatchObject({ total: 3, held: 1, hidden: 1 });
         expect(thread.comments.map((node) => node.id).toSorted()).toEqual(['a', 'b', 'c']);
+    });
+
+    it('남긴 지 24시간이 지나지 않은 댓글만 신규다. 지운 댓글은 신규가 아니다', () => {
+        const thread = toCommentAdminThread(
+            [
+                toComment({ id: 'old', createdAt: '2026-12-15T03:00:00.000Z' }),
+                toComment({ id: 'new', createdAt: '2026-12-15T03:00:00.001Z' }),
+                toComment({ id: 'gone', isDeleted: true }),
+                toComment({ id: 'reply', parentId: 'gone' }),
+                toComment({ id: 'unknown', createdAt: null }),
+            ],
+            NOW,
+        );
+        const nodes = thread.comments.flatMap((node) => [node, ...node.replies]);
+        expect(Object.fromEntries(nodes.map((node) => [node.id, node.isNew]))).toEqual({
+            old: false,
+            new: true,
+            gone: false,
+            reply: true,
+            unknown: false,
+        });
     });
 });
 

@@ -13,6 +13,7 @@ import {
     toIpHash,
     toTextHash,
 } from '@/shared/util/moderation';
+import { isInNewPeriod } from '@/shared/util/newPeriod';
 import { notifyAdmin } from '@/shared/util/notifyAdmin';
 import { getServerEnv } from '@/shared/util/serverEnv';
 import {
@@ -177,10 +178,14 @@ export function toCommentThread(list: readonly CommentResponse[]): CommentThread
 
 /**
  * 대상 하나의 댓글을 관리 화면의 모양으로 바꾼다. 공개 · 보류 · 숨김을 모두 싣는다. 순서는 댓글 영역과 같다.
- * 지운 댓글은 답글이 있을 때만 곳을 남긴다
+ * 지운 댓글은 답글이 있을 때만 곳을 남긴다. 남긴 지 24시간이 지나지 않은 댓글은 신규로 가린다
  * @param list - 대상 하나의 댓글 전부. 순서는 상관없다
+ * @param now - 지금 시각(ms). 신규 댓글을 가린다
  */
-export function toCommentAdminThread(list: readonly CommentResponse[]): CommentAdminThreadData {
+export function toCommentAdminThread(
+    list: readonly CommentResponse[],
+    now: number,
+): CommentAdminThreadData {
     const groups = groupByParent(list);
 
     function toNode(
@@ -203,6 +208,7 @@ export function toCommentAdminThread(list: readonly CommentResponse[]): CommentA
             isDeleted: comment.isDeleted,
             reportCount: comment.reportCount,
             createdAtText: toUpdatedAtText(comment.createdAt),
+            isNew: !comment.isDeleted && isInNewPeriod(comment.createdAt, now),
             holdReason: comment.isDeleted ? null : toHoldReason(comment),
             depth,
             replyTo: comment.isDeleted ? null : toReplyTo(depth, parent),
@@ -243,12 +249,14 @@ export async function getCommentThread(
  * 관리 화면의 댓글 구역. 캐시하지 않는다. 관리자는 지금의 상태를 본다
  * @param targetType - 대상의 종류
  * @param targetId - 대상의 id
+ * @param now - 지금 시각(ms)
  */
 export async function getCommentAdminThread(
     targetType: CommentTarget,
     targetId: string,
+    now: number = Date.now(),
 ): Promise<CommentAdminThreadData> {
-    return toCommentAdminThread(await commentRepository.getTargetList(targetType, targetId));
+    return toCommentAdminThread(await commentRepository.getTargetList(targetType, targetId), now);
 }
 
 /**

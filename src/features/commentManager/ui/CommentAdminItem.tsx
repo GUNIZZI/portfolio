@@ -23,6 +23,7 @@ import {
 } from '@/entities/comment/model/comment.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { Button } from '@/shared/ui/button/button';
+import NewBadge from '@/shared/ui/newBadge/NewBadge';
 import { Textarea } from '@/shared/ui/textarea/textarea';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { markAdminChanged } from '@/shared/util/adminFreshness';
@@ -134,6 +135,8 @@ export default function CommentAdminItem({ comment }: OwnProps) {
                                 <span className="text-caption font-semibold wrap-anywhere text-strong">
                                     {comment.name}
                                 </span>
+                                {/* 남긴 지 24시간이 지나지 않은 댓글이다.(2026-12-29 사용자 결정) */}
+                                {comment.isNew ? <NewBadge label={MANAGER_MESSAGE.NEW} /> : null}
                                 {comment.isAdmin ? (
                                     <span className="rounded-md bg-badge px-2 py-0.75 text-2xs font-semibold">
                                         {COMMENT_ADMIN_LABEL}

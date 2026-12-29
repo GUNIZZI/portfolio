@@ -588,6 +588,7 @@ describe('사용자 목록', () => {
                     id: VISITOR_ID,
                     lastSeenText: '2026.12.29 (10:12)',
                     firstSeenText: '2026.12.01 (09:30)',
+                    isNew: false,
                     viewCount: 3,
                     durationText: '12분 40초',
                     deviceText: '모바일',
@@ -609,6 +610,18 @@ describe('사용자 목록', () => {
         expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, 20, 20);
         expect(page.page).toBe(2);
         expect(page.totalPages).toBe(3);
+    });
+
+    it('처음 방문이 24시간 안인 사용자만 신규 방문자다', async () => {
+        repository.getVisitorList.mockResolvedValue([
+            toVisitor({ firstSeenAt: '2026-12-28T01:12:00.001Z' }),
+            toVisitor({ id: OTHER_VISITOR_ID, firstSeenAt: '2026-12-28T01:12:00.000Z' }),
+            toVisitor({ id: 'no-first-seen', firstSeenAt: null }),
+        ]);
+
+        const page = await getVisitorPage(1, NOW);
+
+        expect(page.content.map((visitor) => visitor.isNew)).toEqual([true, false, false]);
     });
 
     it('받은 머문 시간이 하나도 없는 사용자의 합계는 null 이다', async () => {
@@ -694,6 +707,7 @@ describe('사용자 상세', () => {
                 id: VISITOR_ID,
                 lastSeenText: '2026.12.29 (10:12)',
                 firstSeenText: '2026.12.01 (09:30)',
+                isNew: false,
                 viewCount: 3,
                 durationText: '12분 40초',
                 deviceText: '모바일',

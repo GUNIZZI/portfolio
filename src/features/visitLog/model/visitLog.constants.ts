@@ -35,6 +35,7 @@ export const VISIT_LOG_MESSAGE = {
     LIST_DESCRIPTION: '방문자가 본 화면과 머문 시간을 사용자별로 확인한다',
     LIMIT_EXCEEDED: `오늘 방문 기록이 하루 상한 ${VISIT_LIMIT.LOGS_PER_DAY.toLocaleString('ko-KR')}건을 넘어 일부가 쌓이지 않았습니다.`,
     LIST_EMPTY: '방문 기록이 없습니다.',
+    NEW_VISITOR: '신규 방문자',
     DETAIL_TITLE: '사용자 상세',
     DETAIL_DESCRIPTION: '이 사용자가 본 화면을 오래된 것부터 보여 준다',
     DETAIL_EMPTY: '이 사용자의 방문 기록이 없습니다.',

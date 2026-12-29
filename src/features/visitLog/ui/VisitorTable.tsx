@@ -8,6 +8,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { VISIT_LIMIT } from '@/entities/visit/model/visit.constants';
 import type { VisitorData, VisitorPageData } from '@/entities/visit/model/visit.types';
 import { DataTable } from '@/shared/ui/dataTable/dataTable';
+import NewBadge from '@/shared/ui/newBadge/NewBadge';
 import Panel from '@/shared/ui/panel/Panel';
 
 import {
@@ -26,19 +27,23 @@ const COLUMNS: ColumnDef<VisitorData>[] = [
         header: '익명 ID',
         meta: { className: 'px-4 tabular-nums' },
         // 행을 눌러도 상세로 가지만, 키보드로 갈 수 있게 링크를 남긴다
+        // 처음 방문이 24시간 안인 사용자는 익명 ID 옆에 N 을 붙인다.(2026-12-29 사용자 결정)
         cell: ({ row }) => {
             const shortId = toShortId(row.original.id);
             return (
-                <Link
-                    href={toDetailHref(row.original.id)}
-                    aria-label={`${shortId} 사용자의 방문 기록 보기`}
-                    onClick={(event) => {
-                        event.stopPropagation();
-                    }}
-                    className="font-semibold text-strong hover:underline"
-                >
-                    {shortId}
-                </Link>
+                <span className="inline-flex items-center gap-1.5">
+                    <Link
+                        href={toDetailHref(row.original.id)}
+                        aria-label={`${shortId} 사용자의 방문 기록 보기`}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                        }}
+                        className="font-semibold text-strong hover:underline"
+                    >
+                        {shortId}
+                    </Link>
+                    {row.original.isNew ? <NewBadge label={VISIT_LOG_MESSAGE.NEW_VISITOR} /> : null}
+                </span>
             );
         },
     },

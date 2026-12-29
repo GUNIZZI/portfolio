@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { toDayKey, toUpdatedAtText } from '@/shared/util/dateText';
+import { isInNewPeriod } from '@/shared/util/newPeriod';
 
 import {
     VISIT_CHANGE_KIND,
@@ -216,14 +217,21 @@ export function toVisitLocationText(location: VisitLocation): string | null {
     return parts.length > 0 ? parts.join(' · ') : null;
 }
 
+/**
+ * 사용자 1명을 화면의 모양으로 바꾼다. 처음 방문이 24시간 안이면 신규 방문자다.
+ * (docs/plan/admin/logs/README.md 「사용자 목록」)
+ * @param now - 지금 시각(ms). 신규 방문자를 가린다
+ */
 export function toVisitorData(
     visitor: VisitorResponse,
     summary: VisitSummaryResponse,
+    now: number,
 ): VisitorData {
     return {
         id: visitor.id,
         lastSeenText: toUpdatedAtText(visitor.lastSeenAt) ?? '',
         firstSeenText: toUpdatedAtText(visitor.firstSeenAt) ?? '',
+        isNew: isInNewPeriod(visitor.firstSeenAt, now),
         viewCount: summary.viewCount,
         durationText: toVisitDurationText(summary.visibleMs),
         deviceText: visitor.device === null ? null : VISIT_DEVICE_LABEL[visitor.device],
@@ -284,7 +292,7 @@ export async function getVisitorPage(
     );
     return {
         content: visitors.map((visitor, index) =>
-            toVisitorData(visitor, summaries[index] ?? { viewCount: 0, visibleMs: null }),
+            toVisitorData(visitor, summaries[index] ?? { viewCount: 0, visibleMs: null }, now),
         ),
         totalElements,
         page,
@@ -321,7 +329,7 @@ export async function getVisitLogPage(
         return null;
     }
     return {
-        visitor: toVisitorData(visitor, summary),
+        visitor: toVisitorData(visitor, summary, now),
         logs: {
             content: logs.map(toVisitLogData),
             totalElements: summary.viewCount,

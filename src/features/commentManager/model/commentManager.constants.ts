@@ -13,6 +13,7 @@ export const MANAGER_MESSAGE = {
     EMPTY: '아직 댓글이 없습니다.',
     LOAD_FAILED: '댓글을 불러오지 못했습니다.',
     DELETED_COMMENT: '삭제된 댓글입니다.',
+    NEW: '신규 댓글',
     REPLY_PLACEHOLDER: '답글을 남겨 주세요',
     PUBLISHED: '댓글을 공개했습니다.',
     HIDDEN: '댓글을 숨겼습니다.',

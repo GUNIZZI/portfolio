@@ -38,7 +38,7 @@
 | `decorative`                                                               | 읽지 못해도 되는 글자                                                      |
 | `primary` · `primary-foreground`                                           | 주 강조(연두)와 그 위 글자                                                 |
 | `brand` · `brand-soft` · `brand-foreground`                                | 보조 강조, 연한 보조 강조, 그 위 글자                                      |
-| `badge`                                                                    | 작업 분류 표시                                                             |
+| `badge`                                                                    | 작업 분류 표시, 관리 화면의 신규 표시                                      |
 | `info`                                                                     | 히어로 태그의 파란 기호                                                    |
 | `destructive`                                                              | 지우기처럼 되돌릴 수 없는 동작                                             |
 | `success` · `warning`                                                      | 결과와 확인을 알리는 색. 토스트의 아이콘 · 제목 · 테두리, 확인 창의 아이콘 |

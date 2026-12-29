@@ -103,6 +103,8 @@ export interface CommentAdminNodeData {
     reportCount: number;
     /** 남긴 일시. `2026.12.16 (10:12)`. 기록이 없으면 null */
     createdAtText: string | null;
+    /** 신규 댓글인가. 남긴 지 24시간이 지나지 않았다. 지운 댓글은 false 다 */
+    isNew: boolean;
     depth: number;
     replyTo: string | null;
     replies: CommentAdminNodeData[];
