@@ -182,6 +182,7 @@ page(서버 컴포넌트) → <e>.services.ts → <e>.repositories.ts → 저장
 ### 4.1 저장소
 
 Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src/shared/util/firebaseAdmin.ts`)
+예외는 휴대폰 알림의 카카오 토큰 하나다. `shared/util` 이 직접 읽고 쓴다.(4.8절)
 
 - 읽은 결과는 `services` 가 `'use cache'` 로 캐시하고 태그를 붙인다. 공개 화면이 요청마다 저장소를 부르지 않는다.(`src/entities/about/services/about.services.ts`)
 - 저장한 서버 액션이 그 태그의 캐시를 지운다. 공개 화면은 저장한 직후의 내용을 그린다.(`src/entities/about/actions/about.actions.ts`)
@@ -218,6 +219,10 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 비밀번호는 서버에서 Firebase Auth REST 로 확인한다. 브라우저에는 Firebase SDK 를 싣지 않는다.
 - `src/proxy.ts` 는 쿠키가 있는지만 본다. 값의 검증은 페이지의 `AdminGuard`(`src/features/adminAuth`)와 서버 액션이 `requireSession` 으로 한다.
 - `/admin` 은 화면을 그리지 않는다. 세션이 있으면 대시보드로, 없으면 로그인으로 보낸다.(`src/features/adminAuth/ui/AdminEntry.tsx`)
+- **로그인한 뒤에는 들어오려던 관리 화면으로 간다.**(2026-12-29 사용자 결정) `src/proxy.ts` 가 로그인 화면의 주소에 그 화면의 주소를 `next` 로 붙이고, 로그인 폼이 함께 보낸다.(`src/entities/session/model/session.constants.ts` 의 `LOGIN_NEXT_PARAM`, `src/features/adminAuth/ui/LoginNext.tsx`)
+- `/admin` 과 `/admin/api/` 아래의 주소는 붙이지 않는다.(`src/proxy.ts`)
+- `next` 는 방문자가 바꿀 수 있어 서버가 다시 본다. 브라우저와 같은 방식으로 풀어 본 경로가 `/admin/` 으로 시작하는 관리 화면일 때만 받고, 그 밖의 값이면 대시보드로 보낸다.(`src/entities/session/services/session.services.ts` 의 `toLoginDestination`, `src/entities/session/actions/session.actions.ts` 의 `login`)
+- 쿠키는 있는데 값이 틀려 `requireSession` 이 보낸 경우와 로그아웃한 경우에는 `next` 가 없다. 로그인하면 대시보드로 간다.(`src/entities/session/services/session.services.ts`)
 - 관리 화면의 헤더는 `widgets/adminHeader` 에서 관리한다. 메뉴 항목은 `src/config/nav.ts` 의 `ADMIN_NAV_ITEMS` 에 있다.
 - 레이아웃에서 헤더를 렌더링한다. 로그인을 뺀 관리 화면을 `(panel)` 로 묶어, 페이지를 이동해도 헤더는 계속 표시되고 본문만 바뀐다.(`src/app/admin/(panel)/layout.tsx`)
 - 토스트도 그 레이아웃에 하나만 둔다. 저장하고 다른 화면으로 옮긴 뒤에도 문구가 남는다.(`src/app/admin/(panel)/layout.tsx`, `src/shared/ui/toast/ToastProvider.tsx`)
@@ -343,6 +348,8 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 낙서와 댓글을 알림으로 바꾸고 새 알림을 가린다    | `src/features/notificationCenter/model/notificationCenter.utils.ts` |
 | 머리의 종에 새 알림의 수를 적는다                 | `src/features/notificationCenter/ui/NotificationBell.tsx`           |
 | 알림을 최근 것부터 보여 주고 확인한 것으로 적는다 | `src/features/notificationCenter/ui/NotificationCenter.tsx`         |
+| 관리자의 카카오톡으로 메시지를 보낸다             | `src/shared/util/kakaoMemo.ts`                                      |
+| 카카오 토큰을 받아 저장소에 넣는다                | `scripts/connect-kakao.mjs`                                         |
 
 - **알림 1건을 따로 저장하지 않는다.** 낙서와 댓글에서 바로 읽고, 저장하는 것은 마지막으로 확인한 시각 하나다. 낙서와 댓글을 남기는 서버 액션이 알림을 쓰려면 entity 끼리 import 해야 한다.(3절, `src/entities/notification/README.md`)
 - 알림은 3가지다. 새로 남긴 것, 보류된 것, 신고가 쌓여 숨겨진 것이다. 관리자가 단 답글과 지운 댓글은 알림이 아니다.(`model/notificationCenter.types.ts` 의 `NOTIFICATION_KIND`, `getCommentRecentList`)
@@ -352,6 +359,19 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 낙서와 댓글에서 갈래마다 최근 30건을 읽고 목록에 30건을 싣는다. 캐시하지 않는다.(`model/notificationCenter.constants.ts` 의 `NOTIFICATION_LIST_SIZE`)
 - 복합 색인을 쓰지 않는다. 항목 하나(`createdAt` · `reportHiddenAt`)로만 정렬해 읽는다.(`getRecentList` · `getReportHiddenList`)
 - 알림이 가리키는 관리 화면의 주소는 feature 끼리 import 하지 않아 `notificationCenter` 에 다시 적었다. 함께 고친다.(`model/notificationCenter.constants.ts` 의 `NOTIFICATION_TARGET_ROUTE`)
+
+**휴대폰 알림은 카카오톡 나에게 보내기로 보낸다.**(2026-12-29 사용자 결정, `docs/plan/admin/notifications/README.md` 「휴대폰 알림」)
+
+- 메시지는 「나와의 채팅」 에 오고 휴대폰 푸시는 울리지 않는다. 직접 보내 확인했다.(2026-12-29)
+- 보내는 때는 관리 화면의 알림 3가지와 같다. 낙서와 댓글의 `services` 가 저장하거나 신고로 숨긴 뒤에 `notifyAdmin` 을 부른다.(`src/entities/guestbook/services/guestbook.services.ts` 의 `submitGuestbook` · `reportGuestbook`, `src/entities/comment/services/comment.services.ts` 의 `submitComment` · `reportComment`)
+- 방문자에게 응답한 뒤 메시지를 보낸다. 방문자는 카카오의 응답을 기다리지 않는다. 전송에 실패하면 오류만 기록하고 낙서와 댓글 저장은 마친다.(`notifyAdmin` 의 `after`)
+- 메시지에는 제목 · 남긴 사람의 이름 · 글을 싣는다. 200자를 넘으면 뒤를 자른다. 버튼은 알림 화면을 연다.(2026-12-29 사용자 결정, `toAdminMemoText`)
+- 제목은 관리 화면의 알림과 같은 이름을 쓴다. entity 가 feature 를 import 하지 못하므로 이름을 각각 정한다. 이름을 바꾸면 두 곳을 함께 고친다.(`src/entities/guestbook/model/guestbook.constants.ts` 의 `GUESTBOOK_MEMO_TITLE`, `src/entities/comment/model/comment.constants.ts` 의 `COMMENT_MEMO_SOURCE` · `COMMENT_MEMO_KIND`)
+- 환경 변수 `KAKAO_REST_API_KEY` 가 없으면 보내지 않는다. 빌드와 다른 화면은 동작한다. 카카오 콘솔에서 클라이언트 시크릿을 켜 두었으면 `KAKAO_CLIENT_SECRET` 도 넣는다.(`src/shared/util/serverEnv.ts`)
+- **카카오 토큰은 `shared/util` 이 Firestore 에서 직접 읽고 쓴다.** 컬렉션 `kakaoToken` 의 문서 `admin` 1개다. 낙서와 댓글의 entity 가 함께 부르는 코드라 entity 의 `repositories` 에 둘 수 없다.(3절, `src/shared/util/kakaoMemo.ts` 의 `getAccessToken`)
+- 접근 토큰이 끝나기 1분 전부터는 갱신 토큰으로 새로 받아 저장한다. 갱신 토큰은 카카오가 새로 줄 때만 바꾼다.(`isKakaoTokenFresh` · `toNextKakaoToken`)
+- 토큰은 `pnpm kakao-connect` 로 1번 받는다. 관리 화면에 연결하는 화면은 없다. 토큰의 문서가 없으면 보내지 않는다.(2026-12-29 사용자 결정, `scripts/connect-kakao.mjs`)
+- 알림이 약 2개월 동안 1건도 없으면 갱신 토큰이 끝난다. 그때는 `pnpm kakao-connect` 를 다시 실행한다.(`scripts/connect-kakao.mjs`)
 
 ## 금지사항
 
@@ -372,7 +392,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
 - widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
-- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것(카카오톡 · 텔레그램)은 기획만 하고 만들지 않았다.(2026-12-17 사용자 결정) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
+- 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)
 
 ## 확인방법

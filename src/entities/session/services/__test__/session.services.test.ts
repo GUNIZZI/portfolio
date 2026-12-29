@@ -1,5 +1,5 @@
 import type { SessionRepository } from '../../repositories/session.repositories';
-import { createAdminSession, verifyAdminSession } from '../session.services';
+import { createAdminSession, toLoginDestination, verifyAdminSession } from '../session.services';
 
 const repository = vi.hoisted(() => ({
     signIn: vi.fn<SessionRepository['signIn']>(),
@@ -38,6 +38,38 @@ describe('createAdminSession', () => {
 
         await expect(createAdminSession('b@example.com', 'pw')).resolves.toBeNull();
         expect(repository.createSessionCookie).not.toHaveBeenCalled();
+    });
+});
+
+describe('toLoginDestination', () => {
+    it('관리 화면의 주소는 주소에 붙은 값까지 그대로 받는다', () => {
+        expect(toLoginDestination('/admin/notifications')).toBe('/admin/notifications');
+        expect(toLoginDestination('/admin/guestbook?status=hidden')).toBe(
+            '/admin/guestbook?status=hidden',
+        );
+    });
+
+    it('풀어 본 경로로 보낸다', () => {
+        expect(toLoginDestination('/admin/posts/../guestbook?status=held')).toBe(
+            '/admin/guestbook?status=held',
+        );
+    });
+
+    it.each([
+        ['값이 없으면', null],
+        ['여러 개가 오면', ['/admin/posts', '/admin/projects']],
+        ['관리 화면이 아니면', '/blog'],
+        ['바깥 주소면', 'https://example.com/admin/posts'],
+        ['슬래시 2개로 시작하는 바깥 주소면', '//example.com/admin/posts'],
+        ['역슬래시가 있으면', '/admin/\\example.com'],
+        ['/admin 이면', '/admin'],
+        ['풀면 관리 화면 밖이면', '/admin/../blog'],
+        ['풀면 로그인 화면이면', '/admin/./login'],
+        ['풀면 권한을 내주는 라우트면', '/admin/posts/../api/post-images'],
+        ['로그인 화면이면', '/admin/login?next=/admin/posts'],
+        ['권한을 내주는 라우트면', '/admin/api/project-images'],
+    ])('%s 대시보드로 보낸다', (_label, next) => {
+        expect(toLoginDestination(next)).toBe('/admin/dashboard');
     });
 });
 

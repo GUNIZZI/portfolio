@@ -1,6 +1,6 @@
 'use client';
 
-import { type ChangeEvent, useActionState, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, Suspense, useActionState, useEffect, useRef, useState } from 'react';
 
 import { login } from '@/entities/session/actions/session.actions';
 import { LOGIN_STATUS, type LoginStateData } from '@/entities/session/model/session.types';
@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button/button';
 import { Input } from '@/shared/ui/input/input';
 
 import { LOGIN_NOTICE } from '../model/adminAuth.constants';
+import LoginNext from './LoginNext';
 
 const INITIAL_STATE: LoginStateData = { status: LOGIN_STATUS.IDLE };
 
@@ -39,6 +40,9 @@ export default function LoginForm() {
 
     return (
         <form action={formAction} className="flex flex-col gap-2">
+            <Suspense fallback={null}>
+                <LoginNext />
+            </Suspense>
             <Input
                 ref={emailRef}
                 name="email"

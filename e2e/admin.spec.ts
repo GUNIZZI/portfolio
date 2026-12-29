@@ -16,7 +16,10 @@ test('로그인하지 않고 관리 화면에 들어가면 로그인 화면으�
         '/admin/notifications',
     ]) {
         await page.goto(path);
-        await expect(page).toHaveURL(/\/admin\/login$/);
+        // /admin 은 화면이 없어 갈 곳을 붙이지 않는다. 나머지는 들어오려던 주소를 붙인다
+        const expected =
+            path === '/admin' ? '/admin/login' : `/admin/login?next=${encodeURIComponent(path)}`;
+        expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(expected);
         await expect(page.getByRole('heading', { level: 1, name: 'Login' })).toBeVisible();
     }
 });

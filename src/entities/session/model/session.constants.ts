@@ -12,3 +12,9 @@ export const ADMIN_ROUTE = {
     /** 로그인한 뒤의 첫 화면. 대시보드다 */
     HOME: '/admin/dashboard',
 } as const;
+
+/** 로그인 화면의 주소에 붙이는 값의 이름. 로그인한 뒤에 갈 관리 화면의 주소를 담는다 */
+export const LOGIN_NEXT_PARAM = 'next';
+
+/** 권한을 내주는 라우트의 주소. 화면이 아니라 로그인한 뒤에 갈 곳이 되지 못한다 */
+export const ADMIN_API_ROUTE = '/admin/api';
