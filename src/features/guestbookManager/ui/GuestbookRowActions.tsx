@@ -18,6 +18,7 @@ import {
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { Button } from '@/shared/ui/button/button';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 
 import { MANAGER_MESSAGE } from '../model/guestbookManager.constants';
 
@@ -39,6 +40,7 @@ export default function GuestbookRowActions({ row }: OwnProps) {
     function run(change: () => Promise<GuestbookChangeStatus>, savedMessage: string) {
         startTransition(async () => {
             const status = await change();
+            markAdminChanged();
             if (status === GUESTBOOK_CHANGE_STATUS.FAILED) {
                 toast.error(MANAGER_MESSAGE.FAILED);
                 return;

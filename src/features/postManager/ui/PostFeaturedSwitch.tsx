@@ -7,6 +7,7 @@ import { setPostFeaturedAction } from '@/entities/post/actions/post.actions';
 import { POST_SAVE_STATUS, type PostRowData } from '@/entities/post/model/post.types';
 import { Switch } from '@/shared/ui/switch/switch';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 
 import { MANAGER_MESSAGE } from '../model/postManager.constants';
 import { usePostRowChange } from '../model/usePostRowChange';
@@ -29,6 +30,7 @@ export default function PostFeaturedSwitch({ row }: OwnProps) {
         startRowChange(async () => {
             setOptimisticFeatured(checked);
             const status = await setPostFeaturedAction(row.id, checked);
+            markAdminChanged();
             if (status === POST_SAVE_STATUS.SAVED) {
                 toast.success(checked ? MANAGER_MESSAGE.FEATURED : MANAGER_MESSAGE.UNFEATURED);
             } else if (status === POST_SAVE_STATUS.NOT_FOUND) {

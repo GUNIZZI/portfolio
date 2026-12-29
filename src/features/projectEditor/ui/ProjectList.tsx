@@ -23,6 +23,7 @@ import { DataTable } from '@/shared/ui/dataTable/dataTable';
 import Panel from '@/shared/ui/panel/Panel';
 import { Switch } from '@/shared/ui/switch/switch';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { moveItem } from '@/shared/util/list';
 
 import { EDITOR_MESSAGE, PROJECT_ROUTE, toEditHref } from '../model/projectEditor.constants';
@@ -295,6 +296,7 @@ export default function ProjectList({ projects, commentCounts }: OwnProps) {
         setRows(next);
         startTransition(async () => {
             const status = await save();
+            markAdminChanged();
             if (status === PROJECT_SAVE_STATUS.SAVED) {
                 toast.success(message);
                 return;

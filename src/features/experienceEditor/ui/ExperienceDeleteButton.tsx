@@ -10,6 +10,7 @@ import { EXPERIENCE_SAVE_STATUS } from '@/entities/experience/model/experience.t
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { Button } from '@/shared/ui/button/button';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { cn } from '@/shared/util/cn';
 
 import { EDITOR_MESSAGE, EXPERIENCE_ROUTE } from '../model/experienceEditor.constants';
@@ -44,6 +45,7 @@ export default function ExperienceDeleteButton({
     function hndlDelete() {
         startTransition(async () => {
             const status = await deleteExperienceAction(id);
+            markAdminChanged();
             if (status === EXPERIENCE_SAVE_STATUS.FAILED) {
                 toast.error(EDITOR_MESSAGE.DELETE_FAILED);
                 return;

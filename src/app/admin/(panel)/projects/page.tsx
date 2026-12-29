@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 
+import { RefreshOnReturn } from '@/widgets/adminReturn';
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { ProjectError, ProjectList } from '@/features/projectEditor';
 import { COMMENT_TARGET } from '@/entities/comment/model/comment.constants';
@@ -54,15 +55,17 @@ export default function AdminProjectListPage() {
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
-                <main className="mx-auto flex max-w-page flex-col gap-8 px-gutter py-10">
-                    <div>
-                        <h1 className="text-section font-bold text-strong">프로젝트</h1>
-                        <p className="mt-1 text-body text-muted-foreground">
-                            포트폴리오에 싣는 프로젝트를 관리한다
-                        </p>
-                    </div>
-                    <ProjectListContent />
-                </main>
+                <RefreshOnReturn>
+                    <main className="mx-auto flex max-w-page flex-col gap-8 px-gutter py-10">
+                        <div>
+                            <h1 className="text-section font-bold text-strong">프로젝트</h1>
+                            <p className="mt-1 text-body text-muted-foreground">
+                                포트폴리오에 싣는 프로젝트를 관리한다
+                            </p>
+                        </div>
+                        <ProjectListContent />
+                    </main>
+                </RefreshOnReturn>
             </AdminGuard>
         </Suspense>
     );

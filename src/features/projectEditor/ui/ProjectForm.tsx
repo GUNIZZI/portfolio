@@ -28,6 +28,7 @@ import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import TiptapEditor from '@/shared/ui/tiptapEditor/TiptapEditor';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { IMAGE_ACCEPT, type UploadedImage } from '@/shared/util/image';
 import { useImageUpload } from '@/shared/util/useImageUpload';
 
@@ -176,6 +177,7 @@ function ProjectFormBody({ project }: OwnProps) {
             const status = project
                 ? await updateProjectAction(project.id, content)
                 : await createProjectAction(content);
+            markAdminChanged();
 
             if (status === PROJECT_SAVE_STATUS.SAVED) {
                 // 저장한 썸네일은 이제 프로젝트의 것이다. 떠날 때 지우지 않는다

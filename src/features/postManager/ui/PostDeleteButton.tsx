@@ -12,6 +12,7 @@ import { POST_SAVE_STATUS } from '@/entities/post/model/post.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { Button } from '@/shared/ui/button/button';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { cn } from '@/shared/util/cn';
 
 import { MANAGER_MESSAGE, POST_MANAGER_ROUTE } from '../model/postManager.constants';
@@ -49,6 +50,7 @@ export default function PostDeleteButton({
     function hndlDelete() {
         startTransition(async () => {
             const status = await deletePostAction(id);
+            markAdminChanged();
             if (status === POST_SAVE_STATUS.FAILED) {
                 toast.error(MANAGER_MESSAGE.FAILED);
                 return;

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
+import { RefreshOnReturn } from '@/widgets/adminReturn';
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { NotificationCenter } from '@/features/notificationCenter';
 
@@ -10,7 +11,9 @@ export default function AdminNotificationsPage() {
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
-                <NotificationCenter />
+                <RefreshOnReturn>
+                    <NotificationCenter />
+                </RefreshOnReturn>
             </AdminGuard>
         </Suspense>
     );

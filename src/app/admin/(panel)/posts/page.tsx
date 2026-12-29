@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
+import { RefreshOnReturn } from '@/widgets/adminReturn';
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { PostManager } from '@/features/postManager';
 
@@ -10,7 +11,9 @@ export default function AdminPostListPage({ searchParams }: PageProps<'/admin/po
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
-                <PostManager searchParams={searchParams} />
+                <RefreshOnReturn>
+                    <PostManager searchParams={searchParams} />
+                </RefreshOnReturn>
             </AdminGuard>
         </Suspense>
     );

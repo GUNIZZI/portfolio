@@ -25,6 +25,7 @@ import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider'
 import { Button } from '@/shared/ui/button/button';
 import { Textarea } from '@/shared/ui/textarea/textarea';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { HOLD_REASON_LABEL } from '@/shared/util/adminMemo';
 import { cn } from '@/shared/util/cn';
 
@@ -62,6 +63,7 @@ export default function CommentAdminItem({ comment }: OwnProps) {
     ) {
         startTransition(async () => {
             const status = await change();
+            markAdminChanged();
             if (status === COMMENT_CHANGE_STATUS.FAILED) {
                 toast.error(MANAGER_MESSAGE.FAILED);
                 return;

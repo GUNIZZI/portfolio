@@ -23,6 +23,7 @@ import { Separator } from '@/shared/ui/separator/separator';
 import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 
 import { EDITOR_MESSAGE, EXPERIENCE_ROUTE } from '../model/experienceEditor.constants';
 import { ExperienceFormSchema } from '../model/experienceEditor.schemas';
@@ -165,6 +166,7 @@ function ExperienceFormBody({ experience, projects }: OwnProps) {
             const status = experience
                 ? await updateExperienceAction(experience.id, content)
                 : await createExperienceAction(content);
+            markAdminChanged();
 
             if (status === EXPERIENCE_SAVE_STATUS.SAVED) {
                 toast.success(isEdit ? EDITOR_MESSAGE.SAVED : EDITOR_MESSAGE.CREATED);

@@ -25,6 +25,7 @@ import { Switch } from '@/shared/ui/switch/switch';
 import TextField from '@/shared/ui/textField/TextField';
 import TiptapEditor from '@/shared/ui/tiptapEditor/TiptapEditor';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { IMAGE_ACCEPT, type UploadedImage } from '@/shared/util/image';
 import { useImageUpload } from '@/shared/util/useImageUpload';
 
@@ -135,6 +136,7 @@ function PostFormBody({ post }: OwnProps) {
             const status = post
                 ? await updatePostAction(post.id, content)
                 : await createPostAction(content);
+            markAdminChanged();
             if (status === POST_SAVE_STATUS.SAVED) {
                 toast.success(post ? MANAGER_MESSAGE.SAVED : MANAGER_MESSAGE.CREATED);
                 router.push(POST_MANAGER_ROUTE);

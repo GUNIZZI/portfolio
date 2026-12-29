@@ -7,6 +7,7 @@ import { setPostPublishedAction } from '@/entities/post/actions/post.actions';
 import { POST_SAVE_STATUS, type PostRowData } from '@/entities/post/model/post.types';
 import { Switch } from '@/shared/ui/switch/switch';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 
 import { MANAGER_MESSAGE } from '../model/postManager.constants';
 import { usePostRowChange } from '../model/usePostRowChange';
@@ -29,6 +30,7 @@ export default function PostPublishedSwitch({ row }: OwnProps) {
         startRowChange(async () => {
             setOptimisticPublished(checked);
             const status = await setPostPublishedAction(row.id, checked);
+            markAdminChanged();
             if (status === POST_SAVE_STATUS.SAVED) {
                 toast.success(checked ? MANAGER_MESSAGE.PUBLISHED : MANAGER_MESSAGE.HIDDEN);
             } else if (status === POST_SAVE_STATUS.NOT_FOUND) {

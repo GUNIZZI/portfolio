@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -24,25 +24,62 @@ interface OwnProps {
  * 알림의 목록. 한 줄이 그 낙서나 댓글을 처리하는 관리 화면으로 가는 링크다.
  * 화면이 열리면 모두 확인한 것으로 적고 머리의 종을 다시 그린다.(2026-12-17 사용자 결정)
  * 처음 받은 목록을 그대로 쥐고 있어, 다시 그린 뒤에도 이 화면을 떠나기 전까지는 새 알림의 표시가 남는다.
+ * 떠났다가 뒤로 가기로 돌아오면 지금의 목록을 그린다.
  */
 export default function NotificationList({ notifications, hasNew, readAt }: OwnProps) {
     const router = useRouter();
-    const [list] = useState(notifications);
+    /** 처음 받은 목록. 화면을 떠나면 놓는다. 돌아왔을 때는 지금의 목록을 그려 새 알림의 표시가 남지 않는다 */
+    const [firstList, setFirstList] = useState<NotificationData[] | null>(notifications);
+
+    // Next 는 떠난 화면을 없애지 않고 숨긴다. 숨길 때 이 정리 함수가 돈다.(2026-12-29 사용자 확인: 뒤로 가기로 돌아와도 표시가 그대로였다)
+    // 개발 모드는 처음 그릴 때 효과를 한 번 정리했다가 다시 돌린다. 그때는 놓지 않게, 바로 다시 돌면 거둔다
+    const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useLayoutEffect(() => {
+        if (leaveTimerRef.current !== null) {
+            clearTimeout(leaveTimerRef.current);
+            leaveTimerRef.current = null;
+        }
+        return () => {
+            leaveTimerRef.current = setTimeout(() => {
+                setFirstList(null);
+            }, 0);
+        };
+    }, []);
+
+    /** 확인한 것으로 적는 데 성공한 목록의 읽은 시각. 그 목록을 다시 그릴 때 새 알림으로 치지 않는다 */
+    const [checkedReadAt, setCheckedReadAt] = useState<string | null>(null);
+    /** 확인한 것으로 적어 달라고 보낸 목록의 읽은 시각. 같은 목록으로 두 번 보내지 않는다 */
+    const sentReadAtRef = useRef<string | null>(null);
+    const isChecked = checkedReadAt === readAt;
 
     useEffect(() => {
         if (!hasNew) {
             return;
         }
-        let isActive = true;
+        // 이미 적은 목록이다. 머리의 종과 이 목록을 지금 것으로 다시 읽기만 한다.
+        // 적은 뒤 새 목록을 받기 전에 화면을 떠났다가 돌아온 때에도 여기로 온다
+        if (isChecked) {
+            router.refresh();
+            return;
+        }
+        if (sentReadAtRef.current === readAt) {
+            return;
+        }
+        sentReadAtRef.current = readAt;
+        // 화면을 떠난 뒤에 끝나도 적어 둔다. 돌아왔을 때 다시 보내지 않는다
         void markNotificationsCheckedAction(readAt).then((isMarked) => {
-            if (isMarked && isActive) {
-                router.refresh();
+            if (isMarked) {
+                setCheckedReadAt(readAt);
+            } else {
+                sentReadAtRef.current = null;
             }
         });
-        return () => {
-            isActive = false;
-        };
-    }, [hasNew, readAt, router]);
+    }, [hasNew, isChecked, readAt, router]);
+
+    // 떠났다가 돌아온 목록이 이미 확인한 것이면 새 알림의 표시를 그리지 않는다. 서버의 새 목록을 기다리지 않는다
+    const list =
+        firstList ??
+        (isChecked ? notifications.map((item) => ({ ...item, isNew: false })) : notifications);
 
     return (
         <ul className="flex flex-col">

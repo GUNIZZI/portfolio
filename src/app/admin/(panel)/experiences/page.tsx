@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
+import { RefreshOnReturn } from '@/widgets/adminReturn';
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { ExperienceError, ExperienceList } from '@/features/experienceEditor';
 import type { ExperienceRowData } from '@/entities/experience/model/experience.types';
@@ -24,19 +25,21 @@ export default async function AdminExperienceListPage() {
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
-                <main className="mx-auto flex max-w-page flex-col gap-8 px-gutter py-10">
-                    <div>
-                        <h1 className="text-section font-bold text-strong">경력</h1>
-                        <p className="mt-1 text-body text-muted-foreground">
-                            소개 페이지의 경력 타임라인을 관리한다
-                        </p>
-                    </div>
-                    {experiences ? (
-                        <ExperienceList experiences={experiences} />
-                    ) : (
-                        <ExperienceError retryHref="/admin/experiences" />
-                    )}
-                </main>
+                <RefreshOnReturn>
+                    <main className="mx-auto flex max-w-page flex-col gap-8 px-gutter py-10">
+                        <div>
+                            <h1 className="text-section font-bold text-strong">경력</h1>
+                            <p className="mt-1 text-body text-muted-foreground">
+                                소개 페이지의 경력 타임라인을 관리한다
+                            </p>
+                        </div>
+                        {experiences ? (
+                            <ExperienceList experiences={experiences} />
+                        ) : (
+                            <ExperienceError retryHref="/admin/experiences" />
+                        )}
+                    </main>
+                </RefreshOnReturn>
             </AdminGuard>
         </Suspense>
     );

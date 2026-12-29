@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
+import { RefreshOnReturn } from '@/widgets/adminReturn';
 import { AdminGuard, AdminGuardFallback } from '@/features/adminAuth';
 import { GuestbookManager } from '@/features/guestbookManager';
 
@@ -10,7 +11,9 @@ export default function AdminGuestbookPage({ searchParams }: PageProps<'/admin/g
     return (
         <Suspense fallback={<AdminGuardFallback />}>
             <AdminGuard>
-                <GuestbookManager searchParams={searchParams} />
+                <RefreshOnReturn>
+                    <GuestbookManager searchParams={searchParams} />
+                </RefreshOnReturn>
             </AdminGuard>
         </Suspense>
     );

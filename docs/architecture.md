@@ -36,7 +36,7 @@ portfolio/
 └── src/
     ├── _app/         Provider·전역 리스너·서체
     ├── app/          App Router 라우트
-    ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader)
+    ├── widgets/      여러 기능을 조합하거나 모든 페이지에 붙는 UI (header, footer, backdrop, contact, pageTransition, adminHeader, adminReturn)
     ├── features/     기능 단위 (hero, featuredProjects, …)
     ├── entities/     도메인 데이터 (project, experience, session, about, colophon, uses, analytics, guestbook, post, comment, notification)
     ├── shared/       앱 공용 (ui/, util/)
@@ -228,6 +228,11 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 토스트도 그 레이아웃에 하나만 둔다. 저장하고 다른 화면으로 옮긴 뒤에도 문구가 남는다.(`src/app/admin/(panel)/layout.tsx`, `src/shared/ui/toast/ToastProvider.tsx`)
 - 확인 창을 그리는 곳도 그 레이아웃에 하나만 둔다. 화면은 `addConfirmDialog` 를 불러 띄운다.(`src/app/admin/(panel)/layout.tsx`, `src/shared/ui/alertDialog/ConfirmDialogProvider.tsx`)
 - 레이아웃은 화면을 옮길 때 다시 실행되지 않는다. 그래서 레이아웃과 페이지가 각각 `AdminGuard` 를 두고, 강조할 메뉴는 `AdminNav` 가 주소에서 읽는다.(`src/widgets/adminHeader/AdminNav.tsx`)
+- **뒤로 가기로 돌아온 목록 화면은 그사이 관리 화면이 바꾼 것이 있을 때만 다시 읽는다.** Next 는 떠난 화면을 없애지 않고 숨겨 두었다가 그대로 다시 보여 준다. 그래서 다른 화면에서 바꾼 것이 돌아온 목록에 보이지 않았다.(2026-12-29 사용자 결정, `src/widgets/adminReturn/RefreshOnReturn.tsx`, `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`)
+    - 데이터를 바꾸는 서버 액션을 부른 화면은 끝난 뒤에 `markAdminChanged` 를 부른다. 액션을 새로 만들면 함께 넣는다.(`src/shared/util/adminFreshness.ts`)
+    - 목록 페이지는 `RefreshOnReturn` 으로 감싼다. 방명록 · 알림 · 블로그 · 프로젝트 · 경력의 목록이다. 다시 읽는 동안에는 예전 내용 대신 로더를 그린다.(`src/app/admin/(panel)/`)
+    - 입력 폼이 있는 수정 화면은 감싸지 않는다. 다시 읽은 값이 작성 중인 내용을 덮어쓰지 않게 한다.
+    - 방문자가 그사이 새로 남긴 글은 뒤로 가기에서는 보이지 않는다. 메뉴로 들어가거나 새로 고치면 보인다.
 - 쿠키는 `services` 의 `getSession` 이 읽고, `actions` 가 쓰고 지운다.(`src/entities/session/`)
 - 쿠키를 읽는 컴포넌트는 `<Suspense>` 안에 둔다. `cacheComponents` 가 켜져 있어 밖에서 읽으면 빌드가 실패한다.(`next.config.ts`)
 
@@ -398,7 +403,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 홈의 `featuredProjects` 는 작업 카드(`ProjectCard`)도 공개한다. 작업 목록 페이지가 같은 카드를 쓴다.
 - `colophon` 은 페이지의 본문(`Colophon`)과 홈의 제작 과정 섹션(`ColophonTeaser`)을 함께 공개한다. 두 화면이 같은 4단계를 읽는다.(`src/features/colophon/index.ts`)
 - `colophonEditor` 의 `SectionShell` · `useSectionForm` · `ColophonEditorError` 는 `aboutEditor` 의 같은 파일과 하는 일이 같다. 2번째 사용처가 생겼지만 아직 위로 올리지 않았다. 3개다.(원칙 2, `src/features/colophonEditor/` · `src/features/aboutEditor/`)
-- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
+- widget 은 `header` · `footer` · `backdrop` · `contact` · `pageTransition` · `adminHeader` · `adminReturn`, entity 는 `project` · `experience` · `session` · `about` · `colophon` · `uses` · `analytics` · `guestbook` · `post` · `comment` · `notification` 이다.
 - `post` 의 본문 정제(`sanitizePostBody`)는 `project` 의 `sanitizeProjectBody` 와 남기는 태그가 같다. entity 끼리 import 하지 않아 목록을 2곳에 적었다. 함께 고친다.(`src/entities/post/services/post.services.ts` · `src/entities/project/services/project.services.ts`)
 - 관리 기능은 로그인 · 소개 · 경력(2026-11-18)과 프로젝트(2026-11-19), 대시보드 1차(2026-11-20), 제작 과정(2026-11-27), 방명록(2026-12-02), 블로그(2026-12-08), 댓글(2026-12-16), 알림(2026-12-17)까지 구현했다. 알림을 휴대폰으로 받는 것은 카카오톡 나에게 보내기와 텔레그램 봇으로 구현했다.(2026-12-29) 배포한 곳에서 실제 낙서와 댓글로 메시지가 오는지는 확인하지 못했다. 텔레그램은 개발 서버에서 메시지가 오고 휴대폰 푸시가 울리는 것을 확인했다.(2026-12-29 사용자 확인) 대시보드는 방문자 추이의 꺾은선 그래프(2026-11-25)와 지금 접속자(2026-11-24)까지 만들었다. 페이지별 조회수의 가로 막대와 2차 블록 3개가 남았다.(`docs/plan/admin/dashboard/README.md` 검토 필요 사항 10번 · 요구사항 3)
 - `content/projects.ts` 와 `public/images/projects/` 는 저장소로 옮기는 스크립트(`scripts/migrate-projects.mjs`)만 읽는다. 옮긴 뒤 스크립트와 함께 지운다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)

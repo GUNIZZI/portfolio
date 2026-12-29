@@ -12,6 +12,7 @@ import { PROJECT_SAVE_STATUS } from '@/entities/project/model/project.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { Button } from '@/shared/ui/button/button';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { markAdminChanged } from '@/shared/util/adminFreshness';
 import { cn } from '@/shared/util/cn';
 
 import { EDITOR_MESSAGE, PROJECT_ROUTE } from '../model/projectEditor.constants';
@@ -46,6 +47,7 @@ export default function ProjectDeleteButton({
     function hndlDelete() {
         startTransition(async () => {
             const status = await deleteProjectAction(id);
+            markAdminChanged();
             if (status === PROJECT_SAVE_STATUS.FAILED || status === PROJECT_SAVE_STATUS.INVALID) {
                 toast.error(EDITOR_MESSAGE.FAILED);
                 return;
