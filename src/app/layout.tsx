@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     openGraph: { type: 'website', locale: SITE.locale, siteName: SITE.name, url: './' },
     verification: {
         google: 'q0_DbqtN7qi3LZxc1bV-TruEIrZg6mi93VkraDCp0Qs',
-        other: { 'naver-site-verification': 'e2373519a58ae4838150cfd88120c5ce87ea106b' },
+        other: { 'naver-site-verification': '1b714ddb4244d199812f1c6239f6e77df34acc56' },
     },
 };
 
