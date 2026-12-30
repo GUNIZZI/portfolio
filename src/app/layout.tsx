@@ -14,7 +14,12 @@ export const metadata: Metadata = {
     alternates: { canonical: './' },
     openGraph: { type: 'website', locale: SITE.locale, siteName: SITE.name, url: './' },
     verification: {
-        google: 'q0_DbqtN7qi3LZxc1bV-TruEIrZg6mi93VkraDCp0Qs',
+        // 앞은 guni.co.kr 속성의 값이고, 뒤는 예전 주소(guni-portfolio.vercel.app) 속성의 값이다.
+        // 예전 속성의 소유 확인이 풀리면 서치 콘솔의 주소 변경 도구를 쓸 수 없어 함께 둔다
+        google: [
+            'irG2oqNm2sO6nBmHdB3NiVko6iNnqA8h2-9WyapnER8',
+            'q0_DbqtN7qi3LZxc1bV-TruEIrZg6mi93VkraDCp0Qs',
+        ],
         other: { 'naver-site-verification': '1b714ddb4244d199812f1c6239f6e77df34acc56' },
     },
 };
