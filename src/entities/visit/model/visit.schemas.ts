@@ -41,5 +41,10 @@ export const VisitPayloadSchema = z.object({
      * 값이 없거나 틀려도 요청을 버리지 않고 기기 없이 쌓는다
      */
     device: z.enum([VISIT_DEVICE.MOBILE, VISIT_DEVICE.DESKTOP]).optional().catch(undefined),
+    /**
+     * 입력 표시. 사람의 입력을 받은 뒤의 전송에만 `true` 로 싣는다.
+     * 값이 없거나 `true` 가 아니어도 요청을 버리지 않고 표시 없이 쌓는다
+     */
+    hasInput: z.literal(true).optional().catch(undefined),
 });
 export type VisitPayloadType = z.infer<typeof VisitPayloadSchema>;

@@ -10,6 +10,8 @@ import {
     VISIT_LOCATION_HEADER,
     VISIT_REGION_NAME,
     VISIT_REGION_NAME_COUNTRY,
+    VISITOR_FILTER,
+    type VisitorFilter,
 } from '../model/visit.constants';
 import { VisitorIdSchema, VisitPayloadSchema, type VisitPayloadType } from '../model/visit.schemas';
 import type {
@@ -126,6 +128,7 @@ export function toVisitChange(
         payload.visibleMs === undefined
             ? null
             : Math.min(payload.visibleMs, VISIT_LIMIT.VISIBLE_MAX_MS);
+    const hasInput = payload.hasInput === true;
 
     if (state.log) {
         // 남의 방문 ID 로 보낸 값이다. 이미 있는 기록을 바꾸지 못하게 한다
@@ -137,9 +140,10 @@ export function toVisitChange(
             visibleMs === null ||
             (state.log.visibleMs !== null && state.log.visibleMs >= visibleMs)
         ) {
-            return null;
+            // 머문 시간이 바뀌지 않아도 입력 표시는 남긴다
+            return hasInput ? { kind: VISIT_CHANGE_KIND.INPUT } : null;
         }
-        return { kind: VISIT_CHANGE_KIND.DURATION, visibleMs };
+        return { kind: VISIT_CHANGE_KIND.DURATION, visibleMs, hasInput };
     }
 
     if (state.usage.count >= VISIT_LIMIT.LOGS_PER_DAY) {
@@ -154,6 +158,7 @@ export function toVisitChange(
         expireAt: now + VISIT_LIMIT.RETENTION_MS,
         // 기기와 위치는 방문 기록이 아니라 사용자에 적는다. 머문 시간만 바꾸는 요청에서는 적지 않는다
         profile: toVisitorProfile(payload, location),
+        hasInput,
     };
 }
 
@@ -218,7 +223,7 @@ export function toVisitLocationText(location: VisitLocation): string | null {
 }
 
 /**
- * 사용자 1명을 화면의 모양으로 바꾼다. 처음 방문이 24시간 안이면 신규 방문자다.
+ * 사용자 1명을 화면의 모양으로 바꾼다. 처음 방문이 24시간 안이고 입력 표시가 있으면 신규 방문자다.
  * (docs/plan/admin/logs/README.md 「사용자 목록」)
  * @param now - 지금 시각(ms). 신규 방문자를 가린다
  */
@@ -231,7 +236,7 @@ export function toVisitorData(
         id: visitor.id,
         lastSeenText: toUpdatedAtText(visitor.lastSeenAt) ?? '',
         firstSeenText: toUpdatedAtText(visitor.firstSeenAt) ?? '',
-        isNew: isInNewPeriod(visitor.firstSeenAt, now),
+        isNew: visitor.hasInput && isInNewPeriod(visitor.firstSeenAt, now),
         viewCount: summary.viewCount,
         durationText: toVisitDurationText(summary.visibleMs),
         deviceText: visitor.device === null ? null : VISIT_DEVICE_LABEL[visitor.device],
@@ -254,6 +259,14 @@ export function parseVisitPage(value: unknown): number {
     return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
+/**
+ * 주소의 값을 사용자 목록의 탭으로 읽는다. `all` 이 아니면 처음 탭인 입력 있음이다.
+ * (docs/plan/admin/logs/README.md 「사용자 목록」)
+ */
+export function parseVisitorFilter(value: unknown): VisitorFilter {
+    return value === VISITOR_FILTER.ALL ? VISITOR_FILTER.ALL : VISITOR_FILTER.INPUT;
+}
+
 /** 전체 건수로 페이지의 수를 센다. 1건도 없어도 1페이지다 */
 function toTotalPages(totalElements: number): number {
     return Math.max(1, Math.ceil(totalElements / VISIT_LIMIT.PAGE_SIZE));
@@ -265,22 +278,28 @@ function toRetentionStart(now: number): number {
 }
 
 /**
- * 사용자 목록의 한 페이지. 최근 방문이 늦은 사용자부터 20건이다. 캐시하지 않는다.
+ * 사용자 목록의 한 페이지. 고른 탭의 사용자를 최근 방문이 늦은 순으로 20건 낸다. 캐시하지 않는다.
  * 본 화면 수와 머문 시간 합계는 저장해 두지 않고 사용자마다 방문 기록을 세어 읽는다.
  * (docs/plan/admin/logs/README.md 「사용자 목록」 · 「보관」)
  * @param page - 페이지 번호. 1부터 센다
+ * @param filter - 고른 탭
  * @param now - 지금 시각(ms)
- * @throws 사용자나 방문 기록을 읽지 못했을 때. 오늘의 건수를 읽지 못한 것은 던지지 않는다
+ * @throws 사용자나 방문 기록, 고른 탭의 수를 읽지 못했을 때. 오늘의 건수와 고르지 않은 탭의 수를 읽지 못한 것은 던지지 않는다
  */
 export async function getVisitorPage(
     page: number,
+    filter: VisitorFilter,
     now: number = Date.now(),
 ): Promise<VisitorPageData> {
     const since = toRetentionStart(now);
     const size = VISIT_LIMIT.PAGE_SIZE;
-    const [visitors, totalElements, isLimitExceeded] = await Promise.all([
-        visitRepository.getVisitorList(since, (page - 1) * size, size),
-        visitRepository.countVisitorList(since),
+    const otherFilter = filter === VISITOR_FILTER.INPUT ? VISITOR_FILTER.ALL : VISITOR_FILTER.INPUT;
+    const [visitors, totalElements, otherCount, isLimitExceeded] = await Promise.all([
+        visitRepository.getVisitorList(since, filter, (page - 1) * size, size),
+        visitRepository.countVisitorList(since, filter),
+        // 탭마다 사용자의 수를 적는다. 고르지 않은 탭의 수를 읽지 못하면 그 수만 비우고 목록은 그린다.
+        // 입력 있음 탭의 복합 색인을 걸기 전에도 전체 탭은 열려야 한다
+        visitRepository.countVisitorList(since, otherFilter).catch(() => null),
         // 오늘의 건수를 읽지 못하면 안내 없이 목록을 그린다
         visitRepository.getUsage(toDayKey(now)).then(
             (usage) => usage.isExceeded,
@@ -290,6 +309,10 @@ export async function getVisitorPage(
     const summaries = await Promise.all(
         visitors.map((visitor) => visitRepository.getSummary(visitor.id, since)),
     );
+    const counts =
+        filter === VISITOR_FILTER.INPUT
+            ? { [VISITOR_FILTER.INPUT]: totalElements, [VISITOR_FILTER.ALL]: otherCount }
+            : { [VISITOR_FILTER.INPUT]: otherCount, [VISITOR_FILTER.ALL]: totalElements };
     return {
         content: visitors.map((visitor, index) =>
             toVisitorData(visitor, summaries[index] ?? { viewCount: 0, visibleMs: null }, now),
@@ -297,6 +320,7 @@ export async function getVisitorPage(
         totalElements,
         page,
         totalPages: toTotalPages(totalElements),
+        counts,
         isLimitExceeded,
     };
 }

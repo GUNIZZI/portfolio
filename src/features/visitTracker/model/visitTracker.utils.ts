@@ -98,26 +98,36 @@ export function readVisitDevice(): VisitDevice {
  * @param path - 본 화면의 경로
  * @param now - 지금 시각(ms)
  * @param isVisible - 화면이 보이는가. 뒤에 있는 탭에서 열렸으면 거짓이다
+ * @param hasInput - 화면을 열 때의 전송에 입력 표시를 싣는가. 앞 화면에서 입력을 받았으면 참이다
  */
 export function createVisitView(
     source: Pick<VisitView, 'viewId' | 'visitorId' | 'device'>,
     path: string,
     now: number,
     isVisible: boolean,
+    hasInput: boolean,
 ): VisitView {
-    return { ...source, path, clock: createClock(now, isVisible), sentMs: null };
+    return {
+        ...source,
+        path,
+        clock: createClock(now, isVisible),
+        sentMs: null,
+        sentInput: hasInput,
+    };
 }
 
 /**
  * 화면을 열 때 보내는 값. 머문 시간을 넣지 않는다
  * @param view - 방문 기록
+ * @param hasInput - 사람의 입력을 받은 적이 있는가. 참일 때만 입력 표시를 싣는다
  */
-export function toOpenPayload(view: VisitView): VisitPayloadType {
+export function toOpenPayload(view: VisitView, hasInput: boolean): VisitPayloadType {
     return {
         viewId: view.viewId,
         visitorId: view.visitorId,
         path: view.path,
         device: view.device,
+        ...(hasInput ? { hasInput: true } : {}),
     };
 }
 
@@ -126,14 +136,30 @@ export function toOpenPayload(view: VisitView): VisitPayloadType {
  * 방문 기록을 만드는 데 필요한 값도 함께 넣는다. 이 요청이 먼저 닿으면 서버가 이 값으로 방문 기록을 만든다
  * @param view - 방문 기록
  * @param now - 지금 시각(ms)
- * @returns 마지막으로 보낸 합과 같으면 null. 다시 보내지 않는다
+ * @param hasInput - 사람의 입력을 받은 적이 있는가. 참일 때만 입력 표시를 싣는다
+ * @returns 마지막으로 보낸 합과 같으면 null. 다시 보내지 않는다. 입력 표시를 아직 싣지 못했으면 합이 같아도 낸다
  */
-export function toDurationPayload(view: VisitView, now: number): VisitPayloadType | null {
+export function toDurationPayload(
+    view: VisitView,
+    now: number,
+    hasInput: boolean,
+): VisitPayloadType | null {
     const visibleMs = toVisibleMs(view.clock, now);
-    if (visibleMs === view.sentMs) {
+    // 머문 시간이 30분 상한에 닿은 뒤에 처음 입력하면 합이 그대로다. 그때도 표시를 한 번은 보낸다
+    const isInputPending = hasInput && !view.sentInput;
+    if (visibleMs === view.sentMs && !isInputPending) {
         return null;
     }
-    return { ...toOpenPayload(view), visibleMs };
+    return { ...toOpenPayload(view, hasInput), visibleMs };
+}
+
+/**
+ * 자동화 도구가 조종하는 브라우저인지 본다. 브라우저에서만 부른다.
+ * `navigator.webdriver` 만 본다. 이 값을 숨긴 로봇은 걸러지지 않는다.
+ * (docs/plan/admin/logs/README.md 「수집」)
+ */
+export function isAutomatedBrowser(): boolean {
+    return navigator.webdriver;
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { VISIT_CHANGE_KIND, VisitDevice } from './visit.constants';
+import type { VISIT_CHANGE_KIND, VisitDevice, VisitorFilter } from './visit.constants';
 
 /** 요청 헤더에서 읽은 접속자의 위치. 헤더가 없거나 읽지 못한 항목은 null 이다 */
 export interface VisitLocation {
@@ -50,6 +50,8 @@ export interface VisitorResponse {
     region: string | null;
     /** 최근 방문의 도시 이름. 받지 못했으면 null */
     city: string | null;
+    /** 입력 표시가 있는가. 사람의 입력을 받은 적이 없거나 표시를 쌓기 전에 만든 문서면 false */
+    hasInput: boolean;
 }
 
 /** 사용자 1명의 방문 기록을 센 값 */
@@ -95,8 +97,16 @@ export type VisitChange =
           expireAt: number;
           /** 사용자에 적을 기기와 위치. 이 방문이 그 사용자의 가장 늦은 방문일 때만 적는다 */
           profile: VisitorProfile;
+          /** 요청에 입력 표시가 실렸는가. 참이면 사용자에 표시가 없을 때 남긴다 */
+          hasInput: boolean;
       }
-    | { kind: typeof VISIT_CHANGE_KIND.DURATION; visibleMs: number }
+    | {
+          kind: typeof VISIT_CHANGE_KIND.DURATION;
+          visibleMs: number;
+          /** 요청에 입력 표시가 실렸는가. 참이면 사용자에 표시가 없을 때 남긴다 */
+          hasInput: boolean;
+      }
+    | { kind: typeof VISIT_CHANGE_KIND.INPUT }
     | { kind: typeof VISIT_CHANGE_KIND.EXCEEDED };
 
 /** 사용자 목록의 1행. 사용자 상세의 머리도 같은 값을 쓴다 */
@@ -107,7 +117,7 @@ export interface VisitorData {
     lastSeenText: string;
     /** 처음 방문 — `2026.12.01 (09:30)` */
     firstSeenText: string;
-    /** 신규 방문자인가. 처음 방문이 24시간 안이다 */
+    /** 신규 방문자인가. 처음 방문이 24시간 안이고 입력 표시가 있다 */
     isNew: boolean;
     /** 보관 기간 안의 방문 기록 건수 */
     viewCount: number;
@@ -134,11 +144,13 @@ export interface VisitLogData {
 /** 사용자 목록의 한 페이지. `content` 부터 `totalPages` 까지는 DataTable 의 `data` 와 같은 모양이다 */
 export interface VisitorPageData {
     content: VisitorData[];
-    /** 최근 방문이 보관 기간 안인 사용자의 수 */
+    /** 고른 탭에서 최근 방문이 보관 기간 안인 사용자의 수 */
     totalElements: number;
     /** 지금 페이지. 1부터 센다 */
     page: number;
     totalPages: number;
+    /** 탭에 적는 사용자의 수. 최근 방문이 보관 기간 안인 사용자만 센다. 고르지 않은 탭의 수를 읽지 못했으면 null */
+    counts: Record<VisitorFilter, number | null>;
     /** 오늘 하루 상한을 넘어 새 방문 기록을 막은 적이 있는가 */
     isLimitExceeded: boolean;
 }

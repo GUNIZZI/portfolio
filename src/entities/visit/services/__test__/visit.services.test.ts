@@ -1,4 +1,4 @@
-import { VISIT_CHANGE_KIND, VISIT_LIMIT } from '../../model/visit.constants';
+import { VISIT_CHANGE_KIND, VISIT_LIMIT, VISITOR_FILTER } from '../../model/visit.constants';
 import { VisitPayloadSchema, type VisitPayloadType } from '../../model/visit.schemas';
 import type {
     VisitLocation,
@@ -13,6 +13,7 @@ import {
     getVisitorPage,
     isVisitCollected,
     parseVisitBody,
+    parseVisitorFilter,
     parseVisitPage,
     readVisitLocation,
     saveVisit,
@@ -59,6 +60,7 @@ function toVisitor(overrides: Partial<VisitorResponse> = {}): VisitorResponse {
         country: 'KR',
         region: '11',
         city: 'Gangnam-gu',
+        hasInput: true,
         ...overrides,
     };
 }
@@ -178,6 +180,7 @@ describe('방문 기록이 없을 때의 판정', () => {
             enteredAt: NOW,
             expireAt: NOW + 60 * 24 * 60 * 60 * 1000,
             profile: {},
+            hasInput: false,
         });
     });
 
@@ -211,6 +214,18 @@ describe('방문 기록이 없을 때의 판정', () => {
         expect(change?.kind === VISIT_CHANGE_KIND.CREATE ? change.profile : null).toEqual({
             location: { country: 'US', region: null, city: null },
         });
+    });
+
+    it('입력 표시가 실린 요청으로 방문 기록을 만들면 표시를 함께 낸다', () => {
+        expect(
+            toVisitChange(NEW_STATE, { ...PAYLOAD, hasInput: true }, NO_LOCATION, NOW),
+        ).toMatchObject({ kind: VISIT_CHANGE_KIND.CREATE, hasInput: true });
+    });
+
+    it('하루 상한에 막힌 요청은 입력 표시를 내지 않는다', () => {
+        const full: VisitState = { log: null, usage: { count: 3000, isExceeded: true } };
+
+        expect(toVisitChange(full, { ...PAYLOAD, hasInput: true }, NO_LOCATION, NOW)).toBeNull();
     });
 
     it('머문 시간이 먼저 닿으면 그 값으로 방문 기록을 만든다', () => {
@@ -263,6 +278,7 @@ describe('방문 기록이 있을 때의 판정', () => {
         ).toEqual({
             kind: VISIT_CHANGE_KIND.DURATION,
             visibleMs: 0,
+            hasInput: false,
         });
     });
 
@@ -272,6 +288,7 @@ describe('방문 기록이 있을 때의 판정', () => {
         ).toEqual({
             kind: VISIT_CHANGE_KIND.DURATION,
             visibleMs: 9000,
+            hasInput: false,
         });
     });
 
@@ -297,6 +314,7 @@ describe('방문 기록이 있을 때의 판정', () => {
         ).toEqual({
             kind: VISIT_CHANGE_KIND.DURATION,
             visibleMs: max,
+            hasInput: false,
         });
         expect(
             toVisitChange(toLogState(max), { ...PAYLOAD, visibleMs: max * 2 }, NO_LOCATION, NOW),
@@ -325,6 +343,7 @@ describe('방문 기록이 있을 때의 판정', () => {
         expect(toVisitChange(toLogState(3000), payload, SEOUL, NOW)).toEqual({
             kind: VISIT_CHANGE_KIND.DURATION,
             visibleMs: 9000,
+            hasInput: false,
         });
     });
 
@@ -334,7 +353,42 @@ describe('방문 기록이 있을 때의 판정', () => {
         ).toEqual({
             kind: VISIT_CHANGE_KIND.DURATION,
             visibleMs: 5000,
+            hasInput: false,
         });
+    });
+
+    it('입력 표시가 실린 요청은 머문 시간과 함께 표시를 낸다', () => {
+        const payload: VisitPayloadType = { ...PAYLOAD, visibleMs: 9000, hasInput: true };
+
+        expect(toVisitChange(toLogState(3000), payload, NO_LOCATION, NOW)).toEqual({
+            kind: VISIT_CHANGE_KIND.DURATION,
+            visibleMs: 9000,
+            hasInput: true,
+        });
+    });
+
+    it('머문 시간이 바뀌지 않아도 입력 표시가 실렸으면 표시만 남긴다', () => {
+        const input = { kind: VISIT_CHANGE_KIND.INPUT };
+
+        expect(
+            toVisitChange(toLogState(9000), { ...PAYLOAD, hasInput: true }, NO_LOCATION, NOW),
+        ).toEqual(input);
+        expect(
+            toVisitChange(
+                toLogState(9000),
+                { ...PAYLOAD, visibleMs: 3000, hasInput: true },
+                NO_LOCATION,
+                NOW,
+            ),
+        ).toEqual(input);
+    });
+
+    it('남의 방문 ID 로 보낸 입력 표시는 버린다', () => {
+        const state: VisitState = {
+            log: { visitorId: OTHER_VISITOR_ID, path: '/project', visibleMs: null },
+        };
+
+        expect(toVisitChange(state, { ...PAYLOAD, hasInput: true }, NO_LOCATION, NOW)).toBeNull();
     });
 });
 
@@ -365,6 +419,18 @@ describe('쌓기', () => {
                 location: { country: 'KR', region: '11', city: 'Gangnam-gu' },
             },
         });
+    });
+
+    it('입력 표시의 값이 틀려도 방문 기록은 쌓는다. 표시 없이 쌓는다', async () => {
+        await saveVisit({ ...PAYLOAD, hasInput: 'yes' }, false, NO_LOCATION, NOW);
+
+        expect(repository.updateVisit).toHaveBeenCalledTimes(1);
+        expect(VisitPayloadSchema.parse({ ...PAYLOAD, hasInput: 'yes' })).not.toHaveProperty(
+            'hasInput',
+            true,
+        );
+        expect(VisitPayloadSchema.parse({ ...PAYLOAD, hasInput: false }).hasInput).toBeUndefined();
+        expect(VisitPayloadSchema.parse({ ...PAYLOAD, hasInput: true }).hasInput).toBe(true);
     });
 
     it('기기의 값이 틀려도 방문 기록은 쌓는다', async () => {
@@ -575,12 +641,23 @@ describe('페이지 번호 읽기', () => {
     });
 });
 
+describe('탭 읽기', () => {
+    it('all 만 전체 탭이고 그 밖의 값은 입력 있음 탭이다', () => {
+        expect(parseVisitorFilter('all')).toBe(VISITOR_FILTER.ALL);
+        expect(parseVisitorFilter('input')).toBe(VISITOR_FILTER.INPUT);
+        expect(parseVisitorFilter('ALL')).toBe(VISITOR_FILTER.INPUT);
+        expect(parseVisitorFilter(undefined)).toBe(VISITOR_FILTER.INPUT);
+        expect(parseVisitorFilter(['all'])).toBe(VISITOR_FILTER.INPUT);
+    });
+});
+
 describe('사용자 목록', () => {
     it('60일 하한으로 읽고 화면에 적을 문구로 바꾼다', async () => {
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
-        expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, 0, 20);
-        expect(repository.countVisitorList).toHaveBeenCalledWith(SINCE);
+        expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, VISITOR_FILTER.INPUT, 0, 20);
+        expect(repository.countVisitorList).toHaveBeenCalledWith(SINCE, VISITOR_FILTER.INPUT);
+        expect(repository.countVisitorList).toHaveBeenCalledWith(SINCE, VISITOR_FILTER.ALL);
         expect(repository.getSummary).toHaveBeenCalledWith(VISITOR_ID, SINCE);
         expect(page).toEqual({
             content: [
@@ -598,16 +675,77 @@ describe('사용자 목록', () => {
             totalElements: 1,
             page: 1,
             totalPages: 1,
+            counts: { input: 1, all: 1 },
             isLimitExceeded: false,
         });
+    });
+
+    it('전체 탭은 모든 사용자를 읽고 그 탭의 수로 페이지를 센다', async () => {
+        repository.countVisitorList.mockImplementation((_since, filter) =>
+            Promise.resolve(filter === VISITOR_FILTER.ALL ? 41 : 3),
+        );
+
+        const page = await getVisitorPage(1, VISITOR_FILTER.ALL, NOW);
+
+        expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, VISITOR_FILTER.ALL, 0, 20);
+        expect(page).toMatchObject({
+            totalElements: 41,
+            totalPages: 3,
+            counts: { input: 3, all: 41 },
+        });
+    });
+
+    it('입력 있음 탭은 입력 표시가 있는 사용자의 수로 페이지를 센다', async () => {
+        repository.countVisitorList.mockImplementation((_since, filter) =>
+            Promise.resolve(filter === VISITOR_FILTER.ALL ? 41 : 3),
+        );
+
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
+
+        expect(page).toMatchObject({ totalElements: 3, totalPages: 1 });
+    });
+
+    it('고르지 않은 탭의 수를 읽지 못하면 그 수만 비우고 목록을 낸다. 색인을 걸기 전의 전체 탭이다', async () => {
+        repository.countVisitorList.mockImplementation((_since, filter) =>
+            filter === VISITOR_FILTER.ALL
+                ? Promise.resolve(41)
+                : Promise.reject(new Error('index required')),
+        );
+
+        const page = await getVisitorPage(1, VISITOR_FILTER.ALL, NOW);
+
+        expect(page).toMatchObject({ totalElements: 41, counts: { input: null, all: 41 } });
+        expect(page.content).toHaveLength(1);
+    });
+
+    it('고른 탭의 수를 읽지 못하면 던진다', async () => {
+        repository.countVisitorList.mockImplementation((_since, filter) =>
+            filter === VISITOR_FILTER.ALL
+                ? Promise.resolve(41)
+                : Promise.reject(new Error('index required')),
+        );
+
+        await expect(getVisitorPage(1, VISITOR_FILTER.INPUT, NOW)).rejects.toThrow(
+            'index required',
+        );
+    });
+
+    it('입력 표시가 없는 사용자는 처음 방문이 24시간 안이어도 신규 방문자가 아니다', async () => {
+        repository.getVisitorList.mockResolvedValue([
+            toVisitor({ firstSeenAt: '2026-12-28T01:12:00.001Z', hasInput: false }),
+        ]);
+
+        const page = await getVisitorPage(1, VISITOR_FILTER.ALL, NOW);
+
+        expect(page.content[0]?.isNew).toBe(false);
     });
 
     it('2페이지는 20건을 건너뛰고 읽는다', async () => {
         repository.countVisitorList.mockResolvedValue(41);
 
-        const page = await getVisitorPage(2, NOW);
+        const page = await getVisitorPage(2, VISITOR_FILTER.INPUT, NOW);
 
-        expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, 20, 20);
+        expect(repository.getVisitorList).toHaveBeenCalledWith(SINCE, VISITOR_FILTER.INPUT, 20, 20);
         expect(page.page).toBe(2);
         expect(page.totalPages).toBe(3);
     });
@@ -619,7 +757,7 @@ describe('사용자 목록', () => {
             toVisitor({ id: 'no-first-seen', firstSeenAt: null }),
         ]);
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page.content.map((visitor) => visitor.isNew)).toEqual([true, false, false]);
     });
@@ -627,7 +765,7 @@ describe('사용자 목록', () => {
     it('받은 머문 시간이 하나도 없는 사용자의 합계는 null 이다', async () => {
         repository.getSummary.mockResolvedValue({ viewCount: 2, visibleMs: null });
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page.content[0]).toMatchObject({ viewCount: 2, durationText: null });
     });
@@ -637,7 +775,7 @@ describe('사용자 목록', () => {
             toVisitor({ device: null, country: null, region: null, city: null }),
         ]);
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page.content[0]).toMatchObject({ deviceText: null, locationText: null });
     });
@@ -645,7 +783,7 @@ describe('사용자 목록', () => {
     it('데스크톱은 「데스크톱」 으로 적는다', async () => {
         repository.getVisitorList.mockResolvedValue([toVisitor({ device: 'desktop' })]);
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page.content[0]?.deviceText).toBe('데스크톱');
     });
@@ -654,7 +792,7 @@ describe('사용자 목록', () => {
         repository.getVisitorList.mockResolvedValue([]);
         repository.countVisitorList.mockResolvedValue(0);
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page).toMatchObject({ content: [], totalElements: 0, totalPages: 1 });
         expect(repository.getSummary).not.toHaveBeenCalled();
@@ -663,7 +801,7 @@ describe('사용자 목록', () => {
     it('오늘 하루 상한을 넘었으면 알린다. 한국 날짜의 문서를 읽는다', async () => {
         repository.getUsage.mockResolvedValue({ count: 3000, isExceeded: true });
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(repository.getUsage).toHaveBeenCalledWith('2026-12-29');
         expect(page.isLimitExceeded).toBe(true);
@@ -672,13 +810,13 @@ describe('사용자 목록', () => {
     it('3,000건을 채우기만 한 날에는 알리지 않는다', async () => {
         repository.getUsage.mockResolvedValue({ count: 3000, isExceeded: false });
 
-        expect((await getVisitorPage(1, NOW)).isLimitExceeded).toBe(false);
+        expect((await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW)).isLimitExceeded).toBe(false);
     });
 
     it('오늘의 건수를 읽지 못하면 안내 없이 목록을 낸다', async () => {
         repository.getUsage.mockRejectedValue(new Error('unavailable'));
 
-        const page = await getVisitorPage(1, NOW);
+        const page = await getVisitorPage(1, VISITOR_FILTER.INPUT, NOW);
 
         expect(page.isLimitExceeded).toBe(false);
         expect(page.content).toHaveLength(1);
@@ -687,7 +825,7 @@ describe('사용자 목록', () => {
     it('사용자를 읽지 못하면 던진다', async () => {
         repository.getVisitorList.mockRejectedValue(new Error('unavailable'));
 
-        await expect(getVisitorPage(1, NOW)).rejects.toThrow('unavailable');
+        await expect(getVisitorPage(1, VISITOR_FILTER.INPUT, NOW)).rejects.toThrow('unavailable');
     });
 });
 

@@ -11,6 +11,8 @@ import {
     VISIT_USAGE_COLLECTION,
     type VisitDevice,
     VISITOR_COLLECTION,
+    VISITOR_FILTER,
+    type VisitorFilter,
 } from '../model/visit.constants';
 import type {
     VisitChange,
@@ -26,17 +28,24 @@ export interface VisitRepository {
     /**
      * 최근 방문이 늦은 사용자부터 읽는다
      * @param since - 최근 방문이 이 시각(ms)보다 이른 사용자는 읽지 않는다
+     * @param filter - 고른 탭. 입력 표시가 있는 사용자만 읽을지 정한다
      * @param offset - 건너뛸 수
      * @param limit - 읽을 수
      * @see {@link VisitorResponse}
      */
-    getVisitorList(since: number, offset: number, limit: number): Promise<VisitorResponse[]>;
+    getVisitorList(
+        since: number,
+        filter: VisitorFilter,
+        offset: number,
+        limit: number,
+    ): Promise<VisitorResponse[]>;
 
     /**
      * 사용자의 수를 센다
      * @param since - 최근 방문이 이 시각(ms)보다 이른 사용자는 세지 않는다
+     * @param filter - 셀 탭. 입력 표시가 있는 사용자만 셀지 정한다
      */
-    countVisitorList(since: number): Promise<number>;
+    countVisitorList(since: number, filter: VisitorFilter): Promise<number>;
 
     /**
      * 사용자 1명을 읽는다
@@ -130,6 +139,7 @@ function toVisitorResponse(id: string, data: FirebaseFirestore.DocumentData): Vi
         country: toFilledString(data['country']),
         region: toFilledString(data['region']),
         city: toFilledString(data['city']),
+        hasInput: data['hasInput'] === true,
     };
 }
 
@@ -159,10 +169,19 @@ function toProfileFields(profile: VisitorProfile, isUpdate: boolean): Record<str
     return fields;
 }
 
-function getVisitorQuery(since: number) {
-    return getFirestoreDb()
-        .collection(VISITOR_COLLECTION)
-        .where('lastSeenAt', '>=', Timestamp.fromMillis(since));
+/**
+ * 최근 방문이 보관 기간 안인 사용자를 최근 방문이 늦은 순으로 읽는 조회. 목록과 건수가 같은 조건을 쓴다.
+ * 전체 탭은 항목 하나로 걸러 정렬해 복합 색인이 필요 없다.
+ * 입력 있음 탭은 hasInput 까지 걸러 복합 색인(hasInput 오름차순 · lastSeenAt 내림차순)이 있어야 한다.
+ * 건수를 세는 조회에도 같은 정렬을 두어 색인 하나를 함께 쓴다
+ */
+function getVisitorQuery(since: number, filter: VisitorFilter) {
+    const collection = getFirestoreDb().collection(VISITOR_COLLECTION);
+    const base =
+        filter === VISITOR_FILTER.INPUT ? collection.where('hasInput', '==', true) : collection;
+    return base
+        .where('lastSeenAt', '>=', Timestamp.fromMillis(since))
+        .orderBy('lastSeenAt', 'desc');
 }
 
 /** 사용자 1명의 보관 기간 안 방문 기록. 목록과 두 집계 조회가 같은 조건을 쓴다 */
@@ -174,18 +193,13 @@ function getLogQuery(visitorId: string, since: number) {
 }
 
 export const visitRepository: VisitRepository = {
-    async getVisitorList(since, offset, limit) {
-        // 항목 하나로 걸러 정렬해 복합 색인이 필요 없다
-        const snapshot = await getVisitorQuery(since)
-            .orderBy('lastSeenAt', 'desc')
-            .offset(offset)
-            .limit(limit)
-            .get();
+    async getVisitorList(since, filter, offset, limit) {
+        const snapshot = await getVisitorQuery(since, filter).offset(offset).limit(limit).get();
         return snapshot.docs.map((doc) => toVisitorResponse(doc.id, doc.data()));
     },
 
-    async countVisitorList(since) {
-        const snapshot = await getVisitorQuery(since).count().get();
+    async countVisitorList(since, filter) {
+        const snapshot = await getVisitorQuery(since, filter).count().get();
         return snapshot.data().count;
     },
 
@@ -243,7 +257,7 @@ export const visitRepository: VisitRepository = {
             const log = await transaction.get(logDoc);
             const logData = log.data();
             if (logData) {
-                // 머문 시간을 바꾸는 요청은 방문 기록 1개만 읽고 쓴다. 그날의 건수와 사용자는 건드리지 않는다
+                // 머문 시간을 바꾸는 요청은 방문 기록 1개만 읽고 쓴다. 그날의 건수는 건드리지 않는다
                 const change = decide({
                     log: {
                         visitorId: toString(logData['visitorId']),
@@ -251,11 +265,20 @@ export const visitRepository: VisitRepository = {
                         visibleMs: toNumber(logData['visibleMs']),
                     },
                 });
-                if (change?.kind !== VISIT_CHANGE_KIND.DURATION) {
-                    return false;
+                const isDuration = change?.kind === VISIT_CHANGE_KIND.DURATION;
+                const hasInput =
+                    change?.kind === VISIT_CHANGE_KIND.INPUT || (isDuration && change.hasInput);
+                // 입력 표시가 실린 요청에서만 사용자를 읽는다. 트랜잭션은 쓰기 전에 모두 읽어야 한다
+                const visitor = hasInput ? await transaction.get(visitorDoc) : null;
+                // 표시는 한 번만 적는다. 사용자의 문서가 없으면 만들지 않는다
+                const isMarking = visitor?.exists === true && visitor.get('hasInput') !== true;
+                if (isDuration) {
+                    transaction.update(logDoc, { visibleMs: change.visibleMs });
                 }
-                transaction.update(logDoc, { visibleMs: change.visibleMs });
-                return true;
+                if (isMarking) {
+                    transaction.update(visitorDoc, { hasInput: true });
+                }
+                return isDuration || isMarking;
             }
 
             // 트랜잭션은 쓰기 전에 모두 읽어야 한다. 사용자가 있는지도 여기서 읽는다
@@ -287,8 +310,11 @@ export const visitRepository: VisitRepository = {
                     savedFirst instanceof Timestamp && change.enteredAt < savedFirst.toMillis();
                 const isLater =
                     !(savedLast instanceof Timestamp) || change.enteredAt > savedLast.toMillis();
+                // 입력 표시는 방문의 순서와 상관없이 남긴다. 이미 있으면 다시 적지 않는다
+                const isMarking = change.hasInput && visitor.get('hasInput') !== true;
                 const next = {
                     ...(isEarlier ? { firstSeenAt: enteredAt } : {}),
+                    ...(isMarking ? { hasInput: true } : {}),
                     // 기기와 위치는 최근 방문의 것이다. 받지 못한 것은 저장된 값이 남는다
                     ...(isLater
                         ? {
@@ -298,7 +324,7 @@ export const visitRepository: VisitRepository = {
                           }
                         : {}),
                 };
-                if (isEarlier || isLater) {
+                if (isEarlier || isLater || isMarking) {
                     transaction.update(visitorDoc, next);
                 }
             } else {
@@ -307,6 +333,8 @@ export const visitRepository: VisitRepository = {
                     lastSeenAt: enteredAt,
                     expireAt,
                     ...toProfileFields(change.profile, false),
+                    // 입력을 받기 전에는 항목을 두지 않는다
+                    ...(change.hasInput ? { hasInput: true } : {}),
                 });
             }
             transaction.set(

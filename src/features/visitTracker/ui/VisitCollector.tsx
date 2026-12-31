@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
+import { INPUT_EVENTS } from '../model/visitTracker.constants';
 import type { VisitView } from '../model/visitTracker.types';
 import {
     createId,
     createVisitView,
     hasAdminMark,
+    isAutomatedBrowser,
     isVisitPath,
     pauseClock,
     readVisitDevice,
@@ -25,9 +27,14 @@ function isPageVisible(): boolean {
 
 /**
  * 지금 화면의 방문 기록을 만들어 서버로 보낸다
+ * @param hasInput - 사람의 입력을 받은 적이 있는가. 경로가 바뀐 뒤에 여는 화면에서는 참일 수 있다
  * @returns 쌓지 않는 브라우저나 경로면 null
  */
-function openVisit(): VisitView | null {
+function openVisit(hasInput: boolean): VisitView | null {
+    // 자동화 브라우저의 방문은 보내지 않는다. 익명 ID 도 만들지 않는다
+    if (isAutomatedBrowser()) {
+        return null;
+    }
     // 쿼리와 해시는 보내지 않는다
     const path = window.location.pathname;
     if (!isVisitPath(path)) {
@@ -43,8 +50,9 @@ function openVisit(): VisitView | null {
         path,
         performance.now(),
         isPageVisible(),
+        hasInput,
     );
-    sendVisit(toOpenPayload(view));
+    sendVisit(toOpenPayload(view, hasInput));
     return view;
 }
 
@@ -53,13 +61,42 @@ function openVisit(): VisitView | null {
  * 화면을 열 때 방문 기록 1건을 보내고, 숨겨질 때마다 그때까지 보인 시간의 합을 보낸다.
  * 레이아웃에 있어 페이지를 옮겨도 남는다. 경로가 바뀌면 앞 화면의 합을 보내고 새 방문 기록을 보낸다.
  * 쿼리나 해시만 바뀌면 경로가 그대로라 이어서 센다.
- * (docs/plan/admin/logs/README.md 「전송」 · 「머문 시간」, userflow.md 2 · 3절)
+ * 사람의 입력을 한 번이라도 받으면 그 뒤의 모든 전송에 입력 표시를 싣는다. 입력을 받은 때에 따로 보내지 않는다.
+ * (docs/plan/admin/logs/README.md 「전송」 · 「머문 시간」 · 「입력 표시」, userflow.md 2 · 3절)
  */
 export default function VisitCollector() {
     const pathname = usePathname();
+    // 사람의 입력을 받은 적이 있는가. 경로가 바뀌어도 남는다. 화면을 그리는 데 쓰지 않아 ref 에 둔다
+    const hasInputRef = useRef(false);
 
     useEffect(() => {
-        let view = openVisit();
+        if (hasInputRef.current) {
+            return;
+        }
+        function removeListeners() {
+            for (const type of INPUT_EVENTS) {
+                window.removeEventListener(type, hndlInput, { capture: true });
+            }
+        }
+        function hndlInput(event: Event) {
+            // 스크립트가 만든 이벤트는 세지 않는다
+            if (!event.isTrusted) {
+                return;
+            }
+            hasInputRef.current = true;
+            // 한 번 받으면 더 듣지 않는다
+            removeListeners();
+        }
+        for (const type of INPUT_EVENTS) {
+            // 화면의 스크롤을 막지 않게 passive 로 건다.
+            // 하위 요소가 전파를 멈춰도 받게 캡처 단계에서 듣는다
+            window.addEventListener(type, hndlInput, { passive: true, capture: true });
+        }
+        return removeListeners;
+    }, []);
+
+    useEffect(() => {
+        let view = openVisit(hasInputRef.current);
 
         /** 세기를 멈추고 그때까지의 합을 보낸다. 마지막으로 보낸 합과 같으면 보내지 않는다 */
         function sendDuration() {
@@ -73,10 +110,14 @@ export default function VisitCollector() {
             }
             const now = performance.now();
             view = { ...view, clock: pauseClock(view.clock, now) };
-            const payload = toDurationPayload(view, now);
+            const payload = toDurationPayload(view, now, hasInputRef.current);
             if (payload?.visibleMs !== undefined) {
                 sendVisit(payload);
-                view = { ...view, sentMs: payload.visibleMs };
+                view = {
+                    ...view,
+                    sentMs: payload.visibleMs,
+                    sentInput: view.sentInput || payload.hasInput === true,
+                };
             }
         }
 
@@ -94,7 +135,7 @@ export default function VisitCollector() {
             // 뒤로 가기로 브라우저가 간직해 둔 화면을 그대로 다시 보여 줬다. 새 방문으로 센다.
             // 앞 방문의 합은 화면이 숨겨질 때 이미 보냈다
             if (event.persisted) {
-                view = openVisit();
+                view = openVisit(hasInputRef.current);
             }
         }
 

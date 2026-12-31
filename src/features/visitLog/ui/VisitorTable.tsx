@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import type { ColumnDef } from '@tanstack/react-table';
 
-import { VISIT_LIMIT } from '@/entities/visit/model/visit.constants';
+import { VISIT_LIMIT, type VisitorFilter } from '@/entities/visit/model/visit.constants';
 import type { VisitorData, VisitorPageData } from '@/entities/visit/model/visit.types';
 import { DataTable } from '@/shared/ui/dataTable/dataTable';
 import NewBadge from '@/shared/ui/newBadge/NewBadge';
@@ -27,7 +27,7 @@ const COLUMNS: ColumnDef<VisitorData>[] = [
         header: '익명 ID',
         meta: { className: 'px-4 tabular-nums' },
         // 행을 눌러도 상세로 가지만, 키보드로 갈 수 있게 링크를 남긴다
-        // 처음 방문이 24시간 안인 사용자는 익명 ID 옆에 N 을 붙인다.(2026-12-29 사용자 결정)
+        // 처음 방문이 24시간 안이고 입력 표시가 있는 사용자는 익명 ID 옆에 N 을 붙인다.(2026-12-29 · 2026-12-31 사용자 결정)
         cell: ({ row }) => {
             const shortId = toShortId(row.original.id);
             return (
@@ -93,13 +93,15 @@ const COLUMNS: ColumnDef<VisitorData>[] = [
 interface OwnProps {
     /** 이 페이지의 사용자와 건수. 서버가 읽어 넘긴다 */
     data: VisitorPageData;
+    /** 지금 고른 탭. 페이지를 옮겨도 남긴다 */
+    filter: VisitorFilter;
 }
 
 /**
- * 사용자 목록의 표(S-01). 익명 ID 1개가 1행이고, 최근 방문이 늦은 사용자부터 20건씩 보여 준다.
+ * 사용자 목록의 표(S-01). 익명 ID 1개가 1행이고, 고른 탭의 사용자를 최근 방문이 늦은 순으로 20건씩 보여 준다.
  * 행을 누르면 사용자 상세로 간다. 페이지는 주소에 남긴다.
  */
-export default function VisitorTable({ data }: OwnProps) {
+export default function VisitorTable({ data, filter }: OwnProps) {
     const router = useRouter();
 
     return (
@@ -110,7 +112,7 @@ export default function VisitorTable({ data }: OwnProps) {
                 opts={{ pageSize: VISIT_LIMIT.PAGE_SIZE, pagingLen: PAGING_LENGTH }}
                 page={toPagerPage(data.page, data.totalPages)}
                 hndlPage={(page) => {
-                    router.push(toListHref(page));
+                    router.push(toListHref(filter, page));
                 }}
                 hndlRowClick={(visitor) => {
                     router.push(toDetailHref(visitor.id));

@@ -87,6 +87,18 @@ export const VISIT_REGION_NAME: Readonly<Record<string, string>> = {
     '50': '세종',
 };
 
+/**
+ * 사용자 목록의 탭. 주소의 `show` 에 적는 값이다.(docs/plan/admin/logs/README.md 「사용자 목록」)
+ * 관리 화면의 클라이언트 컴포넌트도 읽는다
+ */
+export const VISITOR_FILTER = {
+    /** 입력 표시가 있는 사용자. 처음 탭이다 */
+    INPUT: 'input',
+    /** 입력 표시가 있든 없든 모든 사용자 */
+    ALL: 'all',
+} as const;
+export type VisitorFilter = (typeof VISITOR_FILTER)[keyof typeof VISITOR_FILTER];
+
 /** 쌓지 않는 경로. 이 경로와 그 아래의 경로를 버린다.(docs/plan/admin/logs/README.md 「전송」) */
 export const VISIT_EXCLUDED_PATHS = ['/admin', '/api', '/plan'] as const;
 
@@ -96,6 +108,8 @@ export const VISIT_CHANGE_KIND = {
     CREATE: 'CREATE',
     /** 이미 있는 방문 기록의 머문 시간을 바꾼다 */
     DURATION: 'DURATION',
+    /** 머문 시간은 그대로 두고 사용자에 입력 표시만 남긴다 */
+    INPUT: 'INPUT',
     /** 그날의 문서에 하루 상한을 넘었다고 적는다 */
     EXCEEDED: 'EXCEEDED',
 } as const;

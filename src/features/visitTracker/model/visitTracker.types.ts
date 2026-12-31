@@ -22,4 +22,6 @@ export interface VisitView {
     clock: VisibleClock;
     /** 마지막으로 보낸 머문 시간(ms). 아직 보내지 않았으면 null */
     sentMs: number | null;
+    /** 이 방문의 전송에 입력 표시를 실은 적이 있는가. 머문 시간이 그대로여도 표시를 한 번은 보내려고 둔다 */
+    sentInput: boolean;
 }

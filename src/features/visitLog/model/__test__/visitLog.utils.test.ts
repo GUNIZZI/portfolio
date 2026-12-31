@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { VISITOR_FILTER } from '@/entities/visit/model/visit.constants';
 import type { VisitLogData } from '@/entities/visit/model/visit.types';
 
 import { toDetailHref, toListHref } from '../visitLog.constants';
@@ -82,9 +83,14 @@ describe('toPagerPage', () => {
 });
 
 describe('주소', () => {
-    it('1페이지는 주소에 적지 않는다', () => {
+    it('입력 있음 탭과 1페이지는 주소에 적지 않는다', () => {
         expect(toListHref()).toBe('/admin/logs');
-        expect(toListHref(2)).toBe('/admin/logs?page=2');
+        expect(toListHref(VISITOR_FILTER.INPUT, 2)).toBe('/admin/logs?page=2');
+    });
+
+    it('전체 탭은 주소에 적는다. 페이지와 함께 적는다', () => {
+        expect(toListHref(VISITOR_FILTER.ALL)).toBe('/admin/logs?show=all');
+        expect(toListHref(VISITOR_FILTER.ALL, 3)).toBe('/admin/logs?show=all&page=3');
     });
 
     it('상세의 주소에 익명 ID 와 페이지를 적는다', () => {
