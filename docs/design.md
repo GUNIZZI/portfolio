@@ -89,12 +89,19 @@
 | Caveat           | `font-hand`     | Hey, 말풍선, 손글씨 메모                                                  | SIL Open Font License 1.1 |
 | Noto Sans KR     | `font-sans`     | 그 밖 전부                                                                | SIL Open Font License 1.1 |
 | East Sea Dokdo   | `font-graffiti` | 방명록의 낙서 벽에 적는 글. 한글을 그리고, 영문과 숫자는 Caveat 가 그린다 | SIL Open Font License 1.1 |
+| Noto Sans JP     | `font-sans`     | 일본어 화면의 본문                                                        | SIL Open Font License 1.1 |
+| Noto Sans SC     | `font-sans`     | 중국어 화면의 본문                                                        | SIL Open Font License 1.1 |
 
 라이선스는 `google/fonts` 저장소의 폰트마다의 `METADATA.pb` 와 라이선스 파일에서 확인했다.(2026-11-26, `apache/permanentmarker` · `ofl/caveat` · `ofl/notosanskr`)
 East Sea Dokdo 는 2026-12-02 에 같은 방법으로 확인했다.(`ofl/eastseadokdo`)
+Noto Sans JP 와 Noto Sans SC 는 2027-01-01 에 같은 방법으로 확인했다.(`ofl/notosansjp` · `ofl/notosanssc`)
 East Sea Dokdo 는 원본에 없다. 방명록의 그라피티 시안 4종을 비교해 붓글씨로 골랐다.(2026-12-01 사용자 결정, `docs/plan/guestbook/README.md` 요구사항 12)
 획이 가늘어 크게 적는다. 크기는 `text-graffiti-sm` · `text-graffiti-md` · `text-graffiti-lg` 3단계다. 값은 28~38px · 36~54px · 46~76px 이다. 시안의 값(34~100px)은 벽에서 너무 커 4분의 3쯤으로 줄였다.(2026-12-04 사용자 결정)
 한글 글꼴이라 미리 받지 않는다. 낙서를 그리는 페이지에서 필요한 글자 묶음만 받는다.(`src/_app/fonts.ts` 의 `preload: false`)
+
+**본문 서체의 순서는 화면의 언어마다 다르다.**(2027-01-01 사용자 결정) 한자는 세 서체에 모두 있고 모양이 언어마다 달라, 그 언어의 서체를 맨 앞에 둔다. 한국어 화면은 Noto Sans KR, 일본어 화면은 Noto Sans JP, 중국어 화면은 Noto Sans SC 가 먼저다. 앞의 서체에 없는 글자는 뒤의 서체가 그린다.(`src/style/tokens/typography.css` 의 `--font-sans-stack`)
+Noto Sans JP 와 Noto Sans SC 는 미리 받지 않는다. 글자 묶음이 잘게 나뉘어 있어, 그 글자가 화면에 있을 때만 서체 파일을 받는다. 서체를 정의하는 CSS 는 모든 언어의 화면이 함께 받는다.(`src/_app/fonts.ts` 의 `preload: false`)
+손글씨 서체(`font-marker` · `font-hand` · `font-graffiti`)에는 일본어 · 중국어 글자가 없다. 그 글자는 기기의 기본 서체로 그려진다.
 
 원본 파일에는 Noto Sans KR 이 들어 있지 않아 macOS 에서는 시스템 폰트로 보인다.
 구현은 원본이 지정한 Noto Sans KR 을 실제로 불러온다. 한글 굵기가 원본 화면과 조금 다른 이유다.
@@ -117,7 +124,7 @@ East Sea Dokdo 는 원본에 없다. 방명록의 그라피티 시안 4종을 �
 ```
 
 - 페이지 폭은 `max-w-page`(1240px), 좌우 여백은 `px-gutter`(16–40px)다.
-- **화면 전체의 폭은 320px 아래로 줄이지 않는다.** `body` 에 `min-w-page-min` 을 준다. 공개 화면과 관리 화면 모두에 적용된다.(2026-11-18 사용자 결정, `src/app/layout.tsx`)
+- **화면 전체의 폭은 320px 아래로 줄이지 않는다.** `body` 에 `min-w-page-min` 을 준다. 공개 화면과 관리 화면 모두에 적용된다.(2026-11-18 사용자 결정, `src/app/[lang]/layout.tsx` · `src/app/admin/layout.tsx`)
 - 좁은 화면에서는 `flex-wrap` 으로 히어로·소개·연락이 세로로 쌓인다. 원본과 같다.
 
 ## 4. 원본에서 바꾼 것

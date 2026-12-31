@@ -45,16 +45,16 @@
 
 ### 구성
 
-- 목록은 feature `projectExplorer`, 상세는 feature `projectDetail` 이다.(`src/app/(site)/project/`)
+- 목록은 feature `projectExplorer`, 상세는 feature `projectDetail` 이다.(`src/app/[lang]/(site)/project/`)
 - 헤더 · 연락 섹션 · 푸터는 홈과 같고 Projects 를 강조한다.
 - 배경은 공통 배경에 작업 페이지의 낙서를 넣는다. 목록과 상세가 같은 낙서를 쓴다.(`src/features/workDoodles/`)
 - 상세의 댓글 영역은 글 상세와 함께 쓰는 영역이다.(요구사항 5, [댓글 기획](../comment/README.md) 「구성」)
-- 목록과 상세는 검색 색인에서 뺀다. 페이지에 색인하지 말라는 표시를 넣고 sitemap 에 주소를 넣지 않는다.(2026-12-23 사용자 결정, `src/app/(site)/project/layout.tsx` · `src/app/sitemap.ts`)
+- 목록과 상세는 검색 색인에서 뺀다. 페이지에 색인하지 말라는 표시를 넣고 sitemap 에 주소를 넣지 않는다.(2026-12-23 사용자 결정, `src/app/[lang]/(site)/project/layout.tsx` · `src/app/sitemap.ts`)
     - `robots.txt` 로는 막지 않는다. 막으면 크롤러가 그 표시를 읽지 못해 주소만으로 색인될 수 있다.(`src/app/robots.ts`)
 
 ### 목록
 
-- 제목 아래에 소개 문단 2개를 둔다. 소개 페이지의 소개 문단과 같은 크기와 폭이다. 문구는 초안이다.(2026-11-16 사용자 결정, `src/features/projectExplorer/model/projectExplorer.constants.ts`)
+- 제목 아래에 소개 문단 2개를 둔다. 소개 페이지의 소개 문단과 같은 크기와 폭이다. 문구는 초안이다.(2026-11-16 사용자 결정, `src/features/projectExplorer/model/projectExplorer.messages.ts` 의 `introLines`)
 - **첫 화면의 왼쪽에는 제목과 소개 문단을, 오른쪽에는 캐릭터를 배치한다.** 소개 페이지의 첫 화면과는 좌우가 반대다. 소개는 2026-11-20 에 캐릭터를 왼쪽으로 옮겼다.(2026-11-16 사용자 결정, `public/images/characters/project_new.png`, `src/features/projectExplorer/ui/ProjectExplorer.tsx`)
     - 캐릭터 뒤의 색 면은 하늘색이다. 소개의 보라와 구분한다.
     - 폭이 좁아지면 캐릭터가 문단 아래로 내려간다.
@@ -83,7 +83,7 @@
 - 빌드할 때 모든 상세를 미리 만든다(`generateStaticParams`).
 - **없는 `id` 로 들어오면 「찾을 수 없음」 화면을 보여 준다.**([not-found/](../not-found/README.md))
     - 응답 코드는 404 가 아니라 200 이다. 헤더 같은 틀을 먼저 보낸 뒤에 작업이 없는 것을 알게 되기 때문이다. 검색 엔진에는 색인하지 말라는 표시가 함께 나간다.
-    - 주소의 `id` 를 틀 밖에서 먼저 읽으면 404 를 낼 수 있지만, 목록에서 상세로 넘어올 때 화면이 바로 열리지 않는다.(`src/app/(site)/project/[id]/page.tsx`)
+    - 주소의 `id` 를 틀 밖에서 먼저 읽으면 404 를 낼 수 있지만, 목록에서 상세로 넘어올 때 화면이 바로 열리지 않는다.(`src/app/[lang]/(site)/project/[id]/page.tsx`)
 - 주소의 `id` 는 저장소가 발급한 `id` 다.([admin/](../admin/README.md) 요구사항 10) 비공개 작업의 `id` 로 들어와도 「찾을 수 없음」 을 보여 준다.(`src/entities/project/services/project.services.ts` 의 `getProject`)
 
 ### 메타

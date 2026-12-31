@@ -3,18 +3,26 @@ import Image from 'next/image';
 import type { AboutHomeData } from '@/entities/about/model/about.types';
 import { Button } from '@/shared/ui/button/button';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
+import { getMessages } from '@/shared/util/getMessages';
+import type { Locale } from '@/config/locale';
 
 import { ABOUT_STAT_ICONS } from '../model/about.constants';
+import { ABOUT_MESSAGES } from '../model/about.messages';
 import CountUp from './CountUp';
 
 interface OwnProps {
     /** 소개 문단과 숫자 3개. 페이지가 저장소에서 읽어 넘긴다 */
     about: AboutHomeData;
+    /** 내용의 언어. 번역을 그리면 화면의 언어이고, 번역이 없어 원문을 그리면 한국어다 */
+    lang: Locale;
 }
 
-export default function About({ about }: OwnProps) {
+export default async function About({ about, lang }: OwnProps) {
+    const messages = await getMessages(ABOUT_MESSAGES);
+
     return (
         <section id="about" className="mx-auto mt-5 max-w-page scroll-mt-header px-gutter">
             <Panel className="flex flex-wrap items-stretch overflow-hidden">
@@ -49,7 +57,7 @@ export default function About({ about }: OwnProps) {
                         </svg>
                         <Image
                             src="/images/characters/about.png"
-                            alt="윙크하며 엄지를 든 개발자 캐릭터 일러스트"
+                            alt={messages.characterAlt}
                             fill
                             sizes="300px"
                             className="z-raised object-contain"
@@ -61,7 +69,7 @@ export default function About({ about }: OwnProps) {
                     <MarkerHeading underline="brand">ABOUT ME</MarkerHeading>
                     <p className="text-body leading-relaxed text-foreground">
                         {about.lines.map((line) => (
-                            <span key={line} className="block">
+                            <span lang={lang} key={line} className="block">
                                 {line}
                             </span>
                         ))}
@@ -74,7 +82,9 @@ export default function About({ about }: OwnProps) {
                         arrow="end"
                         className="self-start"
                     >
-                        <a href="/about">More About Me</a>
+                        <LocaleLink href="/about" isDocument>
+                            More About Me
+                        </LocaleLink>
                     </Button>
                 </div>
 
@@ -92,7 +102,9 @@ export default function About({ about }: OwnProps) {
                             <strong className="text-stat">
                                 <CountUp value={stat.value} suffix={stat.suffix} />
                             </strong>
-                            <span className="text-caption text-foreground">{stat.label}</span>
+                            <span lang={lang} className="text-caption text-foreground">
+                                {stat.label}
+                            </span>
                         </li>
                     ))}
                 </ul>

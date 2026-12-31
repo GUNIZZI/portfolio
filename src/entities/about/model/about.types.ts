@@ -1,3 +1,5 @@
+import type { TranslationsData, TranslationStateData } from '@/shared/util/translation';
+
 import type {
     AboutHomeType,
     AboutIntroType,
@@ -18,6 +20,8 @@ export interface AboutSectionResponse<Content> {
     content: Content;
     /** 마지막으로 저장한 시각(ISO 8601). 기록이 없으면 null */
     updatedAt: string | null;
+    /** 언어마다의 번역. 지금 원문으로 만든 것만 담는다 */
+    translations: TranslationsData<Content>;
 }
 
 /** 저장소에서 읽은 소개 내용 전체 */
@@ -42,6 +46,8 @@ export interface AboutEditorSectionData<Content> {
     content: Content;
     /** 수정 일시. 2026.11.17 (10:12) 형식이고, 기록이 없으면 null */
     updatedAtText: string | null;
+    /** 언어마다의 번역 상태 */
+    translations: TranslationStateData[];
 }
 
 /** 관리 화면이 그리는 소개 내용 전체 */

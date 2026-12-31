@@ -75,7 +75,7 @@ const [isOpen, setIsOpen] = useState(false);
 ## 접근성
 
 - 모달의 역할은 `dialog` 이고 이름은 `title` 이다.(`__test__/dialog.test.tsx`)
-- 닫기 버튼의 이름은 「닫기」 다. `aria-label` 과 `title` 로 적고 아이콘은 `aria-hidden` 으로 가린다.(`dialog.tsx` 의 `CLOSE_LABEL`)
+- 닫기 버튼의 이름은 화면의 언어에 맞는 「닫기」 다. `aria-label` 과 `title` 로 적고 아이콘은 `aria-hidden` 으로 가린다.(`dialog.messages.ts` 의 `close`)
 - 트리거의 `aria-expanded` · `aria-haspopup="dialog"` · `aria-controls` 는 Radix 가 붙인다. 쓰는 쪽이 적지 않는다.(`__test__/dialog.test.tsx`)
 - 열려 있는 동안 Radix 가 모달 밖의 요소에 `aria-hidden` 을 붙인다. `aria-live` 속성을 적은 요소는 빼고 붙인다.(`__test__/dialog.test.tsx`, `node_modules/.pnpm/aria-hidden@1.2.6/node_modules/aria-hidden/dist/es2015/index.js` 의 `hideOthers`)
 - 설명 문장이 없어도 Radix 는 경고하지 않는다. `aria-describedby` 도 붙지 않는다.(`__test__/dialog.test.tsx`)

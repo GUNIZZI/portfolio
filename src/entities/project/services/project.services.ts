@@ -5,12 +5,10 @@ import { cacheLife, cacheTag } from 'next/cache';
 import sanitizeHtml from 'sanitize-html';
 
 import { toUpdatedAtText } from '@/shared/util/dateText';
+import { type Locale, pickMessages } from '@/config/locale';
 
-import {
-    PROJECT_CACHE_TAG,
-    PROJECT_SCOPE_AREA_LABEL,
-    PROJECT_SCOPE_LEVEL_LABEL,
-} from '../model/project.constants';
+import { PROJECT_CACHE_TAG, PROJECT_SCOPE_AREA_LABEL } from '../model/project.constants';
+import { PROJECT_MESSAGES } from '../model/project.messages';
 import {
     ProjectContentSchema,
     type ProjectContentType,
@@ -41,12 +39,16 @@ function toDetailHref(id: string): string {
     return `/project/${id}`;
 }
 
-function toPeriodText(period: ProjectResponse['period']): string | null {
+function toPeriodText(period: ProjectResponse['period'], locale: Locale): string | null {
     if (!period) return null;
-    return `${period.start} – ${period.end ?? '진행 중'}`;
+    return `${period.start} – ${period.end ?? pickMessages(PROJECT_MESSAGES, locale).ongoing}`;
 }
 
-export function toProjectData(project: ProjectResponse): ProjectData {
+/**
+ * 프로젝트 1건을 공개 화면용으로 바꾼다
+ * @param locale - 화면의 언어. 기간의 문구를 고른다
+ */
+export function toProjectData(project: ProjectResponse, locale: Locale): ProjectData {
     return {
         id: project.id,
         title: project.title,
@@ -55,7 +57,7 @@ export function toProjectData(project: ProjectResponse): ProjectData {
         href: project.href ?? toDetailHref(project.id),
         image: project.image,
         role: project.role ?? null,
-        periodText: toPeriodText(project.period),
+        periodText: toPeriodText(project.period, locale),
     };
 }
 
@@ -99,15 +101,17 @@ async function getPublishedResponseList(): Promise<ProjectResponse[]> {
 }
 
 /** 작업 목록에 그릴 작업. 공개한 것 전부다 */
-export async function getProjectList(): Promise<ProjectData[]> {
+export async function getProjectList(locale: Locale): Promise<ProjectData[]> {
     const list = await getPublishedResponseList();
-    return list.map(toProjectData);
+    return list.map((project) => toProjectData(project, locale));
 }
 
 /** 홈의 대표 작업에 그릴 작업. 공개한 것 가운데 홈 노출을 켠 것이다 */
-export async function getFeaturedProjectList(): Promise<ProjectData[]> {
+export async function getFeaturedProjectList(locale: Locale): Promise<ProjectData[]> {
     const list = await getPublishedResponseList();
-    return list.filter((project) => project.featured).map(toProjectData);
+    return list
+        .filter((project) => project.featured)
+        .map((project) => toProjectData(project, locale));
 }
 
 function toNeighbor(project: ProjectResponse | undefined): ProjectNeighborData | null {
@@ -117,21 +121,24 @@ function toNeighbor(project: ProjectResponse | undefined): ProjectNeighborData |
 const SCOPE_AREA_ORDER = Object.keys(PROJECT_SCOPE_AREA_LABEL) as ProjectScopeArea[];
 
 /** 팀 구성을 한 줄로 적는다. 적지 않았으면 null */
-function toTeamText(team: ProjectResponse['team']): string | null {
+function toTeamText(team: ProjectResponse['team'], locale: Locale): string | null {
     if (team.length === 0) return null;
-    return team.map((member) => `${member.part} ${member.count}명`).join(' · ');
+    const { members } = pickMessages(PROJECT_MESSAGES, locale);
+    return team.map((member) => `${member.part} ${members(member.count)}`).join(' · ');
 }
 
 /** 맡은 범위를 일이 흘러가는 순서로 놓고 이름을 붙인다. 원문에 적은 순서와 상관없다 */
-function toScope(scope: ProjectResponse['scope']): ProjectScopeData[] {
+function toScope(scope: ProjectResponse['scope'], locale: Locale): ProjectScopeData[] {
+    const messages = pickMessages(PROJECT_MESSAGES, locale);
+
     return SCOPE_AREA_ORDER.flatMap((area) => {
         const item = scope.find((candidate) => candidate.area === area);
         if (!item) return [];
         return [
             {
-                areaLabel: PROJECT_SCOPE_AREA_LABEL[area],
+                areaLabel: messages.scopeArea[area],
                 level: item.level,
-                levelLabel: PROJECT_SCOPE_LEVEL_LABEL[item.level],
+                levelLabel: messages.scopeLevel[item.level],
             },
         ];
     });
@@ -147,18 +154,20 @@ function toBody(body: string | undefined): string | null {
  * 목록에서 한 건을 상세 화면용으로 바꾼다. 앞뒤 작업은 목록의 순서를 따른다
  * @param list 공개한 프로젝트 전체. 순서가 화면의 순서다
  * @param index 바꿀 작업의 자리
+ * @param locale 화면의 언어
  */
 export function toProjectDetailData(
     list: readonly ProjectResponse[],
     index: number,
+    locale: Locale,
 ): ProjectDetailData | null {
     const project = list[index];
     if (!project) return null;
 
     return {
-        ...toProjectData(project),
-        teamText: toTeamText(project.team),
-        scope: toScope(project.scope),
+        ...toProjectData(project, locale),
+        teamText: toTeamText(project.team, locale),
+        scope: toScope(project.scope, locale),
         stack: project.stack,
         links: project.links,
         body: toBody(project.body),
@@ -168,10 +177,10 @@ export function toProjectDetailData(
 }
 
 /** 작업 상세 한 건. 없는 id 이거나 비공개면 null */
-export async function getProject(id: string): Promise<ProjectDetailData | null> {
+export async function getProject(id: string, locale: Locale): Promise<ProjectDetailData | null> {
     const list = await getPublishedResponseList();
     const index = list.findIndex((project) => project.id === id);
-    return index === -1 ? null : toProjectDetailData(list, index);
+    return index === -1 ? null : toProjectDetailData(list, index, locale);
 }
 
 /** 상세 페이지를 미리 그릴 id 전체. 공개한 것만이다 */

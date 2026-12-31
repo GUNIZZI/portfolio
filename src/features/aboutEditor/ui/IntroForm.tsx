@@ -29,6 +29,7 @@ export default function IntroForm({ data }: OwnProps) {
         <SectionShell
             section={ABOUT_SECTION.INTRO}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

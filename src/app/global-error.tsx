@@ -5,6 +5,7 @@ import '@/style/global.css';
 import { MotionConfig, useReducedMotion } from 'framer-motion';
 
 import { FONT_CLASS } from '@/_app/fonts';
+import { PAGE_MESSAGES } from '@/_app/page.messages';
 import { Backdrop } from '@/widgets/backdrop';
 import { ServerError } from '@/features/statusScreen';
 
@@ -29,7 +30,7 @@ export default function GlobalError({ retry }: OwnProps) {
     return (
         <html lang="ko" className={FONT_CLASS}>
             <body className="min-h-dvh min-w-page-min">
-                <title>문제가 생겼어요</title>
+                <title>{PAGE_MESSAGES.ko.error.title}</title>
                 <MotionConfig reducedMotion="user" skipAnimations={isReduced}>
                     <div className="relative flex min-h-dvh flex-col overflow-x-clip">
                         <Backdrop />

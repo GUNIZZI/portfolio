@@ -1,20 +1,19 @@
-import Link from 'next/link';
-
 import type { ExperienceData } from '@/entities/experience/model/experience.types';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
 import { cn } from '@/shared/util/cn';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
 
+import { EXPERIENCE_TIMELINE_MESSAGES } from '../model/experienceTimeline.messages';
 import ExperienceToggleAll from './ExperienceToggleAll';
 import TimelineLine from './TimelineLine';
 import TimelineMarker from './TimelineMarker';
 
 /** 회사 목록의 id. 전체 펼치기 버튼이 이 목록 안의 details 를 여닫는다 */
 const LIST_ID = 'experience-list';
-
-/** 경력이 0건일 때의 문구. 초안이다.(docs/plan/admin/experiences/README.md 검토 필요 사항의 「경력이 0건일 때」) */
-const EMPTY_MESSAGE = '등록된 경력이 없습니다.';
 
 interface OwnProps {
     experiences: ExperienceData[];
@@ -25,7 +24,8 @@ interface OwnProps {
  * 최근 경력은 펼쳐 두고 이전 경력은 접어 둔다. 여닫는 것은 details 라 스크립트 없이 동작한다.
  * 경력이 0건이면 섹션은 그대로 두고 목록 대신 문구를 보여 준다.
  */
-export default function ExperienceTimeline({ experiences }: OwnProps) {
+export default async function ExperienceTimeline({ experiences }: OwnProps) {
+    const messages = await getMessages(EXPERIENCE_TIMELINE_MESSAGES);
     const isEmpty = experiences.length === 0;
 
     return (
@@ -37,7 +37,7 @@ export default function ExperienceTimeline({ experiences }: OwnProps) {
                 </div>
 
                 {isEmpty ? (
-                    <p className="text-body text-muted-foreground">{EMPTY_MESSAGE}</p>
+                    <p className="text-body text-muted-foreground">{messages.empty}</p>
                 ) : (
                     <div className="relative">
                         <TimelineLine />
@@ -79,14 +79,14 @@ export default function ExperienceTimeline({ experiences }: OwnProps) {
                                             </h3>
                                             {experience.isCurrent ? (
                                                 <span className="rounded-md bg-badge px-2 py-0.75 text-2xs font-semibold">
-                                                    재직 중
+                                                    {messages.current}
                                                 </span>
                                             ) : null}
                                             <span className="text-caption text-muted-foreground tabular-nums md:hidden">
                                                 {experience.periodText}
                                             </span>
                                             <span className="ml-auto flex items-center gap-2 text-caption text-muted-foreground">
-                                                프로젝트 {experience.projectCountText}
+                                                {messages.projects(experience.projectCountText)}
                                                 <Icon
                                                     name="arrowRight"
                                                     size={16}
@@ -101,6 +101,7 @@ export default function ExperienceTimeline({ experiences }: OwnProps) {
                                         */}
                                             {experience.summary ? (
                                                 <span
+                                                    lang={CONTENT_LANG}
                                                     className={cn(
                                                         // 배치와 모양
                                                         'block w-full overflow-clip',
@@ -129,7 +130,7 @@ export default function ExperienceTimeline({ experiences }: OwnProps) {
                                                             {project.dateText}
                                                         </span>
                                                         {project.href ? (
-                                                            <Link
+                                                            <LocaleLink
                                                                 href={project.href}
                                                                 className="inline-flex min-w-0 items-center gap-1 text-body font-semibold text-primary"
                                                             >
@@ -139,7 +140,7 @@ export default function ExperienceTimeline({ experiences }: OwnProps) {
                                                                     size={14}
                                                                     strokeWidth={2}
                                                                 />
-                                                            </Link>
+                                                            </LocaleLink>
                                                         ) : (
                                                             <span className="min-w-0 text-body font-medium">
                                                                 {project.name}

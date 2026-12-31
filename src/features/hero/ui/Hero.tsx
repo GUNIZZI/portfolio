@@ -1,16 +1,22 @@
-import Link from 'next/link';
-
 import { Button } from '@/shared/ui/button/button';
 import DrawnPath from '@/shared/ui/drawnPath/DrawnPath';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import { cn } from '@/shared/util/cn';
-import { SITE } from '@/config/site';
+import { getMessages } from '@/shared/util/getMessages';
+import { SITE, SITE_MESSAGES } from '@/config/site';
 
 import { HERO_TAG_TONE_CLASS, HERO_TAGS } from '../model/hero.constants';
+import { HERO_MESSAGES } from '../model/hero.messages';
 import HeroIntro from './HeroIntro';
 import HeroName from './HeroName';
 import HeroVisual from './HeroVisual';
 
-export default function Hero() {
+export default async function Hero() {
+    const [site, messages] = await Promise.all([
+        getMessages(SITE_MESSAGES),
+        getMessages(HERO_MESSAGES),
+    ]);
+
     return (
         <HeroIntro className="mx-auto flex max-w-page flex-wrap items-end gap-6 px-gutter pt-2">
             <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4.5 pb-10">
@@ -50,7 +56,7 @@ export default function Hero() {
 
                 <p className="font-marker text-role">{SITE.role}</p>
                 <p className="max-w-110 text-lead leading-normal text-foreground">
-                    {SITE.description}
+                    {site.description}
                 </p>
 
                 <ul className="flex flex-wrap gap-2 text-caption">
@@ -75,7 +81,7 @@ export default function Hero() {
                         <a href="#projects">View My Projects</a>
                     </Button>
                     <Button asChild variant="outline" effect="sweep" arrow="end">
-                        <Link href="/about#experience">See My Career</Link>
+                        <LocaleLink href="/about#experience">See My Career</LocaleLink>
                     </Button>
                 </div>
 
@@ -96,7 +102,7 @@ export default function Hero() {
                 </div>
             </div>
 
-            <HeroVisual />
+            <HeroVisual alt={messages.visualAlt} />
         </HeroIntro>
     );
 }

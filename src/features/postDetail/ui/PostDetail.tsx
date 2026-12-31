@@ -1,9 +1,11 @@
-import Link from 'next/link';
-
+import { POST_MESSAGES } from '@/entities/post/model/post.messages';
 import type { PostDetailData } from '@/entities/post/model/post.types';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import Panel from '@/shared/ui/panel/Panel';
 import TiptapViewer from '@/shared/ui/tiptapViewer/TiptapViewer';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
 
 import PostActionBar from './PostActionBar';
 import PostPager from './PostPager';
@@ -21,16 +23,17 @@ interface OwnProps {
  * 글 상세. 머리(출처 · 작성일 · 제목 · 요약 · 태그), 본문, 공유 · 좋아요 줄, 앞뒤 글.
  * 본문은 저장할 때 정제한 HTML 이라 그대로 그린다.(docs/plan/blog/README.md 「상세」)
  */
-export default function PostDetail({ post, shareUrl }: OwnProps) {
+export default async function PostDetail({ post, shareUrl }: OwnProps) {
+    const messages = await getMessages(POST_MESSAGES);
     return (
         <article className="mx-auto flex max-w-page flex-col gap-10 px-gutter pt-6 pb-16">
-            <Link
+            <LocaleLink
                 href="/blog"
                 className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary"
             >
                 <Icon name="arrowRight" size={16} strokeWidth={2} className="rotate-180" />
                 All Posts
-            </Link>
+            </LocaleLink>
 
             <header className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-3">
@@ -46,10 +49,17 @@ export default function PostDetail({ post, shareUrl }: OwnProps) {
                         </time>
                     ) : null}
                 </div>
-                <h1 className="text-contact leading-tight font-bold text-strong">{post.title}</h1>
-                <p className="text-lead text-foreground">{post.summary}</p>
+                <h1
+                    lang={CONTENT_LANG}
+                    className="text-contact leading-tight font-bold text-strong"
+                >
+                    {post.title}
+                </h1>
+                <p lang={CONTENT_LANG} className="text-lead text-foreground">
+                    {post.summary}
+                </p>
                 {post.tags.length > 0 ? (
-                    <ul aria-label="태그" className="flex flex-wrap gap-1.5">
+                    <ul aria-label={messages.tags} className="flex flex-wrap gap-1.5">
                         {post.tags.map((tag) => (
                             <li key={tag} className="rounded-md bg-chip px-2 py-0.75 text-2xs">
                                 {tag}
@@ -60,7 +70,9 @@ export default function PostDetail({ post, shareUrl }: OwnProps) {
             </header>
 
             <Panel className="p-[clamp(20px,5vw,48px)]">
-                <TiptapViewer content={post.body} />
+                <div lang={CONTENT_LANG}>
+                    <TiptapViewer content={post.body} />
+                </div>
             </Panel>
 
             {/* 다른 글로 옮기면 돌려받은 수와 보내는 중인 상태를 버리고 새로 그린다 */}

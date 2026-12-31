@@ -76,28 +76,12 @@ export const COMMENT_PASSWORD_RATE = {
     TRIES_PER_WINDOW: 5,
 } as const;
 
-/**
- * 항목이 규칙에 맞지 않을 때의 오류 문구. CommentInputSchema 가 낸다. 폼은 이 문구를 그대로 그린다.
- * 글 상세와 작업 상세의 다른 문구와 같은 합니다체로 적는다.(docs/plan/comment/README.md 「화면 문구」)
- */
-export const COMMENT_FIELD_ERROR = {
-    NAME_REQUIRED: '이름을 적어 주세요.',
-    NAME_MAX: `이름은 ${COMMENT_LIMIT.NAME_MAX}자까지 적을 수 있습니다.`,
-    PASSWORD_MIN: `비밀번호는 ${COMMENT_LIMIT.PASSWORD_MIN}자 이상 적어 주세요.`,
-    PASSWORD_MAX: `비밀번호는 ${COMMENT_LIMIT.PASSWORD_MAX}자까지 적을 수 있습니다.`,
-    MESSAGE_REQUIRED: '댓글을 적어 주세요.',
-    MESSAGE_MAX: `댓글은 ${COMMENT_LIMIT.MESSAGE_MAX}자까지 적을 수 있습니다.`,
-} as const;
-
 /** AI 검수에 쓰는 모델과 기다리는 시간. 방명록과 같은 값이다. 응답이 늦으면 판정하지 못한 것으로 보고 보류한다 */
 export const COMMENT_MODERATION = {
     MODEL: 'claude-haiku-5-5',
     TIMEOUT_MS: 5000,
     MAX_TOKENS: 256,
 } as const;
-
-/** 관리자가 단 답글에 붙는 표시.(docs/plan/comment/README.md 요구사항 11) */
-export const COMMENT_ADMIN_LABEL = '작성자';
 
 /**
  * 휴대폰 알림의 제목에 적는 이름. 관리 화면의 알림과 같은 이름이다. 함께 고친다.

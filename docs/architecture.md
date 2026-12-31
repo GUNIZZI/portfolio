@@ -40,11 +40,11 @@ portfolio/
     ├── features/     기능 단위 (hero, featuredProjects, …)
     ├── entities/     도메인 데이터 (project, experience, session, about, colophon, uses, analytics, guestbook, post, comment, notification, visit)
     ├── shared/       앱 공용 (ui/, util/)
-    ├── config/       사이트 정보, 내비게이션, 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
+    ├── config/       사이트 정보, 내비게이션, 언어 목록(locale.ts), 기획 문서의 목록(planDocs.ts 는 `pnpm plan-index` 가 만든다)
     ├── style/        global.css, tokens/
     ├── asset/        코드가 import 하는 정적 자원 (SVG 등)
     ├── types/        .d.ts 앰비언트 선언
-    ├── proxy.ts      요청을 페이지보다 먼저 받는 Next 의 파일. 관리 화면의 1차 검사 (4.2절)
+    ├── proxy.ts      요청을 페이지보다 먼저 받는 Next 의 파일. 관리 화면의 1차 검사 (4.2절)와 공개 화면의 언어 분기 (3.3절)
     └── instrumentation-client.ts   페이지를 옮기기 시작할 때 Next 가 부르는 파일. 붓질과 관리 화면의 진행 선에 그 순간을 알린다 (`src/shared/util/routeStart.ts`)
 ```
 
@@ -120,7 +120,7 @@ flowchart TD
 컴포넌트는 `ui/` 로 나누지 않고 위젯 폴더 바로 아래에 둔다.(`src/widgets/header/`)
 
 **헤더는 레이아웃이 그린다.**(2026-11-18 사용자 결정)
-헤더가 있는 공개 페이지(홈 · 작업 · 소개 · 제작 과정 · 방명록)를 `(site)` 로 묶고, 그 레이아웃이 헤더와 페이지 맨 위(`#top`)의 틀을 갖는다.(`src/app/(site)/layout.tsx`)
+헤더가 있는 공개 페이지(홈 · 작업 · 소개 · 제작 과정 · 방명록)를 `(site)` 로 묶고, 그 레이아웃이 헤더와 페이지 맨 위(`#top`)의 틀을 갖는다.(`src/app/[lang]/(site)/layout.tsx`)
 페이지는 배경과 본문 · 푸터를 채운다. 페이지를 옮겨도 헤더는 다시 그려지지 않아, 지금 메뉴는 헤더가 주소에서 읽는다.(`src/widgets/header/HeaderBar.tsx`)
 관리 화면도 같은 방식이다.(4.2절)
 
@@ -150,6 +150,66 @@ features/*/ui   ← 특정 기능에서만 쓰는 UI
 `shared/ui/tiptapEditor` 는 Tiptap 을 감싼 본문 에디터다. 읽는 화면인 `tiptapViewer` 와 같은 서식 CSS 를 쓴다.(2026-11-19 사용자 결정, `src/shared/ui/tiptapEditor/TiptapEditor.md`)
 
 `shared/ui/size` 는 컴포넌트가 아니다. Button · Input · Textarea 가 함께 읽는 크기 눈금을 둔다.(`src/shared/ui/size/size.constants.ts`, 2026-11-17 사용자 결정)
+
+### 3.3 언어 라우트
+
+공개 화면은 한국어 · 영어 · 일본어 · 중국어(간체) 주소를 4개 언어로 제공한다.(2026-12-31 사용자 결정)
+이 절은 주소와 라우트를 다룬다. 화면의 문구는 3.4절에 있다.
+
+| 하는 일                                                                   | 위치                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 언어 목록 · 기본 언어 · 주소에 언어를 추가하거나 주소에서 언어를 제거한다 | `src/config/locale.ts`                                        |
+| 요청을 언어 라우트에 연결하는 방법을 정한다                               | `src/shared/util/locale.ts` 의 `resolveLocaleRoute`           |
+| 요청을 정한 주소로 보내거나, 주소는 그대로 두고 한국어 라우트로 그린다    | `src/proxy.ts`                                                |
+| 주소의 언어를 html 과 클라이언트에 알린다                                 | `src/app/[lang]/layout.tsx` · `src/shared/util/useLocale.tsx` |
+| 방문자가 언어를 고른다                                                    | `src/widgets/header/LocaleSwitch.tsx`                         |
+| 언어를 추가한 주소로 링크를 그린다                                        | `src/shared/ui/localeLink/LocaleLink.tsx`                     |
+| 대표 주소와 언어별 주소(hreflang)를 만든다                                | `src/_app/localeMetadata.ts` · `src/app/sitemap.ts`           |
+
+- **언어 목록은 `src/config/locale.ts` 하나에서 읽는다.**(2026-12-31 사용자 결정) 라우트 · proxy · sitemap · 메타데이터가 함께 읽는다.
+- **한국어는 주소에 언어를 적지 않는다.** `/about` 이 한국어이고 `/en/about` · `/ja/about` · `/zh/about` 이 나머지다. 이미 색인된 한국어 주소를 그대로 둔다.(2026-12-31 사용자 결정)
+- 공개 화면의 라우트는 모두 `src/app/[lang]` 아래에 있다. 한국어 주소로 들어온 요청은 proxy 가 `/ko/…` 라우트로 그리고, 방문자가 보는 주소는 바뀌지 않는다. `/ko/…` 로 들어온 요청은 언어 없는 주소로 보내고 `locale` 쿠키에 한국어를 적는다. 한국어를 적어 들어온 방문자를 브라우저의 언어로 다시 보내지 않는다.(`resolveLocaleRoute`)
+- **관리 화면과 `/api` 는 언어 라우트 밖에 둔다.**(2026-12-31 사용자 결정) 관리 화면은 한국어 하나다. proxy 는 `/api` · `/_next` · `/plan` 과 점이 든 주소에서 돌지 않는다.(`src/proxy.ts` 의 `matcher`)
+- **루트 레이아웃은 둘이다.** 언어 라우트의 `src/app/[lang]/layout.tsx` 와 관리 화면의 `src/app/admin/layout.tsx` 다. 그래서 공개 화면과 관리 화면 사이를 이동하면 브라우저가 문서를 새로 받는다.(`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/route-groups.md` 「Caveats」)
+- 없는 주소는 레이아웃 없이 `src/app/global-not-found.tsx` 가 그린다. 루트 레이아웃이 둘이라 그릴 레이아웃이 없다. `next.config.ts` 의 실험 기능 `globalNotFound` 를 켜 두었다. 이 화면은 주소의 언어를 알 수 없어 한국어로 그린다.(2026-12-31 `next build` 결과로 확인)
+- 서버 컴포넌트는 언어를 `next/root-params` 의 `lang()` 으로 읽고, 클라이언트 컴포넌트는 `useLocale()` 로 읽는다. `useLocale()` 은 주소가 아니라 루트 레이아웃이 넘긴 값을 읽는다.(`src/shared/util/useLocale.tsx`)
+- **처음 온 방문자는 브라우저의 언어(`Accept-Language`)에 맞는 주소로 한 번 보낸다.**(2026-12-31 사용자 결정) 접속한 지역은 보지 않는다. 검색 로봇은 이 헤더를 보내지 않아 한국어 화면을 그대로 읽는다. 보낼 때 `locale` 쿠키를 적고, 쿠키가 있으면 다시 보내지 않는다. 언어가 적힌 주소로 들어온 요청은 보내지 않는다.(`resolveLocaleRoute`, `src/config/locale.ts` 의 `LOCALE_COOKIE`)
+- **방문자는 헤더의 언어 버튼으로 언어를 바꾼다.**(2027-01-01 사용자 결정) 고르면 현재 페이지에 해당하는 언어 주소로 가고, 고른 언어를 `locale` 쿠키에 기록한다. 한국어 항목은 `/ko/…` 주소로 연결해, 새 탭으로 열어도 proxy 가 쿠키에 한국어를 기록한다. 영어 브라우저에서 한국어를 골라도 영어 주소로 다시 보내지 않는다. 화면의 기획은 `docs/plan/home/README.md` 「테마」 에 있다.(`src/widgets/header/LocaleSwitch.tsx`)
+- 방문자가 문서를 여는 요청만 브라우저의 언어에 맞는 주소로 보낸다. 프리페치와 서버 액션의 요청은 보내지 않는다. 프리페치가 쿠키를 먼저 적거나 서버 액션의 POST 가 다른 언어의 주소로 가는 일을 막는다.(`src/proxy.ts` 의 `isDocumentRequest`)
+- **공개 화면에서 사이트 안으로 가는 링크는 `LocaleLink` 로 그린다.**(2026-12-31 사용자 결정) `next/link` 를 바로 쓰면 영어 화면에서 누른 링크가 한국어 화면으로 간다. 링크가 아닌 곳에서 주소가 필요하면 `toLocalePath` 를 쓴다. 메뉴와 entity 가 만드는 주소(`post.href`)는 언어 없이 두고, 그릴 때 언어를 추가한다.(`src/config/nav.ts`, `src/shared/ui/localeLink/LocaleLink.md`)
+- 주소에서 언어를 제거한 뒤 메뉴 주소와 비교한다.(`src/config/nav.ts` 의 `findNavHref`, `src/widgets/header/HeaderBar.tsx`)
+- **대표 주소(canonical)는 페이지가 `toLocaleMetadata` 로 적는다.** 루트 레이아웃에 `./` 로 적지 않는다. 한국어 화면은 `/ko/…` 로 그려져 `./` 가 방문자가 보는 주소와 달라진다.(`src/_app/localeMetadata.ts`)
+- 글과 작업의 상세는 본문이 어느 언어의 주소에서나 한국어다. 대표 주소를 한국어 주소 하나로 적고, sitemap 에도 한국어 주소만 넣는다.(`src/app/[lang]/(site)/blog/[id]/page.tsx`, `src/app/sitemap.ts`)
+- Next 는 한국어 화면의 공유 미리보기 이미지 주소를 `/ko/…/opengraph-image` 로 지정한다. 이 주소로 들어온 요청은 다른 주소로 보내지 않고 처리한다. 언어 없는 `/opengraph-image` 도 브라우저의 언어에 맞는 주소로 보내지 않는다.(`resolveLocaleRoute`)
+
+### 3.4 문구 사전
+
+공개 화면의 문구는 언어마다 나눠 사전에 둔다.(2026-12-31 사용자 결정)
+사전마다 한국어 · 영어 · 일본어 · 중국어 묶음을 모두 갖춘다. 묶음이 하나라도 빠지면 타입 검사에서 걸린다.(`src/config/locale.ts` 의 `LocaleMessages` · `pickMessages`)
+
+| 하는 일                             | 위치                                                            |
+| ----------------------------------- | --------------------------------------------------------------- |
+| 사전의 모양을 정하고 언어로 고른다  | `src/config/locale.ts` 의 `LocaleMessages` · `pickMessages`     |
+| 서버 컴포넌트가 문구를 읽는다       | `src/shared/util/getMessages.ts` 의 `getMessages` · `getLocale` |
+| 클라이언트 컴포넌트가 문구를 읽는다 | `src/shared/util/useLocale.tsx` 의 `useMessages`                |
+| 사전 파일의 이름과 위치를 정한다    | `docs/conventions.md` 4.6절                                     |
+
+- **공개 화면의 한글 문구는 사전에만 적는다.**(2026-12-31 사용자 결정) 컴포넌트와 상수 파일에 바로 적지 않는다. 대체 텍스트, `aria-label`, 메타데이터의 제목과 설명도 문구다.
+- **저장소에서 읽는 내용은 사전에 넣지 않는다.**(2026-12-31 사용자 결정) 프로젝트 · 글 · 경력의 본문과 방명록 · 댓글은 어느 언어의 주소에서나 적은 그대로 나온다.
+- **소개와 제작 과정의 글은 저장할 때 AI 로 번역해 저장소에 함께 둔다.**(2026-12-31 사용자 결정) 번역은 섹션 문서의 `translations` 에 언어마다 두고, 검사를 통과한 것만 저장한다. 공개 화면은 현재 원문으로 만든 번역이 있을 때만 번역문을 표시하고, 없으면 원문을 표시한다. 검사와 고르는 규칙은 `src/shared/util/translation.ts` 에, AI 를 부르는 코드는 `src/shared/util/aiTranslate.ts` 에, 관리 화면의 정책은 [소개 관리 기획](./plan/admin/about/README.md) 「번역」 에 있다.
+- 저장소에서 읽은 글을 그리는 요소에는 `lang` 에 한국어를 적는다. 소개와 제작 과정은 번역을 그릴 때 그 언어를, 원문을 그릴 때 한국어를 적는다. `services` 가 내용과 함께 낸 언어를 쓴다.(`src/shared/util/translation.ts` 의 `pickLocalized`, `src/features/aboutIntro/ui/AboutIntro.tsx`) 스크린 리더는 글을 한국어로 읽고, 브라우저는 한국어 문서로 인식한다. 제목 · 요약 · 본문처럼 문장으로 된 글에만 적는다. 방문자가 쓴 댓글과 낙서에는 언어를 비워 둔다. 어느 언어로 썼는지 알 수 없다.(`src/config/locale.ts` 의 `CONTENT_LANG`, `src/features/postDetail/ui/PostDetail.tsx`, `src/features/commentThread/ui/CommentItem.tsx`)
+- 공유 미리보기에 적는 언어 값(`og:locale`)은 화면의 언어를 따른다. 글 · 작업 상세 페이지는 본문이 한국어이므로 한국어 값을 적는다.(`src/config/locale.ts` 의 `OG_LOCALES`, `src/app/[lang]/layout.tsx`, `src/app/[lang]/(site)/blog/[id]/page.tsx`)
+- **관리 화면의 문구는 사전에 넣지 않는다.** 관리 화면은 한국어 하나다.(3.3절) 공개 화면과 같은 문구를 쓰면 사전의 한국어 묶음을 읽는다.(`src/entities/project/model/project.constants.ts` 의 `PROJECT_SCOPE_AREA_LABEL`)
+- **제목 아래의 영어 한 줄은 사전에 넣는다.**(2027-01-01 사용자 결정) 한국어 · 영어 묶음에는 영어 그대로 적고, 일본어 · 중국어 묶음에만 그 언어로 옮겨 적는다. 홈의 프로젝트 · 글 · 기술 섹션이 그렇다.(`src/features/featuredProjects/model/featuredProjects.messages.ts` 의 `subtitle`, `src/features/skills/model/skills.messages.ts`)
+- 영어로 적은 제목과 버튼 문구는 사전에 넣지 않았다. 어느 언어에서나 같은 글자로 그린다.(`src/features/featuredProjects/ui/FeaturedProjects.tsx` 의 `FEATURED PROJECTS`)
+- 서버와 클라이언트 양쪽에서 그리는 컴포넌트는 클라이언트 컴포넌트로 두고 `useMessages` 로 읽는다.(`src/shared/ui/logo/Logo.tsx`, `src/features/colophon/ui/RoleBadge.tsx`)
+- 사전에는 함수가 들어 있어 서버 컴포넌트가 사전을 클라이언트 컴포넌트에 prop 으로 넘기지 못한다. 클라이언트 컴포넌트가 직접 읽는다.(`src/features/experienceTimeline/ui/ExperienceToggleAll.tsx`)
+- entity 의 서비스는 화면의 언어를 인자로 받는다. 페이지가 `getLocale()` 로 읽어 넘긴다.(`src/entities/project/services/project.services.ts` 의 `getProjectList`, `src/app/[lang]/(site)/project/page.tsx`)
+- 방문자가 쓰는 폼의 오류 문구도 사전에 있다. 스키마는 문구를 받아 만든다.(4.3절)
+- 공유 미리보기 이미지의 본문 서체도 화면의 언어를 따른다. 일본어는 Noto Sans JP, 중국어는 Noto Sans SC 를 앞에 두고 Noto Sans KR 을 뒤에 둔다. 글의 제목이 한국어이기 때문이다.(`src/_app/ogImage.tsx` 의 `BODY_FONTS`)
+- 공유 미리보기 이미지는 Route Handler 가 그리므로 `next/root-params` 를 사용할 수 없다. 언어를 `params` 에서 읽어 `pickMessages` 로 고른다.(`src/app/[lang]/opengraph-image.tsx`, 2027-01-01 `next start` 의 오류 로그로 확인)
+- 주소의 언어를 알 수 없는 화면은 한국어 묶음을 읽는다. 없는 주소의 화면과 루트의 오류 화면이다.(`src/app/global-not-found.tsx`, `src/app/global-error.tsx`)
+- 테스트에서는 `next/root-params` 를 가짜로 바꿔 한국어로 그린다. 문구를 읽는 서버 컴포넌트는 직접 불러 그 결과를 그린다.(`vitest.setup.ts`, `src/features/postExplorer/ui/__test__/PostRow.test.tsx`)
 
 ## 4. Entity 계층
 
@@ -246,6 +306,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 - 폼은 `react-hook-form` 의 `useForm` 에 `zodResolver` 를 걸어 만든다.(`src/features/experienceEditor/ui/ExperienceForm.tsx` · `src/features/aboutEditor/model/useSectionForm.ts`)
 - 규칙과 문구는 entity 의 스키마에 둔다. 서버 액션도 같은 스키마로 다시 검증한다.(`src/entities/experience/model/experience.schemas.ts` 와 `EXPERIENCE_FIELD_ERROR`, `src/entities/about/model/about.schemas.ts` 와 `ABOUT_FIELD_ERROR`)
+- 방문자가 쓰는 폼은 오류 문구가 언어마다 다르다. entity 가 문구를 받아 스키마를 만드는 함수를 두고, 폼은 화면의 언어에 맞는 문구를 넘겨 스키마를 만든다. 서버는 한국어 문구로 만든 스키마로 검증한다. 규칙은 같다.(`src/entities/guestbook/model/guestbook.schemas.ts` 의 `createGuestbookInputSchema`, `src/features/guestbookWall/ui/GuestbookForm.tsx`)
 - 폼의 값이 저장할 내용과 모양이 다르면 `features` 에 폼 스키마를 둔다. 모양만 바꿔 entity 의 스키마에 넘기고, 규칙은 다시 적지 않는다.(`src/features/experienceEditor/model/experienceEditor.schemas.ts`)
 
 ### 4.4 방문 통계
@@ -262,7 +323,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 기획 뷰어에 추적 코드를 넣는다       | `scripts/publish-plan-viewer.mjs`                                            |
 | 기획 문서의 이름과 조회수를 잇는다   | `src/features/dashboard/model/dashboard.utils.ts` · `src/config/planDocs.ts` |
 
-- 추적 코드는 `(site)` 레이아웃에만 둔다. 관리 화면에는 두지 않는다.(`src/app/(site)/layout.tsx`)
+- 추적 코드는 `(site)` 레이아웃에만 둔다. 관리 화면에는 두지 않는다.(`src/app/[lang]/(site)/layout.tsx`)
 - 기획 뷰어는 Next 밖의 정적 파일이라 레이아웃의 추적 코드가 닿지 않는다. 배포할 파일을 만들 때 뷰어의 복사본에 따로 넣고, 보는 문서마다 `/plan/<기획 폴더>` 로 조회를 보낸다. 이 주소의 앞부분은 스크립트와 entity 2곳에 적혀 있어 함께 고친다.(`scripts/publish-plan-viewer.mjs` 의 `PLAN_PATH_PREFIX`, `src/entities/analytics/model/analytics.constants.ts` 의 `ANALYTICS_PLAN_PATH_PREFIX`)
 - GA 는 Firebase 서비스 계정으로 부른다. 환경 변수는 서버의 `GA_PROPERTY_ID` 와 공개 화면의 `NEXT_PUBLIC_GA_MEASUREMENT_ID` 2개다. 둘 다 없어도 빌드와 다른 화면은 동작한다.(`src/shared/util/serverEnv.ts` · `src/_app/SiteAnalytics.tsx`)
 - 받은 값은 기간마다 `cacheLife('hours')` 로 간직한다. 받지 못해 던진 것은 간직하지 않는다.(`src/entities/analytics/services/analytics.services.ts`)
@@ -286,8 +347,8 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 환경 변수 `GUESTBOOK_SKIP_RATE_LIMIT` 가 `true` 면 도배 한도를 보지 않는다. 시험할 때만 켜고 배포한 곳에는 넣지 않는다.(2026-12-02 사용자 결정, `submitGuestbook`)
 - AI 검수는 환경 변수 `ANTHROPIC_API_KEY` 로 부른다. 이 값이 없거나 응답이 늦으면 낙서를 보류로 저장한다. 검수 없이 공개하지 않는다. 두 환경 변수가 없어도 빌드와 다른 화면은 동작한다.
 - **보류한 이유를 낙서와 댓글의 문서에 `holdReason` 으로 적는다.** AI 가 판정과 함께 한 문장으로 답한 이유다. 이유가 없거나 검수를 하지 못했으면 정해 둔 문구를 적는다. 관리 화면의 목록 · 알림 · 관리자에게 보내는 메시지에만 보여 주고 방문자에게는 보여 주지 않는다.(2026-12-29 사용자 결정, `src/shared/util/aiModeration.ts` 의 `toModerationOutcome` · `HOLD_REASON`)
-- 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`) 글 상세의 공유 · 좋아요 줄은 토스트만 쓰고 줄 안에 둔다.(`src/features/postDetail/ui/PostActionBar.tsx`)
-- 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/(site)/guestbook/page.tsx` 의 `connection()`)
+- 토스트와 확인 창은 공개 화면 가운데 방명록과 댓글 영역만 쓴다. `(site)` 레이아웃이 아니라 그 페이지와 그 영역에 둔다.(원칙 2, `src/app/[lang]/(site)/guestbook/page.tsx`, `src/features/commentThread/ui/CommentThread.tsx`) 글 상세의 공유 · 좋아요 줄은 토스트만 쓰고 줄 안에 둔다.(`src/features/postDetail/ui/PostActionBar.tsx`)
+- 낙서를 읽지 못한 화면은 미리 그려 두지 않고 요청마다 다시 읽는다. 미리 그려 두면 저장소가 돌아온 뒤에도 오류 화면이 남는다.(`src/app/[lang]/(site)/guestbook/page.tsx` 의 `connection()`)
 
 ### 4.6 블로그
 
@@ -309,7 +370,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - **등록 API 는 세션이 아니라 등록 토큰을 검사한다.** 요청의 `Authorization: Bearer` 값을 환경 변수 `POST_API_TOKEN` 과 견준다. 이 값이 없으면 모든 요청을 거절하고, 빌드와 다른 화면은 동작한다.(`isPostApiToken`, `src/shared/util/serverEnv.ts`)
 - **등록 API 로 받은 글은 언제나 숨김이다.** `services` 가 공개 여부를 거짓으로 넘긴다. 요청은 공개 여부를 정할 수 없다.(`createPost`) 관리 화면의 등록 폼은 고른 공개 여부로 저장한다.
 - **홈 노출(`featured`)은 공개한 글만 켠다.** 숨기면 함께 끈다. 등록 · 수정 API 는 받지 않고 바꾸지 않는다. 값이 없는 글은 꺼진 것으로 읽는다.(2026-12-18 사용자 결정, `setPostPublished` · `setPostFeatured`, `docs/plan/admin/posts/README.md` 「홈 노출」)
-- 홈의 기술 글 섹션은 `features/featuredPosts` 가 `getFeaturedPostList` 를 직접 불러 읽는다. 읽지 못하면 그 섹션만 `ErrorBoundary` 의 오류 칸이 된다.(`src/app/(site)/page.tsx`)
+- 홈의 기술 글 섹션은 `features/featuredPosts` 가 `getFeaturedPostList` 를 직접 불러 읽는다. 읽지 못하면 그 섹션만 `ErrorBoundary` 의 오류 칸이 된다.(`src/app/[lang]/(site)/page.tsx`)
 - 본문은 저장하기 전에 정제한다. 프로젝트 본문과 같은 태그를 남긴다. 이미지는 이미지 저장소의 주소만 남긴다. 등록 API 로 받은 글도 같다.(`sanitizePostBody`)
 - 작성 스킬은 이미지를 등록 API 로 올린다. 같은 등록 토큰을 검사한다. 파일이 서버를 거쳐 4MB 까지 받는다.(2026-12-09 사용자 결정, `uploadPostImage`, `docs/plan/admin/posts/README.md` 「이미지 올리기」)
 - **작성 스킬은 등록한 글을 조회 · 수정 API 로 다시 읽고 고친다.** 같은 등록 토큰을 검사한다. 조회는 숨긴 글도 저장소에서 바로 읽어 내주고, 수정은 5개 항목을 통째로 바꾼다. 공개한 글도 고치며 공개 여부와 등록 시각은 바꾸지 않는다.(2026-12-16 사용자 결정, `getPostDraft` · `updatePostDraft`, `docs/plan/admin/posts/README.md` 「조회 · 수정 API」)
@@ -325,18 +386,19 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 
 글 상세와 작업 상세의 댓글은 entity `comment` 가 다룬다.(2026-12-16 사용자 결정, `docs/plan/comment/README.md`)
 
-| 하는 일                                                | 위치                                                        |
-| ------------------------------------------------------ | ----------------------------------------------------------- |
-| 댓글을 읽고 쓴다. 도배 기록을 읽고 쓴다                | `src/entities/comment/repositories/` 의 `commentRepository` |
-| AI 에 판정을 받는다                                    | 같은 파일의 `commentModerationRepository`                   |
-| 검증하고 남긴다. 비밀번호를 견준다. 답글 구조를 만든다 | `src/entities/comment/services/comment.services.ts`         |
-| 방문자의 IP 를 읽는다. 대상의 캐시를 지운다            | `src/entities/comment/actions/comment.actions.ts`           |
-| 금칙어 · 연락처 검사 · IP 해시                         | `src/shared/util/moderation.ts`                             |
-| 도배 한도의 판정                                       | `src/shared/util/usageLimit.ts`                             |
-| AI 판정의 호출                                         | `src/shared/util/aiModeration.ts`                           |
+| 하는 일                                                | 위치                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| 댓글을 읽고 쓴다. 도배 기록을 읽고 쓴다                | `src/entities/comment/repositories/` 의 `commentRepository`                 |
+| AI 에 판정을 받는다                                    | 같은 파일의 `commentModerationRepository`                                   |
+| 검증하고 남긴다. 비밀번호를 견준다. 답글 구조를 만든다 | `src/entities/comment/services/comment.services.ts`                         |
+| 방문자의 IP 를 읽는다. 대상의 캐시를 지운다            | `src/entities/comment/actions/comment.actions.ts`                           |
+| 금칙어 · 연락처 검사 · IP 해시                         | `src/shared/util/moderation.ts`                                             |
+| 도배 한도의 판정                                       | `src/shared/util/usageLimit.ts`                                             |
+| AI 판정의 호출                                         | `src/shared/util/aiModeration.ts`                                           |
+| 소개 · 제작 과정의 AI 번역과 검사                      | `src/shared/util/aiTranslate.ts` · `translation.ts` · `translationStore.ts` |
 
 - **방명록과 댓글이 함께 쓰는 검증은 `shared/util` 에 둔다.** entity 끼리는 import 할 수 없다.(3절) entity 는 자기의 한도 · 프롬프트 · 이유의 이름만 정한다.(`src/entities/guestbook/services/guestbook.services.ts`, `src/entities/comment/services/comment.services.ts`)
-- 글의 댓글과 작업의 댓글을 한 컬렉션(`comments`)에 두고 `targetType` · `targetId` 로 가른다. entity `comment` 는 `post` 와 `project` 를 import 하지 않는다. 대상이 있는지는 페이지가 보고, 서버 액션은 대상의 id 가 문서 id 의 모양인지만 본다.(`src/app/(site)/blog/[id]/page.tsx`, `model/comment.schemas.ts` 의 `CommentTargetSchema`)
+- 글의 댓글과 작업의 댓글을 한 컬렉션(`comments`)에 두고 `targetType` · `targetId` 로 가른다. entity `comment` 는 `post` 와 `project` 를 import 하지 않는다. 대상이 있는지는 페이지가 보고, 서버 액션은 대상의 id 가 문서 id 의 모양인지만 본다.(`src/app/[lang]/(site)/blog/[id]/page.tsx`, `model/comment.schemas.ts` 의 `CommentTargetSchema`)
 - 대상을 지우면 관리 화면의 삭제 버튼이 댓글을 지우는 액션을 이어 부른다. entity 끼리 부르지 못해 feature 가 잇는다.(`src/features/postManager/ui/PostDeleteButton.tsx`, `src/features/projectEditor/ui/ProjectDeleteButton.tsx`)
 - 남기기 · 삭제 · 신고 액션은 세션을 검사하지 않는다. 삭제는 남길 때 적은 비밀번호를 받는다. 비밀번호는 저장하지 않고 댓글마다 다른 값을 섞은 해시만 저장한다.(`toPasswordHash` · `isPasswordMatch`) 관리자의 액션은 `requireSession` 을 거친다.
 - 읽은 결과는 대상마다 따로 캐시한다. 태그는 `comments:<종류>:<id>` 다. 목록 화면의 댓글 수는 종류마다 `comments:<종류>` 로 캐시한다. 변경한 서버 액션이 그 대상의 태그와 종류의 태그만 지우고, 화면은 새 목록을 받아 다시 그린다.(`model/comment.constants.ts` 의 `toCommentCacheTag` · `toCommentCountCacheTag`, `actions/comment.actions.ts` 의 `runChange`)
@@ -406,7 +468,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 사용자 목록과 사용자가 본 화면을 그린다      | `src/features/visitLog/`                                                        |
 | 경로에 화면의 이름을 붙인다                  | `src/features/visitLog/model/visitLog.utils.ts`                                 |
 
-- 수집기는 `(site)` 레이아웃에만 둔다. GA 의 추적 코드와 같은 곳이다.(`src/app/(site)/layout.tsx`)
+- 수집기는 `(site)` 레이아웃에만 둔다. GA 의 추적 코드와 같은 곳이다.(`src/app/[lang]/(site)/layout.tsx`)
 - **운영 배포에서만 쌓는다.** Vercel 이 넣는 `VERCEL_ENV` 가 `production` 인지로 가린다. 개발 서버와 미리보기 배포에서는 수집기를 그리지 않고 라우트도 버린다.(`src/entities/visit/services/visit.services.ts` 의 `isVisitCollected`)
 - **쌓는 라우트는 세션을 검사하지 않는다.** 로그인 없이 누구나 부른다. 그 대신 `services` 가 형식 · 경로 · 본문의 크기를 보고, 하루 3,000건을 채우면 새 방문 기록을 만들지 않는다.(`src/entities/visit/services/visit.services.ts` 의 `saveVisit` · `toVisitChange`)
 - 관리자의 방문은 2곳에서 뺀다. 서버는 세션 쿠키가 있는 요청을 버리고, 수집기는 관리자 표시가 있는 브라우저에서 보내지 않는다. 표시는 `(panel)` 레이아웃의 `AdminGuard` 안에서 남긴다.(`src/app/api/visits/route.ts`, `src/app/admin/(panel)/layout.tsx`)
@@ -430,6 +492,9 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 최상위에 새 디렉터리 생성                  | 10개 안에서 위치를 찾는다            | Kozipsa 원칙 4                                                   |
 | 클라이언트 컴포넌트에서 `fs` · entity 호출 | 서버 `page` 가 읽어 prop 으로 넘긴다 | 서버 전용 코드가 번들에 들어간다                                 |
 | `repositories` 에서 가공                   | `services` 에서 한다                 | 가공이 흩어지면 원문 형식이 바뀔 때 고칠 곳을 못 찾는다(Kozipsa) |
+| 공개 화면에서 `next/link` 를 바로 사용     | `LocaleLink` 를 쓴다                 | 영어 화면에서 누른 링크가 한국어 화면으로 간다(3.3절)            |
+| 언어 목록을 코드에 다시 적기               | `src/config/locale.ts` 에서 읽는다   | 언어를 더할 때 고칠 곳이 흩어진다(3.3절)                         |
+| 공개 화면의 한글 문구를 컴포넌트에 적기    | 사전에 적는다                        | 다른 언어의 화면에 한국어가 남는다(3.4절)                        |
 
 ## 미정리 항목
 

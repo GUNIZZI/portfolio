@@ -10,6 +10,8 @@ export default defineConfig({
     reporter: 'list',
     use: {
         baseURL: `http://localhost:${PORT}`,
+        // 한국어 브라우저로 본다. 기본값(en-US)이면 처음 여는 주소가 영어 화면으로 옮겨진다 (docs/architecture.md 3.3절)
+        locale: 'ko-KR',
         trace: 'on-first-retry',
     },
     projects: [

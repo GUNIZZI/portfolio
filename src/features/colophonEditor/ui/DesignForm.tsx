@@ -43,6 +43,7 @@ export default function DesignForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.DESIGN}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

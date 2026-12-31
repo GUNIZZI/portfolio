@@ -81,6 +81,7 @@ Kozipsa conventions 2절에서 가져왔다.
 | 이벤트 핸들러       | **`hndl`** 접두. `handle` 금지                                                           |
 | entity 파일         | `<entity>.<역할>.ts`. 역할은 `.schemas` `.types` `.services` `.repositories` `.actions`  |
 | `model/` 파일       | `.schemas.ts` · `.types.ts` · `.utils.ts` · `.constants.ts` · `.contexts.tsx`            |
+| 문구 사전           | `<이름>.messages.ts`, 상수는 `<이름>_MESSAGES`. 위치는 4.6절                             |
 | 모션 변형           | `<대상>Variants`(`heroTitleVariants`). 파일은 `model/<슬라이스>.motions.ts`. 위젯도 같다 |
 
 `.motions.ts` 접미와 `~Variants` 이름은 이 저장소에서 새로 정했다.(2026-11-11 사용자 결정)
@@ -225,6 +226,32 @@ export { default as Hero } from './ui/Hero';
 **나누는 기준은 줄 수가 아니라 변경 이유다.**(Kozipsa 4.7)
 모션 정의(`variants`, GSAP 타임라인 구성)는 마크업과 변경 이유가 달라 `model/` 로 뺀다.
 
+### 4.6 문구 사전
+
+공개 화면의 문구는 언어마다 나눠 사전 파일에 둔다. 읽는 방법과 넣지 않는 문구는 `docs/architecture.md` 3.4절에 있다.
+
+| 문구를 쓰는 곳       | 사전 파일                                | 예                                                     |
+| -------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| feature · widget     | `model/<슬라이스>.messages.ts`           | `src/features/postDetail/model/postDetail.messages.ts` |
+| entity               | `model/<entity>.messages.ts`             | `src/entities/project/model/project.messages.ts`       |
+| `shared/ui` 컴포넌트 | 컴포넌트 폴더의 `<컴포넌트>.messages.ts` | `src/shared/ui/dialog/dialog.messages.ts`              |
+| 페이지               | `src/_app/page.messages.ts`              | 메타데이터의 제목 · 설명, 섹션을 읽지 못했을 때의 문구 |
+| 사이트 정보          | `src/config/site.ts` 의 `SITE_MESSAGES`  | 사이트의 제목 · 소개 문구                              |
+
+- 한국어 묶음을 `ko` 로 적고, 그 모양을 사전의 타입으로 쓴다. 다른 언어의 묶음은 같은 모양으로 더한다.(`src/config/locale.ts` 의 `LocaleMessages`)
+
+```ts
+const ko = {
+    empty: '아직 소개할 글이 없어요.',
+    open: (title: string) => `${title} 열기`,
+};
+
+export const FEATURED_POSTS_MESSAGES: LocaleMessages<typeof ko> = { ko };
+```
+
+- 키는 `camelCase` 로 적는다. 값이 끼어드는 문구는 함수로 적는다. 언어마다 낱말의 순서가 달라 문자열을 이어 붙여 만들지 않는다.(`src/features/commentThread/model/commentThread.messages.ts` 의 `replyTo`)
+- 문구가 어디에 쓰이는지 키 위에 주석으로 적는다. 번역할 때 화면을 보지 않고도 뜻을 알 수 있다.
+
 ## 금지사항
 
 | 금지                                   | 대신                           | 근거                                                    |
@@ -236,6 +263,7 @@ export { default as Hero } from './ui/Hero';
 | 섹션 전체에 `'use client'`             | 상호작용 부분만 떼어 낸다      | 서버에서 그릴 글자까지 JS 번들에 들어간다               |
 | 이유 없는 `eslint-disable`             | `-- 이유` 를 단다              | 일부러 끈 것인지 빠뜨린 것인지 구별할 수 없다(Kozipsa)  |
 | 파일을 복사해 이름을 그대로 둔 채 사용 | 이름을 한 번 더 확인한다       | 복사한 파일에 오타가 그대로 남는다(Kozipsa)             |
+| 문구를 문자열로 이어 붙여 만들기       | 사전에 함수로 적는다           | 언어마다 낱말의 순서가 다르다(4.6절)                    |
 
 ## 미정리 항목
 

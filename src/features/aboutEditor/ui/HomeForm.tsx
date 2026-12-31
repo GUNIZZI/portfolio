@@ -35,6 +35,7 @@ export default function HomeForm({ data }: OwnProps) {
         <SectionShell
             section={ABOUT_SECTION.HOME}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

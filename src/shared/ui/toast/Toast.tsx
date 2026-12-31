@@ -122,9 +122,9 @@ export default function Toast({ toast, onDismiss }: OwnProps) {
                 </motion.span>
             ) : null}
             <div className="min-w-0 flex-1">
-                <p className={cn('text-body font-medium break-keep', style.text)}>{message}</p>
+                <p className={cn('text-body font-medium', style.text)}>{message}</p>
                 {description ? (
-                    <div className="mt-1 text-caption break-keep whitespace-pre-line text-muted-foreground">
+                    <div className="mt-1 text-caption whitespace-pre-line text-muted-foreground">
                         {description}
                     </div>
                 ) : null}

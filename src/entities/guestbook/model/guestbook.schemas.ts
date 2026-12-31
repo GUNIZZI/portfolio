@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { GUESTBOOK_FIELD_ERROR, GUESTBOOK_LIMIT } from './guestbook.constants';
+import { DEFAULT_LOCALE } from '@/config/locale';
+
+import { GUESTBOOK_LIMIT } from './guestbook.constants';
+import { GUESTBOOK_MESSAGES, type GuestbookFieldError } from './guestbook.messages';
 
 /*
  * 규칙과 오류 문구를 함께 둔다. 폼은 따로 검사하지 않고 이 스키마가 낸 문구를 그린다.
@@ -20,21 +23,32 @@ export function cleanGuestbookText(value: string): string {
 
 const CleanTextSchema = z.string().transform(cleanGuestbookText);
 
-/** 낙서 1건의 내용. 폼과 서버가 같은 규칙으로 검증한다 */
-export const GuestbookInputSchema = z.object({
-    name: CleanTextSchema.pipe(
-        z
-            .string()
-            .min(1, { error: GUESTBOOK_FIELD_ERROR.NAME_REQUIRED })
-            .max(GUESTBOOK_LIMIT.NAME_MAX, { error: GUESTBOOK_FIELD_ERROR.NAME_MAX }),
-    ),
-    message: CleanTextSchema.pipe(
-        z
-            .string()
-            .min(1, { error: GUESTBOOK_FIELD_ERROR.MESSAGE_REQUIRED })
-            .max(GUESTBOOK_LIMIT.MESSAGE_MAX, { error: GUESTBOOK_FIELD_ERROR.MESSAGE_MAX }),
-    ),
-});
+/**
+ * 낙서 1건의 내용을 검증하는 스키마를 만든다. 폼과 서버가 같은 규칙으로 검증한다.
+ * 오류 문구만 언어마다 다르다. 폼은 화면의 언어로 된 문구를 넘겨 만든다
+ * @param fieldError - 항목이 규칙에 맞지 않을 때 낼 문구
+ */
+export function createGuestbookInputSchema(fieldError: GuestbookFieldError) {
+    return z.object({
+        name: CleanTextSchema.pipe(
+            z
+                .string()
+                .min(1, { error: fieldError.nameRequired })
+                .max(GUESTBOOK_LIMIT.NAME_MAX, { error: fieldError.nameMax }),
+        ),
+        message: CleanTextSchema.pipe(
+            z
+                .string()
+                .min(1, { error: fieldError.messageRequired })
+                .max(GUESTBOOK_LIMIT.MESSAGE_MAX, { error: fieldError.messageMax }),
+        ),
+    });
+}
+
+/** 한국어 문구를 내는 스키마. 서버는 통과했는지만 보고 문구를 쓰지 않는다 */
+export const GuestbookInputSchema = createGuestbookInputSchema(
+    GUESTBOOK_MESSAGES[DEFAULT_LOCALE].fieldError,
+);
 
 /** 폼이 서버 액션에 보내는 값. 낙서의 내용에 자동 입력을 가리는 값 2개가 붙는다 */
 export const GuestbookSubmitSchema = GuestbookInputSchema.extend({

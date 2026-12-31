@@ -5,13 +5,18 @@ import { Save } from 'lucide-react';
 import type { AboutSection } from '@/entities/about/model/about.constants';
 import { Button } from '@/shared/ui/button/button';
 import Panel from '@/shared/ui/panel/Panel';
+import TranslationStatus from '@/shared/ui/translationStatus/TranslationStatus';
+import type { TranslationStateData } from '@/shared/util/translation';
 
 import { SECTION_LABEL, SECTION_PLACE } from '../model/aboutEditor.constants';
+import { useRetranslate } from '../model/useRetranslate';
 
 interface OwnProps {
     section: AboutSection;
     /** 수정 일시 문구. 기록이 없으면 null */
     updatedAtText: string | null;
+    /** 언어마다의 번역 상태 */
+    translations: TranslationStateData[];
     /** 저장 버튼을 누를 수 없는가 */
     isBlocked: boolean;
     isPending: boolean;
@@ -20,16 +25,18 @@ interface OwnProps {
     children: ReactNode;
 }
 
-/** 섹션 하나의 틀. 제목 · 보이는 곳 · 수정 일시와, 아래에 그 섹션만 저장하는 버튼이 있다 */
+/** 섹션 하나의 틀. 제목 · 보이는 곳 · 수정 일시 · 번역 상태와, 아래에 그 섹션만 저장하는 버튼이 있다 */
 export default function SectionShell({
     section,
     updatedAtText,
+    translations,
     isBlocked,
     isPending,
     onSubmit,
     children,
 }: OwnProps) {
     const label = SECTION_LABEL[section];
+    const { isRetranslating, hndlRetranslate } = useRetranslate(section);
     const headingId = `about-section-${section}`;
 
     return (
@@ -50,6 +57,12 @@ export default function SectionShell({
                     <p className="mt-1 text-caption text-muted-foreground">
                         {SECTION_PLACE[section]}
                     </p>
+                    <TranslationStatus
+                        items={translations}
+                        isRetranslating={isRetranslating}
+                        onRetranslate={hndlRetranslate}
+                        className="mt-4 border-t border-border pt-4"
+                    />
                 </div>
                 {children}
                 <div className="flex flex-wrap items-center justify-end gap-4 rounded-b-xl py-5">

@@ -41,6 +41,7 @@ export default function DevelopForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.DEVELOP}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

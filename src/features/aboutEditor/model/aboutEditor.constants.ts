@@ -19,6 +19,7 @@ export const SECTION_PLACE = {
 /** 문구. 초안이다.(docs/plan/admin/about/README.md 검토 필요 사항의 「문구」) */
 export const EDITOR_MESSAGE = {
     SAVE_FAILED: '저장하지 못했습니다. 다시 시도해 주세요',
+    RETRANSLATE_FAILED: '번역하지 못했습니다. 다시 시도해 주세요',
     LOAD_FAILED_TITLE: '소개 내용을 불러오지 못했습니다',
     LOAD_FAILED_DESCRIPTION: '잠시 후 다시 시도해 주세요.',
 } as const;

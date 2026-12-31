@@ -149,6 +149,23 @@
 - 저장한 직후 공개 화면에 반영한다. 서버가 「제작 과정」 페이지와 홈의 캐시를 지운다.
 - 머리의 한 줄 요약과 과정의 단계는 홈의 제작 과정 섹션에도 보인다.([홈 기획](../../home/README.md) 「제작 과정 섹션」)
 
+### 번역
+
+- **저장한 글은 영어 · 일본어 · 중국어(간체)로 자동 번역해 함께 저장한다.**(2026-12-31 사용자 결정) 공개 화면은 저장해 둔 번역을 읽는다. 방문자가 볼 때 AI 를 부르지 않는다.
+- 섹션을 저장하면 원문을 먼저 저장하고, 번역은 응답을 보낸 뒤에 이어서 한다. 저장 버튼은 번역을 기다리지 않는다.
+- **번역을 확인하거나 고치는 화면은 두지 않는다.** 검사를 통과한 번역만 저장하고 바로 공개한다.(2026-12-31 사용자 결정) 검사는 4겹이다.(`src/shared/util/translation.ts`)
+    - 모양: 번역한 글의 개수가 원문과 같고, 빈 글이 없고, 원문과 같은 입력 규칙에 맞는다.
+    - 바꾸면 안 되는 값: 숫자를 센 날 · 역할 · 이어지는 섹션 · 링크의 주소 · 기술 이름 · 폰트 이름과 견본 글꼴은 AI 에 보내지 않아 원문 그대로 남는다. 글 안의 숫자는 번역에서도 값과 개수가 같아야 한다.
+    - 언어: 글마다 본다. 한글이 남아 있지 않고, 영어에는 한자와 가나가, 중국어에는 가나가 없다. 한자로만 된 글이 일본어인지 중국어인지는 AI 검토가 본다.
+    - AI 검토: 번역과 따로 AI 를 한 번 더 불러 누락 · 덧붙임 · 오역을 찾는다.
+- 검사에 걸리면 지적을 넣어 1번 다시 번역한다. 또 걸리면 그 언어는 실패다. 한 언어의 번역이 4분 안에 끝나지 않아도 실패다. 실패한 언어의 번역은 저장하지 않는다.
+- **공개 화면은 지금 원문으로 만든 번역이 있을 때만 번역을 보여 준다.** 번역 중이거나 실패한 언어의 화면에는 한국어 원문이 나온다. 원문을 다시 저장하면 앞선 번역은 지운다.
+- 섹션마다 제목 아래에 번역 상태를 한 줄로 적는다. 언어마다 완료 · 번역 중 · 실패 · 번역 없음이고, 실패한 언어는 어느 검사에서 걸렸는지 함께 적는다.(`src/shared/ui/translationStatus/TranslationStatus.md`)
+- 번역을 마친 언어는 「번역 보기」 를 펼쳐 번역한 글을 읽는다. 읽기만 하고 고치지 않는다.(2027-01-01 사용자 결정)
+- 「다시 번역」 을 누르면 저장해 둔 원문으로 그 섹션을 모든 언어로 다시 번역한다. 폼에서 고치는 중인 값은 쓰지 않는다. 번역을 마칠 때까지 버튼은 진행 중으로 보인다.
+- 번역하는 모델은 `claude-sonnet-5-6` 이다.(2026-12-31 사용자 결정, `src/shared/util/aiTranslate.ts`)
+- 한 번도 저장하지 않은 섹션은 번역하지 않는다. 번역을 둘 문서가 없다. 처음 값이 보이는 섹션은 어느 언어에서나 한국어다. 한 번 저장하면 번역한다.(「처음 값」)
+
 ### 메뉴
 
 - **GNB 의 5번째 메뉴로 「제작 과정」 을 둔다.**(요구사항 2 · 9) 메뉴의 순서는 [대시보드 기획](../dashboard/README.md) 「GNB」에서 정한다.
@@ -170,6 +187,7 @@
 | F-01 | 내용 수정                               | S-01 · S-02 | 섹션 7개를 섹션별로 저장한다                                                                               |
 | F-02 | 목록 고치기                             | S-01        | 목록의 항목을 더하고 빼고 순서를 바꾼다. 기술은 칩 목록이다                                                |
 | F-03 | 역할 · 이어지는 섹션 · 견본 글꼴 고르기 | S-01        | 과정의 단계와 디자인의 단락은 역할을, 과정의 단계는 이어지는 섹션을, 폰트는 견본 글꼴을 선택 상자로 고른다 |
+| F-04 | 번역                                    | S-01        | 저장하면 3개 언어로 자동 번역한다. 섹션마다 번역 상태를 보여 주고 「다시 번역」 으로 다시 돌린다           |
 
 ## 데이터
 
@@ -191,16 +209,17 @@
 
 ### 항목
 
-| 내용         | 항목                                                                | 전에 있던 곳             |
-| ------------ | ------------------------------------------------------------------- | ------------------------ |
-| 머리         | `summary`, 숫자마다의 `label` · `value`, `statsDate`                | `COLOPHON_SUMMARY` 등    |
-| 과정         | 단계마다의 `title` · `role` · `sectionId`                           | `COLOPHON_PROCESS_STEPS` |
-| 디자인       | 단락마다의 `title` · `role` · `description`                         | `COLOPHON_DESIGN_STEPS`  |
-| 개발 과정    | 단계마다의 `title` · `work` · `example` · `links`(`label` · `href`) | `COLOPHON_DEVELOP_STEPS` |
-| 장치         | 장치마다의 `name` · `count` · `prevents` · `example`                | `COLOPHON_GUARDS`        |
-| 사람이 한 일 | 항목마다의 `title` · `description`                                  | `COLOPHON_HUMAN_WORKS`   |
-| 기술과 폰트  | `techs`, 폰트마다의 `name` · `face` · `usage` · `license`           | `COLOPHON_TECH_LIST` 등  |
-| 섹션마다     | `updatedAt`                                                         | 없다. 서버가 기록한다    |
+| 내용         | 항목                                                                                                         | 전에 있던 곳             |
+| ------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| 머리         | `summary`, 숫자마다의 `label` · `value`, `statsDate`                                                         | `COLOPHON_SUMMARY` 등    |
+| 과정         | 단계마다의 `title` · `role` · `sectionId`                                                                    | `COLOPHON_PROCESS_STEPS` |
+| 디자인       | 단락마다의 `title` · `role` · `description`                                                                  | `COLOPHON_DESIGN_STEPS`  |
+| 개발 과정    | 단계마다의 `title` · `work` · `example` · `links`(`label` · `href`)                                          | `COLOPHON_DEVELOP_STEPS` |
+| 장치         | 장치마다의 `name` · `count` · `prevents` · `example`                                                         | `COLOPHON_GUARDS`        |
+| 사람이 한 일 | 항목마다의 `title` · `description`                                                                           | `COLOPHON_HUMAN_WORKS`   |
+| 기술과 폰트  | `techs`, 폰트마다의 `name` · `face` · `usage` · `license`                                                    | `COLOPHON_TECH_LIST` 등  |
+| 섹션마다     | `updatedAt`                                                                                                  | 없다. 서버가 기록한다    |
+| 섹션마다     | `translations` 의 `en` · `ja` · `zh`. 언어마다 상태 · 번역한 내용 · 실패한 이유 · 번역에 쓴 원문의 저장 시각 | 없다. 서버가 기록한다    |
 
 전에 있던 곳은 모두 `src/features/colophon/model/colophon.constants.ts` 의 상수다. 지금은 처음 값으로 entity 에 있다.
 
@@ -212,8 +231,9 @@
 | 쓰기 | 폼 → `actions`(서버 액션) → `services` → `repositories` → 저장소 |
 
 - 내용은 entity `colophon` 이 다룬다.(`src/entities/colophon/README.md`)
+- 번역은 저장하는 서버 액션이 응답을 보낸 뒤에 이어서 돌린다. `services` 가 원문을 다시 읽고, `repositories` 가 AI 를 불러 번역한 결과를 섹션 문서에 쓴다.(`src/entities/colophon/actions/colophon.actions.ts`)
 - 쓰기는 서버에서 세션을 다시 검사하고 zod 스키마로 검증한다.(`docs/architecture.md` 4절 · 4.2절)
-- 공개 화면의 feature 는 `page` 가 읽어 넘긴 값을 그린다.(`src/app/(site)/colophon/page.tsx` · `src/app/(site)/page.tsx`)
+- 공개 화면의 feature 는 `page` 가 읽어 넘긴 값을 그린다.(`src/app/[lang]/(site)/colophon/page.tsx` · `src/app/[lang]/(site)/page.tsx`)
 
 ## 접근성 · 성능 고려
 

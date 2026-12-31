@@ -9,6 +9,8 @@ import HumanForm from '../HumanForm';
 import ProcessForm from '../ProcessForm';
 import StackForm from '../StackForm';
 
+// 번역 상태가 화면을 다시 읽을 때 쓴다. 테스트에는 라우터가 없다
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/shared/ui/toast/ToastProvider', () => ({
     useToast: () => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
@@ -21,11 +23,20 @@ const HUMAN = {
         items: [1, 2, 3].map((order) => ({ title: `제목 ${order}`, description: '설명' })),
     },
     updatedAtText: null,
+    translations: [],
 };
 
-const PROCESS = { content: COLOPHON_DEFAULT_CONTENT.process, updatedAtText: null };
-const DEVELOP = { content: COLOPHON_DEFAULT_CONTENT.develop, updatedAtText: null };
-const STACK = { content: COLOPHON_DEFAULT_CONTENT.stack, updatedAtText: null };
+const PROCESS = {
+    content: COLOPHON_DEFAULT_CONTENT.process,
+    updatedAtText: null,
+    translations: [],
+};
+const DEVELOP = {
+    content: COLOPHON_DEFAULT_CONTENT.develop,
+    updatedAtText: null,
+    translations: [],
+};
+const STACK = { content: COLOPHON_DEFAULT_CONTENT.stack, updatedAtText: null, translations: [] };
 
 function getInput(name: string) {
     const input = document.querySelector<HTMLInputElement>(`[name="${name}"]`);
@@ -107,7 +118,11 @@ describe('제작 과정 폼의 검증', () => {
 
     it('과정의 단계가 하나만 남으면 뺄 수 없다', () => {
         const [first] = COLOPHON_DEFAULT_CONTENT.process.items;
-        render(<ProcessForm data={{ content: { items: [first!] }, updatedAtText: null }} />);
+        render(
+            <ProcessForm
+                data={{ content: { items: [first!] }, updatedAtText: null, translations: [] }}
+            />,
+        );
 
         expect(screen.getByRole('button', { name: '1단계 빼기' })).toBeDisabled();
     });
@@ -222,7 +237,11 @@ describe('제작 과정 폼의 검증', () => {
 
     it('목록에 1개만 남으면 뺄 수 없다. 링크는 모두 뺄 수 있다', () => {
         const [step] = COLOPHON_DEFAULT_CONTENT.develop.items;
-        render(<DevelopForm data={{ content: { items: [step!] }, updatedAtText: null }} />);
+        render(
+            <DevelopForm
+                data={{ content: { items: [step!] }, updatedAtText: null, translations: [] }}
+            />,
+        );
 
         expect(screen.getByRole('button', { name: '1단계 빼기' })).toBeDisabled();
         expect(screen.getByRole('button', { name: '1단계 링크 1 빼기' })).toBeEnabled();

@@ -10,11 +10,8 @@ import {
     setCommentStatusAction,
     submitAdminReplyAction,
 } from '@/entities/comment/actions/comment.actions';
-import {
-    COMMENT_ADMIN_LABEL,
-    COMMENT_LIMIT,
-    COMMENT_STATUS,
-} from '@/entities/comment/model/comment.constants';
+import { COMMENT_LIMIT, COMMENT_STATUS } from '@/entities/comment/model/comment.constants';
+import { COMMENT_MESSAGES } from '@/entities/comment/model/comment.messages';
 import { cleanCommentMessage } from '@/entities/comment/model/comment.schemas';
 import {
     COMMENT_CHANGE_STATUS,
@@ -139,7 +136,7 @@ export default function CommentAdminItem({ comment }: OwnProps) {
                                 {comment.isNew ? <NewBadge label={MANAGER_MESSAGE.NEW} /> : null}
                                 {comment.isAdmin ? (
                                     <span className="rounded-md bg-badge px-2 py-0.75 text-2xs font-semibold">
-                                        {COMMENT_ADMIN_LABEL}
+                                        {COMMENT_MESSAGES.ko.adminLabel}
                                     </span>
                                 ) : null}
                                 <span className="text-2xs text-muted-foreground tabular-nums">

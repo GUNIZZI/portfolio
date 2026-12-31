@@ -9,8 +9,10 @@ import { Button } from '@/shared/ui/button/button';
 import { Dialog } from '@/shared/ui/dialog/dialog';
 import BrandIcon from '@/shared/ui/icon/BrandIcon';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { KAKAO_SDK, POST_ACTION_TEXT } from '../model/postDetail.constants';
+import { KAKAO_SDK } from '../model/postDetail.constants';
+import { POST_DETAIL_MESSAGES } from '../model/postDetail.messages';
 import { toFacebookShareUrl, toXShareUrl } from '../model/postDetail.utils';
 import PostShareTarget from './PostShareTarget';
 import PostShareUrlField from './PostShareUrlField';
@@ -68,6 +70,7 @@ interface OwnProps {
  * (docs/plan/blog/README.md 「공유」, wireframe.html 의 P-03)
  */
 export default function PostShare({ url, title, kakaoKey }: OwnProps) {
+    const messages = useMessages(POST_DETAIL_MESSAGES);
     const toast = useToast();
     const urlHeadingId = useId();
     const targetHeadingId = useId();
@@ -94,10 +97,10 @@ export default function PostShare({ url, title, kakaoKey }: OwnProps) {
             }
             // 버전에 따라 Promise 를 낼 수 있어 거절된 것도 함께 받는다
             Promise.resolve(kakao.Share.sendScrap({ requestUrl: url })).catch(() => {
-                toast.error(POST_ACTION_TEXT.KAKAO_FAILED);
+                toast.error(messages.kakaoFailed);
             });
         } catch {
-            toast.error(POST_ACTION_TEXT.KAKAO_FAILED);
+            toast.error(messages.kakaoFailed);
         }
     }
 
@@ -107,7 +110,7 @@ export default function PostShare({ url, title, kakaoKey }: OwnProps) {
         } catch (error) {
             // 방문자가 공유 창을 닫은 것은 실패가 아니다
             if (error instanceof Error && error.name === 'AbortError') return;
-            toast.error(POST_ACTION_TEXT.SHARE_FAILED);
+            toast.error(messages.shareFailed);
         }
     }
 
@@ -130,15 +133,15 @@ export default function PostShare({ url, title, kakaoKey }: OwnProps) {
     return (
         <div className="ml-auto flex shrink-0 items-center">
             <Dialog
-                title={POST_ACTION_TEXT.SHARE_TITLE}
+                title={messages.shareTitle}
                 open={isOpen}
                 onOpenChange={setIsOpen}
                 trigger={
                     <Button
                         variant="outlineSlim"
                         size="md"
-                        aria-label={POST_ACTION_TEXT.SHARE}
-                        title={POST_ACTION_TEXT.SHARE}
+                        aria-label={messages.share}
+                        title={messages.share}
                         className={ICON_BUTTON_CLASS}
                     >
                         <Share2 aria-hidden="true" />
@@ -149,13 +152,13 @@ export default function PostShare({ url, title, kakaoKey }: OwnProps) {
                 <div className="flex min-w-0 flex-col gap-6">
                     <section className="flex flex-col gap-3">
                         <h3 id={urlHeadingId} className={HEADING_CLASS}>
-                            {POST_ACTION_TEXT.URL_HEADING}
+                            {messages.urlHeading}
                         </h3>
                         <PostShareUrlField url={url} labelId={urlHeadingId} />
                     </section>
                     <section className="flex flex-col gap-3">
                         <h3 id={targetHeadingId} className={HEADING_CLASS}>
-                            {POST_ACTION_TEXT.TARGET_HEADING}
+                            {messages.targetHeading}
                         </h3>
                         {/* 한 줄에 들지 않으면 아래 줄로 내려간다 */}
                         <ul
@@ -164,27 +167,27 @@ export default function PostShare({ url, title, kakaoKey }: OwnProps) {
                         >
                             {kakaoKey ? (
                                 <PostShareTarget
-                                    label={POST_ACTION_TEXT.KAKAO}
+                                    label={messages.kakao}
                                     icon={<BrandIcon name="kakaotalk" size={TARGET_ICON_SIZE} />}
                                     isDisabled={isKakaoPending}
                                     hndlClick={hndlKakao}
                                 />
                             ) : null}
                             <PostShareTarget
-                                label={POST_ACTION_TEXT.X}
+                                label={messages.x}
                                 icon={<BrandIcon name="x" size={TARGET_ICON_SIZE} />}
                                 href={toXShareUrl(url, title)}
                                 hndlClick={hndlClose}
                             />
                             <PostShareTarget
-                                label={POST_ACTION_TEXT.FACEBOOK}
+                                label={messages.facebook}
                                 icon={<BrandIcon name="facebook" size={TARGET_ICON_SIZE} />}
                                 href={toFacebookShareUrl(url)}
                                 hndlClick={hndlClose}
                             />
                             {canShare ? (
                                 <PostShareTarget
-                                    label={POST_ACTION_TEXT.OTHER_APP}
+                                    label={messages.otherApp}
                                     icon={<Ellipsis aria-hidden="true" />}
                                     hndlClick={hndlShare}
                                 />

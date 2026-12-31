@@ -1,15 +1,5 @@
 import type { DoodleShape, DoodleTone } from '@/shared/ui/doodle/doodle.constants';
 
-/** 블로그의 목록이 띄우는 문구.(docs/plan/blog/README.md 「화면 문구」) */
-export const POST_EXPLORER_TEXT = {
-    /** 공개한 글이 하나도 없을 때 */
-    EMPTY: '아직 글이 없습니다.',
-    /** 고른 출처와 태그에 맞는 글이 없을 때 */
-    NO_MATCH: '조건에 맞는 글이 없습니다.',
-    /** 글 줄의 좋아요 수 앞에서 스크린 리더에만 읽어 주는 이름 */
-    LIKE_COUNT: '좋아요',
-} as const;
-
 /** 글 줄의 낙서로 고를 모양. 작게 그려도 알아볼 수 있는 것만 둔다 */
 export const ROW_DOODLE_SHAPES = [
     'crown',

@@ -3,9 +3,11 @@ import { Button } from '@/shared/ui/button/button';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table/table';
+import { getMessages } from '@/shared/util/getMessages';
 import { REPOSITORY_URL } from '@/config/site';
 
 import { COLOPHON_FONT_FACE_CLASS, COLOPHON_SECTION_ID } from '../model/colophon.constants';
+import { COLOPHON_MESSAGES } from '../model/colophon.messages';
 import ColophonSection from './ColophonSection';
 import LayerDiagram from './LayerDiagram';
 import ProcessSteps from './ProcessSteps';
@@ -24,8 +26,9 @@ interface OwnProps {
  * 글과 표는 서버에서 그리고, 움직이는 과정 그림과 구조 그림만 클라이언트 컴포넌트다.
  * 목록은 자리를 key 로 쓴다. 항목에 고유한 값이 없고, 제목은 관리 화면에서 고칠 수 있어 겹칠 수 있다.
  */
-export default function Colophon({ data }: OwnProps) {
-    const { head, process, design, develop, guards, human, stack } = data;
+export default async function Colophon({ data }: OwnProps) {
+    const messages = await getMessages(COLOPHON_MESSAGES);
+    const { head, process, design, develop, guards, human, stack, lang } = data;
 
     return (
         <>
@@ -34,7 +37,7 @@ export default function Colophon({ data }: OwnProps) {
                 <MarkerHeading as="h1" underline="primary" underlineClassName="w-60">
                     HOW THIS SITE IS BUILT
                 </MarkerHeading>
-                <p className="max-w-2xl text-lead leading-relaxed text-foreground">
+                <p lang={lang.head} className="max-w-2xl text-lead leading-relaxed text-foreground">
                     {head.summary}
                 </p>
                 <div className="flex flex-wrap items-end justify-between gap-6">
@@ -42,7 +45,10 @@ export default function Colophon({ data }: OwnProps) {
                         <dl className="flex flex-wrap gap-x-10 gap-y-4">
                             {head.stats.map((stat, index) => (
                                 <div key={index} className="flex flex-col gap-1">
-                                    <dt className="text-caption text-muted-foreground">
+                                    <dt
+                                        lang={lang.head}
+                                        className="text-caption text-muted-foreground"
+                                    >
                                         {stat.label}
                                     </dt>
                                     <dd className="text-stat font-bold text-strong">
@@ -51,16 +57,18 @@ export default function Colophon({ data }: OwnProps) {
                                 </div>
                             ))}
                         </dl>
-                        <p className="text-2xs text-muted-foreground">집계. {head.statsDate}</p>
+                        <p className="text-2xs text-muted-foreground">
+                            {messages.statsDate(head.statsDate)}
+                        </p>
                     </div>
                     <Button asChild variant="outlineBrand" size="md" effect="sweep" arrow="end">
                         <a
                             href={REPOSITORY_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="GitHub에서 코드 보기 (새 탭)"
+                            aria-label={messages.newTab(messages.viewCode)}
                         >
-                            GitHub에서 코드 보기
+                            {messages.viewCode}
                         </a>
                     </Button>
                 </div>
@@ -70,17 +78,17 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.PROCESS}
                 title="PROCESS"
-                lead="제작 단계별로 작업 내용을 정리했습니다. 단계를 선택하면 해당 설명으로 이동합니다."
+                lead={messages.lead.process}
                 underline="brand"
             >
-                <ProcessSteps steps={process.items} isLinked />
+                <ProcessSteps steps={process.items} lang={lang.process} isLinked />
             </ColophonSection>
 
             {/* 3. 디자인 */}
             <ColophonSection
                 id={COLOPHON_SECTION_ID.DESIGN}
                 title="DESIGN"
-                lead="제가 좋아하는 스타일을 바탕으로 콘셉트를 정하고, 참고 이미지를 모아 GPT에 시안을 요청했습니다."
+                lead={messages.lead.design}
                 underline="primary"
             >
                 <ol className="grid gap-4 sm:grid-cols-2">
@@ -89,9 +97,14 @@ export default function Colophon({ data }: OwnProps) {
                             <span aria-hidden="true" className="font-marker text-stat text-primary">
                                 {String(index + 1).padStart(2, '0')}
                             </span>
-                            <h3 className="text-lead font-bold text-strong">{step.title}</h3>
+                            <h3 lang={lang.design} className="text-lead font-bold text-strong">
+                                {step.title}
+                            </h3>
                             <RoleBadge role={step.role} />
-                            <p className="text-sm leading-relaxed text-muted-foreground">
+                            <p
+                                lang={lang.design}
+                                className="text-sm leading-relaxed text-muted-foreground"
+                            >
                                 {step.description}
                             </p>
                         </li>
@@ -103,7 +116,7 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.DEVELOP}
                 title="DEVELOP"
-                lead="기능은 기획부터 커밋까지 다섯 단계를 거쳐 완성했습니다. 관리자 대시보드를 예로 각 단계에서 한 일을 정리했습니다."
+                lead={messages.lead.develop}
                 underline="brand"
             >
                 <Panel className="p-[clamp(12px,3vw,28px)]">
@@ -113,16 +126,18 @@ export default function Colophon({ data }: OwnProps) {
                     */}
                     <div
                         role="region"
-                        aria-label="개발 과정 표. 화면이 좁으면 좌우로 스크롤할 수 있습니다."
+                        aria-label={messages.developTable.name}
                         tabIndex={0}
                         className="w-full overflow-x-auto"
                     >
                         <table className="w-full text-sm">
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead scope="col">단계</TableHead>
-                                    <TableHead scope="col">작업 내용</TableHead>
-                                    <TableHead scope="col">대시보드 적용 사례</TableHead>
+                                    <TableHead scope="col">{messages.developTable.step}</TableHead>
+                                    <TableHead scope="col">{messages.developTable.work}</TableHead>
+                                    <TableHead scope="col">
+                                        {messages.developTable.example}
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -141,10 +156,16 @@ export default function Colophon({ data }: OwnProps) {
                                             {step.title}
                                         </TableHead>
                                         {/* 문장이 길어 줄을 바꾼다. 좁은 화면에서는 최소 폭만큼 표가 가로로 스크롤한다 */}
-                                        <TableCell className="min-w-56 align-top leading-relaxed whitespace-normal">
+                                        <TableCell
+                                            lang={lang.develop}
+                                            className="min-w-56 align-top leading-relaxed whitespace-normal"
+                                        >
                                             {step.work}
                                         </TableCell>
-                                        <TableCell className="min-w-56 align-top leading-relaxed whitespace-normal text-muted-foreground">
+                                        <TableCell
+                                            lang={lang.develop}
+                                            className="min-w-56 align-top leading-relaxed whitespace-normal text-muted-foreground"
+                                        >
                                             {step.example}
                                             {step.links.length > 0 ? (
                                                 <ul className="mt-1.5 flex flex-col gap-1">
@@ -154,7 +175,9 @@ export default function Colophon({ data }: OwnProps) {
                                                                 href={link.href}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
-                                                                aria-label={`${link.label} (새 탭)`}
+                                                                aria-label={messages.newTab(
+                                                                    link.label,
+                                                                )}
                                                                 className="text-caption break-all text-strong underline underline-offset-4 hover:text-primary"
                                                             >
                                                                 {link.label}
@@ -177,14 +200,16 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.GUARDS}
                 title="GUARDRAILS"
-                lead="Claude와 작업할 때도 프로젝트 규칙을 일관되게 적용할 수 있도록 문서와 자동 검사를 마련했습니다."
+                lead={messages.lead.guards}
                 underline="primary"
             >
                 <ul className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
                     {guards.items.map((guard, index) => (
                         <li key={index} className={`${CARD_CLASS} flex flex-col gap-3 p-5`}>
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <h3 className="text-lead font-bold text-strong">{guard.name}</h3>
+                                <h3 lang={lang.guards} className="text-lead font-bold text-strong">
+                                    {guard.name}
+                                </h3>
                                 <span className="rounded-md bg-chip px-2.5 py-1 text-2xs text-muted-foreground">
                                     {guard.count}
                                 </span>
@@ -192,15 +217,19 @@ export default function Colophon({ data }: OwnProps) {
                             <dl className="flex flex-col gap-2 text-sm leading-relaxed">
                                 <div>
                                     <dt className="text-2xs font-semibold text-muted-foreground">
-                                        점검 항목
+                                        {messages.guard.prevents}
                                     </dt>
-                                    <dd className="text-foreground">{guard.prevents}</dd>
+                                    <dd lang={lang.guards} className="text-foreground">
+                                        {guard.prevents}
+                                    </dd>
                                 </div>
                                 <div>
                                     <dt className="text-2xs font-semibold text-muted-foreground">
-                                        적용 예
+                                        {messages.guard.example}
                                     </dt>
-                                    <dd className="text-muted-foreground">{guard.example}</dd>
+                                    <dd lang={lang.guards} className="text-muted-foreground">
+                                        {guard.example}
+                                    </dd>
                                 </div>
                             </dl>
                         </li>
@@ -212,14 +241,19 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.HUMAN}
                 title="HUMAN"
-                lead="제가 맡은 일입니다."
+                lead={messages.lead.human}
                 underline="brand"
             >
                 <ul className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
                     {human.items.map((work, index) => (
                         <li key={index} className={`${CARD_CLASS} flex flex-col gap-2.5 p-6`}>
-                            <h3 className="text-lead font-bold text-strong">{work.title}</h3>
-                            <p className="text-sm leading-relaxed text-muted-foreground">
+                            <h3 lang={lang.human} className="text-lead font-bold text-strong">
+                                {work.title}
+                            </h3>
+                            <p
+                                lang={lang.human}
+                                className="text-sm leading-relaxed text-muted-foreground"
+                            >
                                 {work.description}
                             </p>
                         </li>
@@ -231,17 +265,17 @@ export default function Colophon({ data }: OwnProps) {
             <ColophonSection
                 id={COLOPHON_SECTION_ID.STACK}
                 title="STACK"
-                lead="사이트에 사용한 기술, 코드 구조, 글꼴을 정리했습니다. 코드는 상위 계층에서 하위 계층을 참조하는 구조입니다."
+                lead={messages.lead.stack}
                 underline="primary"
             >
                 <div className="flex flex-col gap-8">
                     {[
                         {
-                            label: '개발 기술',
+                            label: messages.techGroup.develop,
                             items: stack.techs.filter((tech) => !COLLABORATION_TOOLS.has(tech)),
                         },
                         {
-                            label: 'AI 협업 도구',
+                            label: messages.techGroup.collaboration,
                             items: stack.techs.filter((tech) => COLLABORATION_TOOLS.has(tech)),
                         },
                     ].map(
@@ -275,8 +309,10 @@ export default function Colophon({ data }: OwnProps) {
                                 >
                                     {font.name}
                                 </span>
-                                <span className="text-sm text-foreground">{font.usage}</span>
-                                <span className="text-2xs text-muted-foreground">
+                                <span lang={lang.stack} className="text-sm text-foreground">
+                                    {font.usage}
+                                </span>
+                                <span lang={lang.stack} className="text-2xs text-muted-foreground">
                                     {font.license}
                                 </span>
                             </li>

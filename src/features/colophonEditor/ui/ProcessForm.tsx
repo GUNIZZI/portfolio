@@ -53,6 +53,7 @@ export default function ProcessForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.PROCESS}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

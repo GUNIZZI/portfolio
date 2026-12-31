@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 
 import { ToastProvider } from '@/shared/ui/toast/ToastProvider';
+import { getMessages } from '@/shared/util/getMessages';
 
-import { POST_ACTION_TEXT } from '../model/postDetail.constants';
+import { POST_DETAIL_MESSAGES } from '../model/postDetail.messages';
 import PostLike from './PostLike';
 import PostLikeButtonView from './PostLikeButtonView';
 import PostShare from './PostShare';
@@ -22,17 +23,14 @@ interface OwnProps {
  * 좋아요의 수는 줄 안에서 따로 읽는다. 읽는 동안에는 수가 없는 비활성 버튼을 둔다.
  * 토스트는 이 줄만 써서 여기에 둔다.(docs/plan/blog/README.md 「공유 · 좋아요 줄」)
  */
-export default function PostActionBar({ postId, title, shareUrl }: OwnProps) {
+export default async function PostActionBar({ postId, title, shareUrl }: OwnProps) {
+    const messages = await getMessages(POST_DETAIL_MESSAGES);
     // 브라우저에 실리는 공개 값이다. 서버에서 읽어 넘긴다.(src/_app/SiteAnalytics.tsx 와 같은 방식)
     const kakaoKey = process.env['NEXT_PUBLIC_KAKAO_JS_KEY'];
 
     return (
         // 버튼의 수가 달라져도 줄의 높이는 44px 그대로다
-        <div
-            role="group"
-            aria-label={POST_ACTION_TEXT.GROUP}
-            className="flex min-h-11 items-center gap-2"
-        >
+        <div role="group" aria-label={messages.group} className="flex min-h-11 items-center gap-2">
             <ToastProvider>
                 <Suspense fallback={<PostLikeButtonView count={null} isDisabled />}>
                     <PostLike id={postId} />

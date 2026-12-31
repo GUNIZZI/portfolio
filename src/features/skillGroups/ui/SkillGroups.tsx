@@ -1,17 +1,19 @@
-import Link from 'next/link';
-
 import type { AboutSkillGroupData } from '@/entities/about/model/about.types';
 import { Button } from '@/shared/ui/button/button';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
+import type { Locale } from '@/config/locale';
 
 /** 분야별 기술 묶음. 묶음마다 어디에 썼는지 한 줄과 기술 이름을 둔다 */
 interface OwnProps {
     /** 분야별 기술 묶음. 페이지가 저장소에서 읽어 넘긴다 */
     groups: AboutSkillGroupData[];
+    /** 내용의 언어. 번역을 그리면 화면의 언어이고, 번역이 없어 원문을 그리면 한국어다 */
+    lang: Locale;
 }
 
-export default function SkillGroups({ groups }: OwnProps) {
+export default function SkillGroups({ groups, lang }: OwnProps) {
     return (
         <section className="mx-auto mt-12 max-w-page px-gutter">
             <Panel className="flex flex-col gap-7 p-[clamp(20px,5vw,48px)]">
@@ -32,7 +34,7 @@ export default function SkillGroups({ groups }: OwnProps) {
                     arrow="end"
                     className="self-start"
                 >
-                    <Link href="/uses">See What I Use</Link>
+                    <LocaleLink href="/uses">See What I Use</LocaleLink>
                 </Button>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
                     {groups.map((group) => (
@@ -51,7 +53,9 @@ export default function SkillGroups({ groups }: OwnProps) {
                                     </li>
                                 ))}
                             </ul>
-                            <p className="leading-relaxed text-muted-foreground">{group.usage}</p>
+                            <p lang={lang} className="leading-relaxed text-muted-foreground">
+                                {group.usage}
+                            </p>
                         </li>
                     ))}
                 </ul>

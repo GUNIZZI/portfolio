@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
+import { useMessages } from '@/shared/util/useLocale';
+
+import { EXPERIENCE_TIMELINE_MESSAGES } from '../model/experienceTimeline.messages';
+
 interface OwnProps {
     /** 회사 목록(details 를 담은 요소)의 id */
     listId: string;
@@ -16,6 +20,7 @@ function findDetails(listId: string): HTMLDetailsElement[] {
  * 회사 하나하나는 details 라 스스로 여닫힌다. 이 버튼은 그 상태를 읽고 한꺼번에 바꾸기만 한다.
  */
 export default function ExperienceToggleAll({ listId }: OwnProps) {
+    const messages = useMessages(EXPERIENCE_TIMELINE_MESSAGES);
     // 처음에는 이전 경력이 접혀 있어 모두 펼쳐진 상태가 아니다
     const [isAllOpen, setIsAllOpen] = useState(false);
 
@@ -49,7 +54,7 @@ export default function ExperienceToggleAll({ listId }: OwnProps) {
             onClick={hndlClick}
             className="inline-flex min-h-11 items-center text-sm font-semibold text-primary"
         >
-            {isAllOpen ? '전체 닫기' : '전체 펼치기'}
+            {isAllOpen ? messages.closeAll : messages.openAll}
         </button>
     );
 }

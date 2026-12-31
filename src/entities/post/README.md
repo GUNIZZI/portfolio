@@ -37,7 +37,7 @@
 - 좋아요 액션은 세션을 검사하지 않는다. 로그인 없이 누구나 부른다. 방문자의 IP 를 읽지 않고 누가 눌렀는지 남기지 않는다. 그래서 되풀이해 올리는 요청을 가리지 못한다.(`setPostLikeAction`, `docs/plan/blog/README.md` 요구사항 11 · 「좋아요」)
 - 좋아요의 수는 트랜잭션 안에서 글의 공개 여부를 읽고 바꾼다. 없는 글과 숨긴 글의 요청은 반영하지 않는다. 수는 0 아래로 내려가지 않는다. 바뀐 뒤의 수는 `services` 의 순수 함수가 정하고, `repositories` 는 읽고 쓰기만 한다.(`repositories/post.repositories.ts` 의 `updateLikeCount`, `toNextPostLikeCount`)
 - 글을 지우면 같은 트랜잭션에서 좋아요의 수도 지운다. 따로 지우면 지우는 사이에 온 요청이 수의 문서를 다시 만든다.(`repositories/post.repositories.ts` 의 `deletePost`)
-- `src/app/(site)/blog/` 의 페이지가 읽어 `features/postExplorer` · `postDetail` 에, 홈의 `features/featuredPosts` 가 직접 읽어 기술 글 섹션에, 관리 화면의 페이지가 읽어 `features/postManager` 에 넘긴다.
+- `src/app/[lang]/(site)/blog/` 의 페이지가 읽어 `features/postExplorer` · `postDetail` 에, 홈의 `features/featuredPosts` 가 직접 읽어 기술 글 섹션에, 관리 화면의 페이지가 읽어 `features/postManager` 에 넘긴다.
 
 ## 테스트
 

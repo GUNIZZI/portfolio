@@ -7,7 +7,10 @@ import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 import { DURATION, EASE } from '@/style/tokens/motion';
+
+import { THEME_TOGGLE_MESSAGES } from './themeToggle.messages';
 
 /** 새 아이콘이 아래에서 올라오며 나타난다 */
 const fadeSlideUpVariants: Variants = {
@@ -32,6 +35,7 @@ interface OwnProps {
  * 서버는 방문자가 고른 테마를 알지 못한다. 테마를 읽어 아이콘을 고르면 서버가 그린 HTML 과 달라진다
  */
 export default function ThemeToggle({ effect = 'fadeSlideUp', className }: OwnProps) {
+    const messages = useMessages(THEME_TOGGLE_MESSAGES);
     const { resolvedTheme, setTheme } = useTheme();
     /** 누른 횟수. 누를 때마다 아이콘을 새로 그려 연출을 다시 실행한다 */
     const [switchCount, setSwitchCount] = useState(0);
@@ -51,8 +55,8 @@ export default function ThemeToggle({ effect = 'fadeSlideUp', className }: OwnPr
     return (
         <button
             type="button"
-            aria-label="테마 바꾸기"
-            title="테마 바꾸기"
+            aria-label={messages.toggle}
+            title={messages.toggle}
             onClick={hndlClick}
             className={cn(
                 'flex cursor-pointer items-center justify-center text-muted-foreground hover:text-strong',

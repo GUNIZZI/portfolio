@@ -14,12 +14,16 @@ import NavIndicator, {
 } from '@/shared/ui/navIndicator/NavIndicator';
 import ThemeToggle from '@/shared/ui/themeToggle/ThemeToggle';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
+import { stripLocale } from '@/config/locale';
 import { findNavHref, NAV_ITEMS } from '@/config/nav';
 
+import { HEADER_MESSAGES } from './model/header.messages';
 import { glassVariants, menuContentVariants } from './model/header.motions';
+import LocaleSwitch from './LocaleSwitch';
 import NavLink from './NavLink';
 
-/** 페이지 맨 위. 레이아웃의 바깥 틀에 이 id 가 있다 (src/app/(site)/layout.tsx) */
+/** 페이지 맨 위. 레이아웃의 바깥 틀에 이 id 가 있다 (src/app/[lang]/(site)/layout.tsx) */
 const TOP_HREF = '#top';
 
 /** 관리 화면의 입구. 세션에 따라 로그인이나 대시보드로 보낸다 (src/app/admin/page.tsx) */
@@ -44,8 +48,10 @@ interface OwnProps {
  * 좁은 화면에서는 메뉴와 action 을 버튼으로 여닫는 패널에 둔다.
  */
 export default function HeaderBar({ name, action }: OwnProps) {
-    const pathname = usePathname();
+    // 메뉴의 주소에는 언어가 없다. 언어를 떼고 견준다
+    const pathname = stripLocale(usePathname());
     const currentHref = findNavHref(pathname);
+    const messages = useMessages(HEADER_MESSAGES);
     const headerRef = useRef<HTMLElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     /** 패널에서 고른 섹션. 패널이 다 닫힌 뒤에 이동한다 */
@@ -149,7 +155,7 @@ export default function HeaderBar({ name, action }: OwnProps) {
                 <div className="relative mx-auto flex max-w-page items-center justify-between gap-x-6 px-gutter py-5">
                     <Logo name={name} href={currentHref === '/' ? TOP_HREF : '/'} />
                     <nav
-                        aria-label="주 메뉴"
+                        aria-label={messages.nav}
                         className={cn(
                             NAV_INDICATOR_ROOT_CLASS,
                             'hidden items-center gap-x-[clamp(12px,3vw,36px)] text-sm font-medium md:flex',
@@ -181,22 +187,24 @@ export default function HeaderBar({ name, action }: OwnProps) {
                         })}
                         <NavIndicator activeKey={currentHref} />
                     </nav>
-                    {/* 넓은 화면의 순서는 Contact · 테마 · 관리, 좁은 화면은 테마 · 관리 · 메뉴 버튼이다 */}
+                    {/* 넓은 화면의 순서는 Contact · 테마 · 언어 · 관리, 좁은 화면은 테마 · 언어 · 관리 · 메뉴 버튼이다 */}
                     <div className="relative flex items-center gap-x-1 md:gap-x-4">
                         <div className="hidden md:block">{action}</div>
                         {/*
-                          테마 버튼은 좁은 화면에서도 막대에 남는다. 메뉴를 열지 않고 바꿀 수 있다.
-                          본문 폭 바깥에 자리가 남는 화면에서는 Contact 오른쪽 바깥으로 내보내, Contact 가 본문의 오른쪽 끝에 맞는다
+                          테마 버튼과 언어 버튼은 좁은 화면에서도 막대에 남는다. 메뉴를 열지 않고 바꿀 수 있다.
+                          본문 폭 바깥에 자리가 남는 화면에서는 Contact 오른쪽 바깥으로 내보내, Contact 가 본문의 오른쪽 끝에 맞는다.
+                          버튼 3개(84px)가 들어갈 자리는 화면이 1328px 을 넘어야 생긴다. 그보다 큰 첫 경계인 2xl 부터 내보낸다
                         */}
-                        <div className="flex items-center xl:absolute xl:left-full">
+                        <div className="flex items-center 2xl:absolute 2xl:left-full">
                             <ThemeToggle className="size-7" />
+                            <LocaleSwitch className="size-7" />
                             {/* 새 탭에서 연다. 보던 사이트는 그대로 남는다.(2026-11-24 사용자 결정) */}
                             <a
                                 href={ADMIN_HREF}
                                 target="_blank"
                                 rel="noreferrer"
-                                aria-label="관리 화면 (새 탭)"
-                                title="관리 화면 (새 탭)"
+                                aria-label={messages.admin}
+                                title={messages.admin}
                                 className="flex size-7 items-center justify-center text-muted-foreground hover:text-strong"
                             >
                                 <LockKeyhole aria-hidden="true" className="size-4" />
@@ -205,7 +213,7 @@ export default function HeaderBar({ name, action }: OwnProps) {
                         <button
                             ref={menuButtonRef}
                             type="button"
-                            aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+                            aria-label={isMenuOpen ? messages.menuClose : messages.menuOpen}
                             aria-expanded={isMenuOpen}
                             aria-controls={panelId}
                             onClick={hndlMenuToggle}
@@ -221,7 +229,7 @@ export default function HeaderBar({ name, action }: OwnProps) {
                 {isMenuOpen ? (
                     <motion.nav
                         id={panelId}
-                        aria-label="주 메뉴"
+                        aria-label={messages.nav}
                         variants={glassVariants}
                         initial="hidden"
                         animate="shown"

@@ -11,7 +11,12 @@ import HeroDoodle from './HeroDoodle';
  * 원본 디자인(sample/)의 값에서 말풍선 · 왕관 · 번개 · 메모를 hero_new.png 의 머리와 후드를 가리지 않게 옮겼다.
  * 낙서마다 depth 가 달라 포인터를 움직이면 서로 다른 거리만큼 밀린다.
  */
-export default function HeroVisual() {
+interface OwnProps {
+    /** 캐릭터 그림의 대체 텍스트 */
+    alt: string;
+}
+
+export default function HeroVisual({ alt }: OwnProps) {
     return (
         <div className="flex min-w-0 flex-[1_1_380px] justify-center">
             <div className="relative aspect-503/540 w-full max-w-130">
@@ -45,7 +50,7 @@ export default function HeroVisual() {
 
                 <Image
                     src="/images/characters/hero_new.png"
-                    alt="노트북 앞에서 윙크하며 엄지를 치켜든 안경 쓴 개발자 캐릭터 일러스트"
+                    alt={alt}
                     fill
                     sizes="(max-width: 920px) 100vw, 520px"
                     loading="eager"

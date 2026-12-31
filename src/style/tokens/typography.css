@@ -4,7 +4,8 @@
  */
 
 @theme inline {
-    --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+    /* 본문 서체의 순서는 화면의 언어마다 다르다. 이 파일 아래의 --font-sans-stack 이 정한다 */
+    --font-sans: var(--font-sans-stack), system-ui, sans-serif;
     --font-marker: var(--font-permanent-marker), cursive;
     --font-hand: var(--font-caveat), cursive;
     /* 방명록의 낙서. 영문과 숫자는 Caveat, 한글은 East Sea Dokdo 가 그린다 */
@@ -42,4 +43,21 @@
     --text-graffiti-md--line-height: 0.9;
     --text-graffiti-lg: clamp(46px, 6vw, 76px);
     --text-graffiti-lg--line-height: 0.9;
+}
+
+/*
+ * 본문 서체의 순서. 한자는 세 서체에 모두 있고 모양이 언어마다 달라, 화면의 언어에 맞는 서체를 앞에 둔다.
+ * 뒤의 서체는 앞의 서체에 없는 글자를 그린다. 일본어 화면의 한국어 글, 한국어 화면의 일본어 낙서가 그렇다.
+ * (2027-01-01 사용자 결정, src/_app/fonts.ts)
+ */
+:root {
+    --font-sans-stack: var(--font-noto-sans-kr), var(--font-noto-sans-jp), var(--font-noto-sans-sc);
+}
+
+:root:lang(ja) {
+    --font-sans-stack: var(--font-noto-sans-jp), var(--font-noto-sans-kr), var(--font-noto-sans-sc);
+}
+
+:root:lang(zh) {
+    --font-sans-stack: var(--font-noto-sans-sc), var(--font-noto-sans-kr), var(--font-noto-sans-jp);
 }

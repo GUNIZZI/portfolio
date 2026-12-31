@@ -5,7 +5,10 @@ import Image from 'next/image';
 
 import { cn } from '@/shared/util/cn';
 import { gsap, useGSAP } from '@/shared/util/gsap';
+import { useMessages } from '@/shared/util/useLocale';
 import { DURATION, STAGGER } from '@/style/tokens/motion';
+
+import { LOGO_LOADER_MESSAGES } from './logoLoader.messages';
 
 /**
  * 색을 드러내는 가림막이 지나가는 범위. 가림막의 흐린 가장자리가 있는 자리를 심볼 폭의 %로 적는다.
@@ -44,7 +47,8 @@ interface OwnProps extends HTMLAttributes<HTMLDivElement> {
  * 색을 뺀 G 심볼 위로 색이 왼쪽부터 번져 들어왔다가 옅어지기를 되풀이하고, 아래의 점 3개가 차례로 뛴다.
  * 동작 줄이기에서는 움직이지 않고 색이 다 들어온 심볼과 멈춘 점만 보인다.
  */
-export default function LogoLoader({ className, label = '불러오는 중', ...rest }: OwnProps) {
+export default function LogoLoader({ className, label, ...rest }: OwnProps) {
+    const messages = useMessages(LOGO_LOADER_MESSAGES);
     const rootRef = useRef<HTMLDivElement>(null);
     const colorRef = useRef<HTMLImageElement>(null);
 
@@ -132,7 +136,7 @@ export default function LogoLoader({ className, label = '불러오는 중', ...r
                     />
                 ))}
             </div>
-            <span className="sr-only">{label}</span>
+            <span className="sr-only">{label ?? messages.loading}</span>
         </div>
     );
 }

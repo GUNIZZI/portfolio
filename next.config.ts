@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
     /* config options here */
     cacheComponents: true,
     partialPrefetching: true,
+    experimental: {
+        // 루트 레이아웃이 언어 라우트와 관리 화면에 하나씩 있어, 없는 주소의 화면을 레이아웃 없이 따로 내보낸다.
+        // (src/app/global-not-found.tsx)
+        globalNotFound: true,
+    },
     images: {
         // 프로젝트와 블로그의 이미지를 두는 이미지 저장소(Vercel Blob)다. 앞에 저장소의 id 가 붙는다.
         // (src/shared/util/image.ts 의 IMAGE_HOST_SUFFIX)

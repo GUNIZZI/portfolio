@@ -1,10 +1,13 @@
-import Link from 'next/link';
+'use client';
 
 import { RotateCw } from 'lucide-react';
 
 import { Button } from '@/shared/ui/button/button';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
+import { useMessages } from '@/shared/util/useLocale';
 
 import { ERROR_DOODLES } from '../model/statusScreen.constants';
+import { STATUS_SCREEN_MESSAGES } from '../model/statusScreen.messages';
 import StatusScreen from './StatusScreen';
 import StatusVisual from './StatusVisual';
 
@@ -18,15 +21,17 @@ interface OwnProps {
  * 에러 경계(`error.tsx`) 안에서 그려져 클라이언트에서 돈다
  */
 export default function ServerError({ onRetry }: OwnProps) {
+    const messages = useMessages(STATUS_SCREEN_MESSAGES).serverError;
+
     return (
         <StatusScreen
             code="500"
             title="Something Broke"
-            description="페이지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+            description={messages.description}
             actions={
                 <>
                     <Button asChild variant="outline" effect="sweep" arrow="start">
-                        <Link href="/">Back to Home</Link>
+                        <LocaleLink href="/">Back to Home</LocaleLink>
                     </Button>
                     <Button effect="sweep" icon={<RotateCw aria-hidden="true" />} onClick={onRetry}>
                         Try Again
@@ -36,7 +41,7 @@ export default function ServerError({ onRetry }: OwnProps) {
             visual={
                 <StatusVisual
                     src="/images/characters/error.png"
-                    alt="깨진 브라우저 창을 들고 머리를 긁적이며 갸웃하는 안경 쓴 개발자 캐릭터 일러스트"
+                    alt={messages.alt}
                     className="aspect-549/494 max-w-130"
                     sizes="(max-width: 920px) 100vw, 520px"
                     doodles={ERROR_DOODLES}

@@ -1,9 +1,10 @@
-import Link from 'next/link';
-
 import { getFeaturedPostList } from '@/entities/post/services/post.services';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
+import { getMessages } from '@/shared/util/getMessages';
 
+import { FEATURED_POSTS_MESSAGES } from '../model/featuredPosts.messages';
 import FeaturedPostCard from './FeaturedPostCard';
 import FeaturedPostGrid from './FeaturedPostGrid';
 
@@ -13,7 +14,10 @@ import FeaturedPostGrid from './FeaturedPostGrid';
  * (docs/plan/home/README.md 「기술 글 섹션」)
  */
 export default async function FeaturedPosts() {
-    const posts = await getFeaturedPostList();
+    const [posts, messages] = await Promise.all([
+        getFeaturedPostList(),
+        getMessages(FEATURED_POSTS_MESSAGES),
+    ]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -22,18 +26,16 @@ export default async function FeaturedPosts() {
                     <Icon name="pencil" size={44} strokeWidth={2} className="text-doodle-violet" />
                     <div>
                         <MarkerHeading>ENGINEERING STORIES</MarkerHeading>
-                        <p className="mt-1 text-sm text-foreground">
-                            Problems I solved in real projects.
-                        </p>
+                        <p className="mt-1 text-sm text-foreground">{messages.subtitle}</p>
                     </div>
                 </div>
-                <Link
+                <LocaleLink
                     href="/blog"
                     className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"
                 >
                     Read All Posts
                     <Icon name="arrowRight" size={16} strokeWidth={2} />
-                </Link>
+                </LocaleLink>
             </div>
             {posts.length > 0 ? (
                 <FeaturedPostGrid className="grid gap-4 md:grid-cols-2">
@@ -44,7 +46,7 @@ export default async function FeaturedPosts() {
             ) : (
                 // 홈에 올린 글이 없어도 섹션은 감추지 않는다
                 <p className="py-10 text-center text-body text-muted-foreground">
-                    아직 소개할 글이 없어요.
+                    {messages.empty}
                 </p>
             )}
         </div>

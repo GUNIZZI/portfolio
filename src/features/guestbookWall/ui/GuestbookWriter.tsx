@@ -9,9 +9,10 @@ import { Dialog } from 'radix-ui';
 import type { GuestbookNoteData } from '@/entities/guestbook/model/guestbook.types';
 import Loader from '@/shared/ui/loader/Loader';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 import { DURATION, EASE } from '@/style/tokens/motion';
 
-import { WALL_MESSAGE } from '../model/guestbookWall.constants';
+import { GUESTBOOK_WALL_MESSAGES } from '../model/guestbookWall.messages';
 import GuestbookForm from './GuestbookForm';
 import NoteDoodle from './NoteDoodle';
 import WriterBrush from './WriterBrush';
@@ -37,6 +38,7 @@ interface OwnProps {
  * 낙서를 받으면 창을 닫는다. 거부되면 창을 그대로 두어 고쳐서 다시 남길 수 있다.(2026-12-02 사용자 결정)
  */
 export default function GuestbookWriter({ hndlPublished }: OwnProps) {
+    const messages = useMessages(GUESTBOOK_WALL_MESSAGES);
     const [isOpen, setIsOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     // 방문자가 페이지에 들어온 시각. 서버가 미리 그릴 때 재면 방문한 시각이 아니게 되어 브라우저에서 잰다
@@ -89,7 +91,7 @@ export default function GuestbookWriter({ hndlPublished }: OwnProps) {
                     )}
                 >
                     <WriterBrush />
-                    <span className="relative">{WALL_MESSAGE.WRITE}</span>
+                    <span className="relative">{messages.write}</span>
                     <NoteDoodle shape="bang" className="relative rotate-12" />
                 </motion.button>
             </Dialog.Trigger>
@@ -124,10 +126,10 @@ export default function GuestbookWriter({ hndlPublished }: OwnProps) {
                     >
                         <div className="mb-5 flex items-center justify-between gap-4">
                             <Dialog.Title className="font-marker text-2xl font-normal text-strong">
-                                {WALL_MESSAGE.WRITER_TITLE}
+                                {messages.writerTitle}
                             </Dialog.Title>
                             <Dialog.Close
-                                aria-label={WALL_MESSAGE.CLOSE}
+                                aria-label={messages.close}
                                 disabled={isSubmitting}
                                 className={cn(
                                     // 배치와 모양. 누르는 면은 44px 이다
@@ -162,7 +164,7 @@ export default function GuestbookWriter({ hndlPublished }: OwnProps) {
                             >
                                 <Loader size="md" />
                                 <p className="text-body font-semibold text-strong">
-                                    {WALL_MESSAGE.WRITING}
+                                    {messages.writing}
                                 </p>
                             </div>
                         ) : null}

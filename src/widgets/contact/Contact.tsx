@@ -4,13 +4,17 @@ import { Button } from '@/shared/ui/button/button';
 import DrawnPath from '@/shared/ui/drawnPath/DrawnPath';
 import Icon from '@/shared/ui/icon/Icon';
 import { cn } from '@/shared/util/cn';
+import { getMessages } from '@/shared/util/getMessages';
 import { SITE } from '@/config/site';
+
+import { CONTACT_MESSAGES } from './model/contact.messages';
 
 /**
  * 연락 섹션. 모든 페이지의 푸터 위에 붙는다.(2026-11-16 사용자 결정)
  * 헤더의 Contact 버튼과 푸터의 Contact 가 이 섹션(#contact)으로 온다
  */
-export default function Contact() {
+export default async function Contact() {
+    const messages = await getMessages(CONTACT_MESSAGES);
     const mailto = `mailto:${SITE.email}`;
 
     return (
@@ -39,9 +43,9 @@ export default function Contact() {
 
             <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-5">
                 <p className="text-body leading-relaxed text-foreground">
-                    함께 하고 싶은 프로젝트가 있나요?
+                    {messages.lead[0]}
                     <br />
-                    가벼운 인사도 좋아요. 편하게 메일 주세요.
+                    {messages.lead[1]}
                 </p>
                 <Button
                     asChild

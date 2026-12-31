@@ -54,6 +54,7 @@ export default function StackForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.STACK}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

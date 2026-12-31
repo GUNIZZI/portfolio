@@ -3,8 +3,10 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { toUpdatedAtText } from '@/shared/util/dateText';
+import { DEFAULT_LOCALE, type Locale, pickMessages } from '@/config/locale';
 
 import { EXPERIENCE_CACHE_TAG } from '../model/experience.constants';
+import { EXPERIENCE_MESSAGES } from '../model/experience.messages';
 import { ExperienceSchema, type ExperienceType } from '../model/experience.schemas';
 import {
     EXPERIENCE_SAVE_STATUS,
@@ -22,8 +24,9 @@ import { experienceRepository } from '../repositories/experience.repositories';
  */
 const OPEN_FROM_YEAR = 2014;
 
-function toPeriodText(experience: ExperienceResponse): string {
-    return `${experience.startYear} – ${experience.endYear ?? '현재'}`;
+function toPeriodText(experience: ExperienceResponse, locale: Locale): string {
+    const { current } = pickMessages(EXPERIENCE_MESSAGES, locale);
+    return `${experience.startYear} – ${experience.endYear ?? current}`;
 }
 
 /**
@@ -32,14 +35,17 @@ function toPeriodText(experience: ExperienceResponse): string {
  * @param linkableProjectIds - 상세 화면이 있는 프로젝트의 id. 공개한 프로젝트다.
  *   여기 없는 프로젝트(비공개 · 삭제)에 이은 줄은 링크 없이 이름만 그린다.
  *   (docs/plan/admin/experiences/README.md 「등록 · 수정」)
+ * @param locale - 화면의 언어. 기간과 프로젝트 수의 문구를 고른다
  */
 export function toExperienceData(
     experience: ExperienceResponse,
     linkableProjectIds: readonly string[],
+    locale: Locale,
 ): ExperienceData {
+    const messages = pickMessages(EXPERIENCE_MESSAGES, locale);
     const isCurrent = experience.endYear === null;
     const startYearText = String(experience.startYear);
-    const endYearText = isCurrent ? '현재' : String(experience.endYear);
+    const endYearText = isCurrent ? messages.current : String(experience.endYear);
     const listed = experience.projects.length;
     // 적어 둔 수가 목록보다 많을 때만 대표 목록으로 본다
     const isPartialList = (experience.totalProjects ?? 0) > listed;
@@ -47,13 +53,15 @@ export function toExperienceData(
     return {
         id: experience.id,
         company: experience.company,
-        periodText: toPeriodText(experience),
+        periodText: toPeriodText(experience, locale),
         startYearText,
         endYearText,
         isCurrent,
         isOpen: experience.startYear >= OPEN_FROM_YEAR,
         summary: experience.summary.trim() || null,
-        projectCountText: isPartialList ? `${experience.totalProjects}개+` : `${listed}개`,
+        projectCountText: isPartialList
+            ? messages.countOver(experience.totalProjects ?? listed)
+            : messages.count(listed),
         projects: experience.projects.map((project) => ({
             name: project.name,
             dateText: project.date,
@@ -66,13 +74,18 @@ export function toExperienceData(
     };
 }
 
+/** 관리 화면의 목록 한 줄. 관리 화면은 한국어로만 그린다 */
 export function toExperienceRowData(experience: ExperienceResponse): ExperienceRowData {
+    const messages = EXPERIENCE_MESSAGES[DEFAULT_LOCALE];
+
     return {
         id: experience.id,
         company: experience.company,
-        periodText: toPeriodText(experience),
-        listedCountText: `${experience.projects.length}개`,
-        totalCountText: experience.totalProjects ? `${experience.totalProjects}개+` : null,
+        periodText: toPeriodText(experience, DEFAULT_LOCALE),
+        listedCountText: messages.count(experience.projects.length),
+        totalCountText: experience.totalProjects
+            ? messages.countOver(experience.totalProjects)
+            : null,
         updatedAtText: toUpdatedAtText(experience.updatedAt),
     };
 }
@@ -105,12 +118,14 @@ async function getExperienceResponseList(): Promise<ExperienceResponse[]> {
 /**
  * 화면에 그릴 경력 목록. 최근 회사가 앞이다
  * @param linkableProjectIds - 상세 화면이 있는 프로젝트의 id. 페이지가 entity project 에서 읽어 넘긴다
+ * @param locale - 화면의 언어
  */
 export async function getExperienceList(
     linkableProjectIds: readonly string[],
+    locale: Locale,
 ): Promise<ExperienceData[]> {
     const list = await getExperienceResponseList();
-    return list.map((experience) => toExperienceData(experience, linkableProjectIds));
+    return list.map((experience) => toExperienceData(experience, linkableProjectIds, locale));
 }
 
 /** 관리 화면의 경력 목록. 최근 회사가 앞이다 */

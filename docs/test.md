@@ -17,6 +17,8 @@
 
 e2e 프로젝트는 `chromium` · `reduced-motion` · `mobile` 3개다.(`playwright.config.ts`)
 테스트 이름은 한국어로 동작을 적는다.(`'홈이 열리고 본문 랜드마크가 있다'`)
+브라우저의 언어는 한국어(`ko-KR`)로 둔다. 기본값인 영어면 처음 여는 주소가 영어 화면으로 옮겨진다.(`playwright.config.ts`, `architecture.md` 3.3절)
+영어 브라우저의 동작은 `e2e/locale.spec.ts` 가 언어를 바꿔 본다.
 
 ## 2. 셀렉터
 
@@ -32,7 +34,7 @@ e2e 프로젝트는 `chromium` · `reduced-motion` · `mobile` 3개다.(`playwri
 
 ## 미정리 항목
 
-- e2e 는 `e2e/smoke.spec.ts`(공개 화면)와 `e2e/admin.spec.ts`(관리 화면)다.
+- e2e 는 `e2e/smoke.spec.ts`(공개 화면)와 `e2e/admin.spec.ts`(관리 화면), `e2e/locale.spec.ts`(언어 주소)다.
 - 로그인에 성공하는 흐름은 e2e 에 없다. 실제 Firebase 계정이 있어야 한다.
 
 ## 확인방법

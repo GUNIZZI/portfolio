@@ -1,5 +1,6 @@
 import type { ColophonTeaserData } from '@/entities/colophon/model/colophon.types';
 import { Button } from '@/shared/ui/button/button';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
 import Panel from '@/shared/ui/panel/Panel';
 
@@ -24,15 +25,20 @@ export default function ColophonTeaser({ teaser }: OwnProps) {
                         <MarkerHeading underline="primary" underlineClassName="w-60">
                             HOW THIS SITE IS BUILT
                         </MarkerHeading>
-                        <p className="text-body leading-relaxed text-foreground">
+                        <p
+                            lang={teaser.summaryLang}
+                            className="text-body leading-relaxed text-foreground"
+                        >
                             {teaser.summary}
                         </p>
                     </div>
                     <Button asChild variant="outlineBrand" size="md" effect="sweep" arrow="end">
-                        <a href="/colophon">See How It&apos;s Built</a>
+                        <LocaleLink href="/colophon" isDocument>
+                            See How It&apos;s Built
+                        </LocaleLink>
                     </Button>
                 </div>
-                <ProcessSteps steps={teaser.steps} />
+                <ProcessSteps steps={teaser.steps} lang={teaser.stepsLang} />
             </Panel>
         </section>
     );

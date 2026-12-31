@@ -100,12 +100,12 @@
 
 - **공개 화면이 페이지를 열 때 방문 기록 1건을 보내고, 떠날 때 머문 시간을 보낸다.**(요구사항 2) 사람의 입력을 받기 전에는 둘 다 보내지 않는다.(요구사항 33, 「입력 표시」)
 - GA 수집은 그대로 둔다.(요구사항 2) 두 수집은 서로의 값을 읽지 않는다.
-- **관리 화면(`/admin` 아래)은 수집하지 않는다.**(요구사항 5) 수집기를 `(site)` 레이아웃에만 둔다. GA 추적 코드와 같은 곳이다.(`src/app/(site)/layout.tsx`)
+- **관리 화면(`/admin` 아래)은 수집하지 않는다.**(요구사항 5) 수집기를 `(site)` 레이아웃에만 둔다. GA 추적 코드와 같은 곳이다.(`src/app/[lang]/(site)/layout.tsx`)
 - **기획 뷰어(`/plan/index.html`)는 수집하지 않는다.**(요구사항 12) 뷰어는 Next 밖의 정적 파일이라 수집기가 없다.
 - 공개 화면에 수집 고지와 동의 배너를 두지 않는다.(요구사항 6)
 - **운영 배포에서만 쌓는다.** 개발 서버와 미리보기 배포에서는 수집기를 그리지 않고, 쌓는 라우트도 받은 값을 버린다.
     - Vercel 이 배포마다 넣는 `VERCEL_ENV` 가 `production` 인지로 가린다. 개발 서버에는 이 값이 없고 미리보기 배포에서는 `preview` 다. 환경 변수를 새로 만들지 않았다.(`src/entities/visit/services/visit.services.ts` 의 `isVisitCollected`)
-- **없는 주소의 404 화면은 쌓이지 않는다.** `(site)` 레이아웃 밖의 `src/app/not-found.tsx` 가 그려 수집기가 없다. `(site)` 안의 페이지가 `notFound()` 를 부른 화면은 그 경로로 쌓인다. 지운 프로젝트와 글의 주소가 그렇다.
+- **없는 주소의 404 화면은 쌓이지 않는다.** `(site)` 레이아웃 밖의 `src/app/global-not-found.tsx` 가 그려 수집기가 없다. `(site)` 안의 페이지가 `notFound()` 를 부른 화면은 그 경로로 쌓인다. 지운 프로젝트와 글의 주소가 그렇다.
 - **자동화 브라우저의 방문은 보내지 않는다.**(요구사항 32) 수집기가 `navigator.webdriver` 가 참인지 본다. 참이면 익명 ID 를 만들지 않고 아무것도 보내지 않는다. 이 값을 숨긴 로봇은 걸러지지 않는다.(`src/features/visitTracker/model/visitTracker.utils.ts` 의 `isAutomatedBrowser`)
 - **화면만 열고 떠나는 로봇의 방문은 쌓지 않는다.**(요구사항 33) 사용자 에이전트로 로봇을 가리지 않는다.(요구사항 14) 사람의 입력을 받았는지로 가린다.(「입력 표시」)
 - 서버는 사용자 에이전트를 읽지 않는다. 수집기가 브라우저에서 모바일인지 가릴 때만 읽는다.(요구사항 29, 「기기와 위치」)
@@ -380,7 +380,7 @@ A 를 먼저 만들고 B 와 C 를 동시에 만들었다.(2026-12-29 사용자 
 통합에서 한 일이다.
 
 - `src/config/nav.ts` 의 `ADMIN_NAV_ITEMS` 에 「로그」 를 8번째로 추가했다.
-- `src/app/(site)/layout.tsx` 에 수집기(`VisitTracker`)를 놓았다.
+- `src/app/[lang]/(site)/layout.tsx` 에 수집기(`VisitTracker`)를 놓았다.
 - `src/app/admin/(panel)/layout.tsx` 의 `AdminGuard` 안에 관리자 표시를 남기는 컴포넌트(`AdminMark`)를 놓았다.
 - 대시보드 기획의 「GNB」 와 와이어프레임의 GNB 를 8개로 고쳤다.
 
@@ -611,7 +611,7 @@ interface VisitLogPageData {
 | 14  | 쌓지 않은 요청의 응답               | 쌓은 요청과 같은 응답을 준다                                                                                                                                                          | 확정(요구사항 21)                                  |
 | 15  | 하루 건수를 세는 방법               | `visitUsage/<한국 날짜>` 문서에 `count` · `exceeded`. 트랜잭션은 방문 기록 1개를 먼저 읽고, 없을 때만 그날의 건수와 사용자를 함께 읽는다                                              | 확정(2026-12-29 구현)                              |
 | 16  | 타입과 함수의 이름                  | 전송 값의 타입은 `VisitPayloadType`. 화면용 타입과 함수는 「화면용 타입」 대로다(`docs/conventions.md` 2.1절)                                                                         | 확정(2026-12-29 구현)                              |
-| 17  | 404 화면의 수집                     | 없는 주소는 `(site)` 밖의 `src/app/not-found.tsx` 가 그려 쌓이지 않는다. `(site)` 안의 페이지가 `notFound()` 를 부른 화면은 그 경로로 쌓인다                                          | 확정(2026-12-29 구현)                              |
+| 17  | 404 화면의 수집                     | 없는 주소는 `(site)` 밖의 `src/app/global-not-found.tsx` 가 그려 쌓이지 않는다. `(site)` 안의 페이지가 `notFound()` 를 부른 화면은 그 경로로 쌓인다                                   | 확정(2026-12-29 구현)                              |
 | 18  | 전송 방법                           | `navigator.sendBeacon`. 없거나 `false` 면 `fetch` 의 `keepalive`. 떠날 때(`pagehide`)에도 머문 시간을 보낸다                                                                          | 확정(2026-12-29 구현)                              |
 | 19  | 집계 조회의 색인                    | 복합 색인 2개. `visitorId` · `enteredAt`(목록과 `count`), `visitorId` · `enteredAt` · `visibleMs`(`sum` · `average`). 건수와 합은 조회를 따로 보낸다                                  | 확정(2026-12-29 구현)                              |
 | 20  | 운영 배포를 가리는 기준             | `VERCEL_ENV` 가 `production` 인지로 가린다(`isVisitCollected`). 환경 변수를 새로 만들지 않았다                                                                                        | 확정(2026-12-29 구현)                              |

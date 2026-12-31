@@ -37,6 +37,7 @@ export default function HumanForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.HUMAN}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

@@ -5,8 +5,9 @@ import { useState, useSyncExternalStore } from 'react';
 import { setPostLikeAction } from '@/entities/post/actions/post.actions';
 import { POST_SAVE_STATUS } from '@/entities/post/model/post.types';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { POST_ACTION_TEXT } from '../model/postDetail.constants';
+import { POST_DETAIL_MESSAGES } from '../model/postDetail.messages';
 import {
     readLikedPost,
     subscribeLikedPost,
@@ -33,6 +34,7 @@ function readServerSnapshot(): undefined {
  * 저장소를 쓸 수 없으면 비활성으로 남는다.(docs/plan/blog/README.md 「좋아요」)
  */
 export default function PostLikeButton({ id, count }: OwnProps) {
+    const messages = useMessages(POST_DETAIL_MESSAGES);
     // undefined 는 읽기 전, null 은 저장소를 쓸 수 없음, 문자열은 저장된 값이다
     const snapshot = useSyncExternalStore(subscribeLikedPost, readLikedPost, readServerSnapshot);
     // 서버가 돌려준 수. 액션이 캐시를 지워 화면이 다시 그려져도 이 값을 적는다
@@ -56,11 +58,11 @@ export default function PostLikeButton({ id, count }: OwnProps) {
                 writeLikedPost(id, isNextLiked);
                 setSavedCount(result.count);
             } else {
-                toast.error(POST_ACTION_TEXT.LIKE_FAILED);
+                toast.error(messages.likeFailed);
             }
         } catch {
             // 응답을 받지 못했다. 같은 요청을 다시 보내지 않는다
-            toast.error(POST_ACTION_TEXT.LIKE_FAILED);
+            toast.error(messages.likeFailed);
         } finally {
             setIsSending(false);
         }

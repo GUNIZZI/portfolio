@@ -1,10 +1,13 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import type { ProjectData } from '@/entities/project/model/project.types';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import { cn } from '@/shared/util/cn';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
 
+import { FEATURED_PROJECTS_MESSAGES } from '../model/featuredProjects.messages';
 import ProjectCardFrame from './ProjectCardFrame';
 
 interface OwnProps {
@@ -15,7 +18,8 @@ interface OwnProps {
  * 작업 카드. 카드 전체가 상세로 가는 링크다.
  * 글자와 이미지는 서버에서 그리고, hover 연출만 ProjectCardFrame 이 맡는다
  */
-export default function ProjectCard({ project }: OwnProps) {
+export default async function ProjectCard({ project }: OwnProps) {
+    const messages = await getMessages(FEATURED_PROJECTS_MESSAGES);
     return (
         <ProjectCardFrame>
             {project.image ? (
@@ -37,10 +41,10 @@ export default function ProjectCard({ project }: OwnProps) {
             ) : (
                 <div
                     role="img"
-                    aria-label="대표 이미지 없음"
+                    aria-label={messages.noImage}
                     className="flex aspect-[2/1] w-full items-center justify-center bg-linear-135 from-doodle-indigo to-brand text-caption text-brand-foreground"
                 >
-                    [썸네일 이미지 교체]
+                    {messages.imagePlaceholder}
                 </div>
             )}
             <div className="flex flex-col gap-2 px-4 pt-3.5 pb-4">
@@ -50,32 +54,36 @@ export default function ProjectCard({ project }: OwnProps) {
                     </span>
                     {project.periodText ? (
                         <span className="text-caption text-muted-foreground tabular-nums">
-                            <span className="sr-only">기간 </span>
+                            <span className="sr-only">{messages.period} </span>
                             {project.periodText}
                         </span>
                     ) : null}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold">{project.title}</h3>
+                    <h3 lang={CONTENT_LANG} className="text-base font-bold">
+                        {project.title}
+                    </h3>
                     {/*
                       카드 어디를 눌러도 상세로 간다. 링크는 하나만 두고, 보이지 않는 면(after)을 카드 전체로 넓힌다.
                       카드를 통째로 링크로 감싸면 스크린 리더가 카드 안의 글자를 전부 링크 이름으로 읽는다
                     */}
-                    <Link
+                    <LocaleLink
                         href={project.href}
-                        aria-label={`${project.title} 열기`}
+                        aria-label={messages.open(project.title)}
                         className="flex p-1 after:absolute after:inset-0"
                     >
                         <Icon name="external" size={18} strokeWidth={2} />
-                    </Link>
+                    </LocaleLink>
                 </div>
                 {project.role ? (
                     <p className="text-caption text-foreground">
-                        <span className="sr-only">역할 </span>
+                        <span className="sr-only">{messages.role} </span>
                         {project.role}
                     </p>
                 ) : null}
-                <p className="text-caption text-muted-foreground">{project.summary}</p>
+                <p lang={CONTENT_LANG} className="text-caption text-muted-foreground">
+                    {project.summary}
+                </p>
             </div>
         </ProjectCardFrame>
     );

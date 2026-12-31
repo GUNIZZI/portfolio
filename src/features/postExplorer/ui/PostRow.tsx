@@ -1,7 +1,6 @@
-import Link from 'next/link';
-
 import { MessageCircle } from 'lucide-react';
 
+import { POST_MESSAGES } from '@/entities/post/model/post.messages';
 import type { PostData } from '@/entities/post/model/post.types';
 import {
     DOODLE_FILTER_ID,
@@ -9,9 +8,12 @@ import {
     DOODLE_TONE_CLASS,
 } from '@/shared/ui/doodle/doodle.constants';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import { cn } from '@/shared/util/cn';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
 
-import { POST_EXPLORER_TEXT } from '../model/postExplorer.constants';
+import { POST_EXPLORER_MESSAGES } from '../model/postExplorer.messages';
 import { toRowDoodle, toRowUnderline } from '../model/postExplorer.utils';
 
 interface DoodleParts {
@@ -35,14 +37,18 @@ interface OwnProps {
  * 넓은 화면에서는 앞에 마커로 쓴 번호를, 오른쪽 아래에 글마다 다른 낙서를 둔다. 낙서는 글의 뒤에 깔리고, 낙서가 없는 글도 있다.
  * 번호 · 밑줄 · 낙서는 장식이라 읽어 주지 않는다. 번호와 밑줄은 hover 하면 주 강조색이 된다
  */
-export default function PostRow({ post, no, likeCount, commentCount }: OwnProps) {
+export default async function PostRow({ post, no, likeCount, commentCount }: OwnProps) {
+    const [messages, { tags }] = await Promise.all([
+        getMessages(POST_EXPLORER_MESSAGES),
+        getMessages(POST_MESSAGES),
+    ]);
     const doodle = toRowDoodle(post.id);
     const underline = toRowUnderline(post.id);
     const parts: DoodleParts | null = doodle ? DOODLE_SHAPES[doodle.shape] : null;
     const toneClass = doodle ? DOODLE_TONE_CLASS[doodle.tone] : null;
 
     return (
-        <Link
+        <LocaleLink
             href={post.href}
             className={cn(
                 // 배치와 모양
@@ -116,16 +122,17 @@ export default function PostRow({ post, no, likeCount, commentCount }: OwnProps)
                         {/* 좋아요 수는 보기만 한다. 누르는 곳은 상세다 */}
                         <span className="ml-auto flex items-center gap-1 tabular-nums">
                             <Icon name="heart" size={14} />
-                            <span className="sr-only">{POST_EXPLORER_TEXT.LIKE_COUNT}</span>
+                            <span className="sr-only">{messages.likeCount}</span>
                             {likeCount}
                         </span>
                         <span className="flex items-center gap-1 tabular-nums">
                             <MessageCircle aria-hidden="true" className="size-3.5" />
-                            <span className="sr-only">댓글</span>
+                            <span className="sr-only">{messages.commentCount}</span>
                             {commentCount}
                         </span>
                     </div>
                     <h2
+                        lang={CONTENT_LANG}
                         className={cn(
                             'text-lead leading-snug font-bold text-strong md:text-stat',
                             'group-hover:text-primary',
@@ -154,9 +161,11 @@ export default function PostRow({ post, no, likeCount, commentCount }: OwnProps)
                         />
                     </svg>
                 </div>
-                <p className="text-body leading-relaxed text-muted-foreground">{post.summary}</p>
+                <p lang={CONTENT_LANG} className="text-body leading-relaxed text-muted-foreground">
+                    {post.summary}
+                </p>
                 {post.tags.length > 0 ? (
-                    <ul aria-label="태그" className="flex flex-wrap gap-1.5">
+                    <ul aria-label={tags} className="flex flex-wrap gap-1.5">
                         {post.tags.map((tag) => (
                             <li key={tag} className="rounded-md bg-chip px-2 py-0.75 text-2xs">
                                 {tag}
@@ -165,6 +174,6 @@ export default function PostRow({ post, no, likeCount, commentCount }: OwnProps)
                     </ul>
                 ) : null}
             </div>
-        </Link>
+        </LocaleLink>
     );
 }

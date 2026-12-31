@@ -6,8 +6,10 @@ import { Check, Copy } from 'lucide-react';
 
 import { Button } from '@/shared/ui/button/button';
 import { Input } from '@/shared/ui/input/input';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { COPIED_MARK_MS, POST_ACTION_TEXT } from '../model/postDetail.constants';
+import { COPIED_MARK_MS } from '../model/postDetail.constants';
+import { POST_DETAIL_MESSAGES } from '../model/postDetail.messages';
 
 /** 복사의 결과. 모달을 닫았다 열면 이 컴포넌트를 새로 그려 처음(idle)으로 돌아간다 */
 type CopyResult = 'idle' | 'copied' | 'failed';
@@ -26,6 +28,7 @@ interface OwnProps {
  * (docs/plan/blog/README.md 「공유」, wireframe.html 의 P-01)
  */
 export default function PostShareUrlField({ url, labelId }: OwnProps) {
+    const messages = useMessages(POST_DETAIL_MESSAGES);
     const [result, setResult] = useState<CopyResult>('idle');
     // 체크를 되돌리는 타이머. 다시 복사하거나 모달이 닫히면 지운다
     const timerRef = useRef<number | null>(null);
@@ -83,8 +86,8 @@ export default function PostShareUrlField({ url, labelId }: OwnProps) {
                 <Button
                     variant="outlineSlim"
                     size="md"
-                    aria-label={POST_ACTION_TEXT.COPY}
-                    title={POST_ACTION_TEXT.COPY}
+                    aria-label={messages.copy}
+                    title={messages.copy}
                     className="size-11 shrink-0 items-center justify-center px-0"
                     onClick={() => {
                         void hndlCopy();
@@ -99,11 +102,11 @@ export default function PostShareUrlField({ url, labelId }: OwnProps) {
             </div>
             {/* 늘 그려 둔다. 글이 들어올 때 스크린 리더가 읽는다. 눈에는 버튼의 체크로 알린다 */}
             <p role="status" className="sr-only">
-                {result === 'copied' ? POST_ACTION_TEXT.COPIED : ''}
+                {result === 'copied' ? messages.copied : ''}
             </p>
             {result === 'failed' ? (
                 <p role="alert" className="text-caption text-destructive">
-                    {POST_ACTION_TEXT.COPY_FAILED}
+                    {messages.copyFailed}
                 </p>
             ) : null}
         </div>

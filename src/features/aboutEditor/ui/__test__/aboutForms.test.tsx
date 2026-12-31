@@ -6,6 +6,8 @@ import { saveAboutSectionAction } from '@/entities/about/actions/about.actions';
 import HomeForm from '../HomeForm';
 import PrinciplesForm from '../PrinciplesForm';
 
+// 번역 상태가 화면을 다시 읽을 때 쓴다. 테스트에는 라우터가 없다
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/shared/ui/toast/ToastProvider', () => ({
     useToast: () => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
@@ -18,6 +20,7 @@ const PRINCIPLES = {
         items: [1, 2, 3, 4].map((order) => ({ title: `제목 ${order}`, description: '설명' })),
     },
     updatedAtText: null,
+    translations: [],
 };
 
 const HOME = {
@@ -30,6 +33,7 @@ const HOME = {
         ],
     },
     updatedAtText: null,
+    translations: [],
 };
 
 function getInput(name: string) {

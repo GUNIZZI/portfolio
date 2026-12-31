@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { COMMENT_FIELD_ERROR, COMMENT_LIMIT, COMMENT_TARGET } from './comment.constants';
+import { DEFAULT_LOCALE } from '@/config/locale';
+
+import { COMMENT_LIMIT, COMMENT_TARGET } from './comment.constants';
+import { COMMENT_MESSAGES, type CommentFieldError } from './comment.messages';
 
 /*
  * 규칙과 오류 문구를 함께 둔다. 폼은 따로 검사하지 않고 이 스키마가 낸 문구를 그린다.
@@ -31,32 +34,43 @@ export function cleanCommentMessage(value: string): string {
         .trim();
 }
 
-/** 댓글 1건의 내용. 폼과 서버가 같은 규칙으로 검증한다 */
-export const CommentInputSchema = z.object({
-    name: z
-        .string()
-        .transform(cleanCommentName)
-        .pipe(
-            z
-                .string()
-                .min(1, { error: COMMENT_FIELD_ERROR.NAME_REQUIRED })
-                .max(COMMENT_LIMIT.NAME_MAX, { error: COMMENT_FIELD_ERROR.NAME_MAX }),
-        ),
-    /** 댓글을 지울 때 쓴다. 정리하지 않고 적은 그대로 견준다 */
-    password: z
-        .string()
-        .min(COMMENT_LIMIT.PASSWORD_MIN, { error: COMMENT_FIELD_ERROR.PASSWORD_MIN })
-        .max(COMMENT_LIMIT.PASSWORD_MAX, { error: COMMENT_FIELD_ERROR.PASSWORD_MAX }),
-    message: z
-        .string()
-        .transform(cleanCommentMessage)
-        .pipe(
-            z
-                .string()
-                .min(1, { error: COMMENT_FIELD_ERROR.MESSAGE_REQUIRED })
-                .max(COMMENT_LIMIT.MESSAGE_MAX, { error: COMMENT_FIELD_ERROR.MESSAGE_MAX }),
-        ),
-});
+/**
+ * 댓글 1건의 내용을 검증하는 스키마를 만든다. 폼과 서버가 같은 규칙으로 검증한다.
+ * 오류 문구만 언어마다 다르다. 폼은 화면의 언어로 된 문구를 넘겨 만든다
+ * @param fieldError - 항목이 규칙에 맞지 않을 때 낼 문구
+ */
+export function createCommentInputSchema(fieldError: CommentFieldError) {
+    return z.object({
+        name: z
+            .string()
+            .transform(cleanCommentName)
+            .pipe(
+                z
+                    .string()
+                    .min(1, { error: fieldError.nameRequired })
+                    .max(COMMENT_LIMIT.NAME_MAX, { error: fieldError.nameMax }),
+            ),
+        /** 댓글을 지울 때 쓴다. 정리하지 않고 적은 그대로 견준다 */
+        password: z
+            .string()
+            .min(COMMENT_LIMIT.PASSWORD_MIN, { error: fieldError.passwordMin })
+            .max(COMMENT_LIMIT.PASSWORD_MAX, { error: fieldError.passwordMax }),
+        message: z
+            .string()
+            .transform(cleanCommentMessage)
+            .pipe(
+                z
+                    .string()
+                    .min(1, { error: fieldError.messageRequired })
+                    .max(COMMENT_LIMIT.MESSAGE_MAX, { error: fieldError.messageMax }),
+            ),
+    });
+}
+
+/** 한국어 문구를 내는 스키마. 서버는 통과했는지만 보고 문구를 쓰지 않는다 */
+export const CommentInputSchema = createCommentInputSchema(
+    COMMENT_MESSAGES[DEFAULT_LOCALE].fieldError,
+);
 
 /** 댓글이 달리는 곳. 대상의 id 는 저장소가 발급한 문서 id 의 모양만 받는다 */
 export const CommentTargetSchema = z.object({

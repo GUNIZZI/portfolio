@@ -1,15 +1,16 @@
 'use client';
 
-import { type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { submitGuestbookAction } from '@/entities/guestbook/actions/guestbook.actions';
 import { GUESTBOOK_LIMIT } from '@/entities/guestbook/model/guestbook.constants';
+import { GUESTBOOK_MESSAGES } from '@/entities/guestbook/model/guestbook.messages';
 import {
+    createGuestbookInputSchema,
     type GuestbookFormType,
-    GuestbookInputSchema,
     type GuestbookInputType,
 } from '@/entities/guestbook/model/guestbook.schemas';
 import {
@@ -20,19 +21,9 @@ import { Button } from '@/shared/ui/button/button';
 import { Field, FieldError } from '@/shared/ui/field/field';
 import { Input } from '@/shared/ui/input/input';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { useMessages } from '@/shared/util/useLocale';
 
-import {
-    REJECT_REASON_MESSAGE,
-    toBannedWordMessage,
-    WALL_MESSAGE,
-} from '../model/guestbookWall.constants';
-
-/** 이유를 받지 못했을 때 폼 아래에 적는 문구.(docs/plan/guestbook/wireframe.html P-02) */
-const REJECT_MESSAGE = {
-    [GUESTBOOK_SUBMIT_STATUS.RATE_LIMITED]: WALL_MESSAGE.RATE_LIMITED,
-    [GUESTBOOK_SUBMIT_STATUS.REJECTED]: WALL_MESSAGE.REJECTED,
-    [GUESTBOOK_SUBMIT_STATUS.FAILED]: WALL_MESSAGE.FAILED,
-} as const;
+import { GUESTBOOK_WALL_MESSAGES } from '../model/guestbookWall.messages';
 
 interface OwnProps {
     /** 방문자가 페이지에 들어온 시각(ms). 창을 연 시각이 아니다. 자동 입력을 가리는 데 쓴다 */
@@ -56,6 +47,10 @@ export default function GuestbookForm({
     hndlPublished,
     hndlDone,
 }: OwnProps) {
+    const messages = useMessages(GUESTBOOK_WALL_MESSAGES);
+    const { fieldError } = useMessages(GUESTBOOK_MESSAGES);
+    // 오류 문구를 화면의 언어로 내는 스키마. 규칙은 서버가 쓰는 스키마와 같다
+    const schema = useMemo(() => createGuestbookInputSchema(fieldError), [fieldError]);
     const nameId = useId();
     const messageId = useId();
     const websiteRef = useRef<HTMLInputElement>(null);
@@ -69,7 +64,7 @@ export default function GuestbookForm({
         control,
         formState: { errors, isSubmitting },
     } = useForm<GuestbookFormType, unknown, GuestbookInputType>({
-        resolver: zodResolver(GuestbookInputSchema),
+        resolver: zodResolver(schema),
         defaultValues: { name: '', message: '' },
         mode: 'onChange',
     });
@@ -91,14 +86,14 @@ export default function GuestbookForm({
 
         switch (result.status) {
             case GUESTBOOK_SUBMIT_STATUS.PUBLISHED:
-                toast.success(WALL_MESSAGE.PUBLISHED);
+                toast.success(messages.published);
                 hndlDone();
                 if (result.note) {
                     hndlPublished(result.note);
                 }
                 break;
             case GUESTBOOK_SUBMIT_STATUS.HELD:
-                toast.info(WALL_MESSAGE.HELD);
+                toast.info(messages.held);
                 hndlDone();
                 break;
             case GUESTBOOK_SUBMIT_STATUS.INVALID:
@@ -113,13 +108,13 @@ export default function GuestbookForm({
             case GUESTBOOK_SUBMIT_STATUS.REJECTED:
             case GUESTBOOK_SUBMIT_STATUS.FAILED:
                 if (result.bannedWord) {
-                    setRejectMessage(toBannedWordMessage(result.bannedWord));
+                    setRejectMessage(messages.bannedWord(result.bannedWord));
                     break;
                 }
                 setRejectMessage(
                     result.reason
-                        ? REJECT_REASON_MESSAGE[result.reason](result.waitMinutes ?? 1)
-                        : REJECT_MESSAGE[result.status],
+                        ? messages.rejectReason[result.reason](result.waitMinutes ?? 1)
+                        : messages.reject[result.status],
                 );
                 break;
         }
@@ -137,9 +132,9 @@ export default function GuestbookForm({
                 <Input
                     id={nameId}
                     size="md"
-                    aria-label={WALL_MESSAGE.NAME_PLACEHOLDER}
+                    aria-label={messages.namePlaceholder}
                     aria-invalid={errors.name ? true : undefined}
-                    placeholder={WALL_MESSAGE.NAME_PLACEHOLDER}
+                    placeholder={messages.namePlaceholder}
                     autoComplete="nickname"
                     disabled={isSubmitting}
                     afterLabel={`${name.length}/${GUESTBOOK_LIMIT.NAME_MAX}`}
@@ -151,9 +146,9 @@ export default function GuestbookForm({
                 <Input
                     id={messageId}
                     size="md"
-                    aria-label={WALL_MESSAGE.MESSAGE_PLACEHOLDER}
+                    aria-label={messages.messagePlaceholder}
                     aria-invalid={errors.message ? true : undefined}
-                    placeholder={WALL_MESSAGE.MESSAGE_PLACEHOLDER}
+                    placeholder={messages.messagePlaceholder}
                     autoComplete="off"
                     disabled={isSubmitting}
                     afterLabel={`${message.length}/${GUESTBOOK_LIMIT.MESSAGE_MAX}`}
@@ -171,7 +166,7 @@ export default function GuestbookForm({
                     autoComplete="off"
                 />
             </div>
-            <p className="text-caption text-muted-foreground">{WALL_MESSAGE.NOTICE}</p>
+            <p className="text-caption text-muted-foreground">{messages.notice}</p>
             {rejectMessage ? (
                 <p role="alert" className="text-caption text-destructive">
                     {rejectMessage}
@@ -183,7 +178,7 @@ export default function GuestbookForm({
                 disabled={isEmpty || isSubmitting}
                 className="mt-2 items-center justify-center"
             >
-                {WALL_MESSAGE.SUBMIT}
+                {messages.submit}
             </Button>
         </form>
     );

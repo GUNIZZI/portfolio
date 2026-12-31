@@ -12,8 +12,9 @@ import { Field, FieldError } from '@/shared/ui/field/field';
 import { Input } from '@/shared/ui/input/input';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { THREAD_MESSAGE, toDeleteWaitMessage } from '../model/commentThread.constants';
+import { COMMENT_THREAD_MESSAGES } from '../model/commentThread.messages';
 
 interface OwnProps {
     /** 지울 댓글의 id. null 이면 창을 닫는다 */
@@ -27,6 +28,7 @@ interface OwnProps {
  * 연출은 두지 않는다.(docs/plan/comment/README.md 「모션」)
  */
 export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) {
+    const messages = useMessages(COMMENT_THREAD_MESSAGES);
     const passwordId = useId();
     const [password, setPassword] = useState('');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -58,21 +60,21 @@ export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) 
 
         switch (result.status) {
             case COMMENT_DELETE_STATUS.DELETED:
-                toast.success(THREAD_MESSAGE.DELETED);
+                toast.success(messages.deleted);
                 close();
                 break;
             case COMMENT_DELETE_STATUS.NOT_FOUND:
-                toast.warning(THREAD_MESSAGE.DELETE_NOT_FOUND);
+                toast.warning(messages.deleteNotFound);
                 close();
                 break;
             case COMMENT_DELETE_STATUS.WRONG_PASSWORD:
-                setErrorMessage(THREAD_MESSAGE.DELETE_WRONG_PASSWORD);
+                setErrorMessage(messages.deleteWrongPassword);
                 break;
             case COMMENT_DELETE_STATUS.TOO_MANY_TRIES:
-                setErrorMessage(toDeleteWaitMessage(result.waitMinutes ?? 1));
+                setErrorMessage(messages.deleteWait(result.waitMinutes ?? 1));
                 break;
             case COMMENT_DELETE_STATUS.FAILED:
-                setErrorMessage(THREAD_MESSAGE.DELETE_FAILED);
+                setErrorMessage(messages.deleteFailed);
                 break;
         }
     }
@@ -102,10 +104,10 @@ export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) 
                     )}
                 >
                     <Dialog.Title className="text-lead font-bold text-strong">
-                        {THREAD_MESSAGE.DELETE_TITLE}
+                        {messages.deleteTitle}
                     </Dialog.Title>
                     <Dialog.Description className="mt-2 text-body text-foreground">
-                        {THREAD_MESSAGE.DELETE_DESCRIPTION}
+                        {messages.deleteDescription}
                     </Dialog.Description>
                     <form
                         noValidate
@@ -119,9 +121,9 @@ export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) 
                                 id={passwordId}
                                 type="password"
                                 size="md"
-                                aria-label={THREAD_MESSAGE.PASSWORD_PLACEHOLDER}
+                                aria-label={messages.passwordPlaceholder}
                                 aria-invalid={errorMessage ? true : undefined}
-                                placeholder={THREAD_MESSAGE.PASSWORD_PLACEHOLDER}
+                                placeholder={messages.passwordPlaceholder}
                                 autoComplete="off"
                                 maxLength={COMMENT_LIMIT.PASSWORD_MAX}
                                 disabled={isDeleting}
@@ -141,7 +143,7 @@ export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) 
                                 className="items-center"
                                 onClick={close}
                             >
-                                {THREAD_MESSAGE.CANCEL}
+                                {messages.cancel}
                             </Button>
                             <Button
                                 type="submit"
@@ -151,7 +153,7 @@ export default function CommentDeleteDialog({ commentId, hndlClose }: OwnProps) 
                                 isLoading={isDeleting}
                                 className="items-center"
                             >
-                                {THREAD_MESSAGE.DELETE}
+                                {messages.delete}
                             </Button>
                         </div>
                     </form>

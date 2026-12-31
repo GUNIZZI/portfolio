@@ -1,13 +1,17 @@
+'use client';
+
 import type { ReactNode } from 'react';
 
 import { CornerDownRight, Reply, Siren, Trash2 } from 'lucide-react';
 
-import { COMMENT_ADMIN_LABEL, COMMENT_LIMIT } from '@/entities/comment/model/comment.constants';
+import { COMMENT_LIMIT } from '@/entities/comment/model/comment.constants';
+import { COMMENT_MESSAGES } from '@/entities/comment/model/comment.messages';
 import type { CommentNodeData } from '@/entities/comment/model/comment.types';
 import { Button } from '@/shared/ui/button/button';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { REMOVED_MESSAGE, THREAD_MESSAGE } from '../model/commentThread.constants';
+import { COMMENT_THREAD_MESSAGES } from '../model/commentThread.messages';
 
 /**
  * 댓글의 버튼. 공통 버튼의 ghost 를 아이콘만 있는 동그란 버튼으로 좁힌다. 누르는 면은 44px 이다.
@@ -43,6 +47,8 @@ export default function CommentItem({
     hndlAskReport,
     replyForm,
 }: OwnProps) {
+    const messages = useMessages(COMMENT_THREAD_MESSAGES);
+    const { adminLabel } = useMessages(COMMENT_MESSAGES);
     const isReplying = replyingId === comment.id;
     // 답글이 이 댓글보다 한 단 들어가는가. 3단까지만 들여쓴다
     const isIndented = comment.depth < COMMENT_LIMIT.INDENT_MAX;
@@ -66,7 +72,7 @@ export default function CommentItem({
                 <article className="flex flex-col gap-1 py-2">
                     {comment.removed ? (
                         <p className="py-2 text-sm text-decorative">
-                            {REMOVED_MESSAGE[comment.removed]}
+                            {messages.removed[comment.removed]}
                         </p>
                     ) : (
                         <>
@@ -78,7 +84,7 @@ export default function CommentItem({
                                     </span>
                                     {comment.isAdmin ? (
                                         <span className="rounded-md bg-badge px-2 py-0.75 text-2xs font-semibold">
-                                            {COMMENT_ADMIN_LABEL}
+                                            {adminLabel}
                                         </span>
                                     ) : null}
                                     {comment.dateTime ? (
@@ -96,8 +102,8 @@ export default function CommentItem({
                                         variant="ghost"
                                         size="2xs"
                                         aria-expanded={isReplying}
-                                        aria-label={`${comment.name}의 댓글에 ${THREAD_MESSAGE.REPLY}`}
-                                        title={THREAD_MESSAGE.REPLY}
+                                        aria-label={messages.replyTo(comment.name)}
+                                        title={messages.reply}
                                         className={cn(
                                             ACTION_CLASS,
                                             'size-7',
@@ -115,8 +121,8 @@ export default function CommentItem({
                                             <Button
                                                 variant="ghost"
                                                 size="2xs"
-                                                aria-label={`${comment.name}의 댓글 ${THREAD_MESSAGE.DELETE}`}
-                                                title={THREAD_MESSAGE.DELETE}
+                                                aria-label={messages.deleteOf(comment.name)}
+                                                title={messages.delete}
                                                 className={cn(
                                                     ACTION_CLASS,
                                                     'size-7',
@@ -131,8 +137,8 @@ export default function CommentItem({
                                             <Button
                                                 variant="ghost"
                                                 size="2xs"
-                                                aria-label={`${comment.name}의 댓글 ${THREAD_MESSAGE.REPORT}`}
-                                                title={THREAD_MESSAGE.REPORT}
+                                                aria-label={messages.reportOf(comment.name)}
+                                                title={messages.report}
                                                 className={cn(
                                                     ACTION_CLASS,
                                                     'size-7',
@@ -148,7 +154,11 @@ export default function CommentItem({
                                     )}
                                 </div>
                             </header>
-                            <p className="text-body wrap-anywhere whitespace-pre-line text-foreground">
+                            <p
+                                // 방문자가 쓴 글이라 언어를 알 수 없다. 화면의 언어로 읽히지 않게 비워 둔다
+                                lang=""
+                                className="text-body wrap-anywhere whitespace-pre-line text-foreground"
+                            >
                                 {comment.replyTo ? (
                                     <span className="mr-1.5 font-semibold text-primary">
                                         @{comment.replyTo}

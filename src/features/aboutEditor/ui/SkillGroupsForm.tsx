@@ -30,6 +30,7 @@ export default function SkillGroupsForm({ data }: OwnProps) {
         <SectionShell
             section={ABOUT_SECTION.SKILL_GROUPS}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

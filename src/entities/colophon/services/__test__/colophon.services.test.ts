@@ -7,11 +7,15 @@ import {
     getColophonEditor,
     getColophonTeaser,
     saveColophonSection,
+    translateColophonSection,
 } from '../colophon.services';
 
 const repository = vi.hoisted(() => ({
     getColophon: vi.fn<ColophonRepository['getColophon']>(),
+    getSection: vi.fn<ColophonRepository['getSection']>(),
     saveSection: vi.fn<ColophonRepository['saveSection']>(),
+    translateSection: vi.fn<ColophonRepository['translateSection']>(),
+    saveTranslation: vi.fn<ColophonRepository['saveTranslation']>(),
 }));
 
 vi.mock('../../repositories/colophon.repositories', () => ({ colophonRepository: repository }));
@@ -27,6 +31,17 @@ const EMPTY: ColophonResponse = {
     stack: null,
 };
 
+/** 처음 값만 그릴 때의 섹션별 언어. 번역이 없어 모두 한국어다 */
+const KO_LANG = {
+    head: 'ko',
+    process: 'ko',
+    design: 'ko',
+    develop: 'ko',
+    guards: 'ko',
+    human: 'ko',
+    stack: 'ko',
+};
+
 const HUMAN = {
     items: [
         { title: '정한 것', description: '고친 설명' },
@@ -34,6 +49,16 @@ const HUMAN = {
         { title: '다듬은 것', description: '설명' },
     ],
 };
+
+const HUMAN_EN = {
+    items: [
+        { title: 'What I decided', description: 'Edited description' },
+        { title: 'What I approved', description: 'Description' },
+        { title: 'What I refined', description: 'Description' },
+    ],
+};
+
+const SAVED_AT = '2026-11-27T01:12:00.000Z';
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -58,19 +83,51 @@ describe('getColophonData', () => {
     it('저장한 적이 없는 섹션은 처음 값으로 채운다', async () => {
         repository.getColophon.mockResolvedValue(EMPTY);
 
-        expect(await getColophonData()).toEqual(COLOPHON_DEFAULT_CONTENT);
+        expect(await getColophonData('en')).toEqual({ ...COLOPHON_DEFAULT_CONTENT, lang: KO_LANG });
     });
 
     it('저장한 섹션은 저장소의 값을 쓰고, 나머지만 처음 값으로 채운다', async () => {
         repository.getColophon.mockResolvedValue({
             ...EMPTY,
-            human: { content: HUMAN, updatedAt: '2026-11-27T01:12:00.000Z' },
+            human: { content: HUMAN, updatedAt: SAVED_AT, translations: {} },
         });
 
-        const data = await getColophonData();
+        const data = await getColophonData('ko');
 
         expect(data.human).toEqual(HUMAN);
         expect(data.head).toEqual(COLOPHON_DEFAULT_CONTENT.head);
+    });
+
+    it('화면의 언어로 번역을 마친 섹션만 번역을 내고, 나머지는 원문과 한국어를 낸다', async () => {
+        repository.getColophon.mockResolvedValue({
+            ...EMPTY,
+            human: {
+                content: HUMAN,
+                updatedAt: SAVED_AT,
+                translations: {
+                    en: {
+                        status: 'DONE',
+                        content: HUMAN_EN,
+                        reason: null,
+                        sourceUpdatedAt: SAVED_AT,
+                    },
+                    ja: {
+                        status: 'FAILED',
+                        content: null,
+                        reason: '언어 검사',
+                        sourceUpdatedAt: SAVED_AT,
+                    },
+                },
+            },
+        });
+
+        const en = await getColophonData('en');
+        const ja = await getColophonData('ja');
+
+        expect(en.human).toEqual(HUMAN_EN);
+        expect(en.lang).toEqual({ ...KO_LANG, human: 'en' });
+        expect(ja.human).toEqual(HUMAN);
+        expect(ja.lang).toEqual(KO_LANG);
     });
 });
 
@@ -81,12 +138,15 @@ describe('getColophonTeaser', () => {
             head: {
                 content: { ...COLOPHON_DEFAULT_CONTENT.head, summary: '고친 요약' },
                 updatedAt: null,
+                translations: {},
             },
         });
 
-        expect(await getColophonTeaser()).toEqual({
+        expect(await getColophonTeaser('ko')).toEqual({
             summary: '고친 요약',
+            summaryLang: 'ko',
             steps: COLOPHON_DEFAULT_CONTENT.process.items,
+            stepsLang: 'ko',
         });
     });
 });
@@ -95,15 +155,51 @@ describe('getColophonEditor', () => {
     it('저장한 섹션에는 한국 시각의 수정 일시를, 저장한 적이 없는 섹션에는 null 을 붙인다', async () => {
         repository.getColophon.mockResolvedValue({
             ...EMPTY,
-            human: { content: HUMAN, updatedAt: '2026-11-27T01:12:00.000Z' },
+            human: {
+                content: HUMAN,
+                updatedAt: SAVED_AT,
+                translations: {
+                    en: {
+                        status: 'DONE',
+                        content: HUMAN_EN,
+                        reason: null,
+                        sourceUpdatedAt: SAVED_AT,
+                    },
+                },
+            },
         });
 
         const editor = await getColophonEditor();
 
-        expect(editor.human).toEqual({ content: HUMAN, updatedAtText: '2026.11.27 (10:12)' });
+        expect(editor.human).toEqual({
+            content: HUMAN,
+            updatedAtText: '2026.11.27 (10:12)',
+            translations: [
+                {
+                    locale: 'en',
+                    status: 'DONE',
+                    reason: null,
+                    texts: [
+                        'What I decided',
+                        'What I approved',
+                        'What I refined',
+                        'Edited description',
+                        'Description',
+                        'Description',
+                    ],
+                },
+                { locale: 'ja', status: 'NONE', reason: null, texts: [] },
+                { locale: 'zh', status: 'NONE', reason: null, texts: [] },
+            ],
+        });
         expect(editor.head).toEqual({
             content: COLOPHON_DEFAULT_CONTENT.head,
             updatedAtText: null,
+            translations: [
+                { locale: 'en', status: 'NONE', reason: null, texts: [] },
+                { locale: 'ja', status: 'NONE', reason: null, texts: [] },
+                { locale: 'zh', status: 'NONE', reason: null, texts: [] },
+            ],
         });
     });
 });
@@ -201,5 +297,44 @@ describe('saveColophonSection', () => {
 
         expect(isSaved).toBe(false);
         expect(repository.saveSection).not.toHaveBeenCalled();
+    });
+});
+
+describe('translateColophonSection', () => {
+    it('저장한 적이 없는 섹션은 번역하지 않는다', async () => {
+        repository.getSection.mockResolvedValue(null);
+
+        expect(await translateColophonSection('human')).toBe(false);
+        expect(repository.translateSection).not.toHaveBeenCalled();
+    });
+
+    it('언어마다 번역하고, 번역을 시작할 때 읽은 원문의 시각과 함께 저장한다', async () => {
+        repository.getSection.mockResolvedValue({
+            content: HUMAN,
+            updatedAt: SAVED_AT,
+            translations: {},
+        });
+        repository.translateSection.mockImplementation((_section, _content, locale) =>
+            Promise.resolve(
+                locale === 'ja'
+                    ? { status: 'FAILED', content: null, reason: '언어 검사' }
+                    : { status: 'DONE', content: HUMAN_EN, reason: null, texts: [] },
+            ),
+        );
+
+        expect(await translateColophonSection('human')).toBe(true);
+        expect(repository.saveTranslation).toHaveBeenCalledTimes(3);
+        expect(repository.saveTranslation).toHaveBeenCalledWith(
+            'human',
+            'en',
+            { status: 'DONE', content: HUMAN_EN, reason: null, texts: [] },
+            SAVED_AT,
+        );
+        expect(repository.saveTranslation).toHaveBeenCalledWith(
+            'human',
+            'ja',
+            { status: 'FAILED', content: null, reason: '언어 검사' },
+            SAVED_AT,
+        );
     });
 });

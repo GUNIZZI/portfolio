@@ -26,6 +26,7 @@ export default function PrinciplesForm({ data }: OwnProps) {
         <SectionShell
             section={ABOUT_SECTION.PRINCIPLES}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

@@ -77,7 +77,7 @@
     - 작업 목록(`/project`)의 카드에도 분류의 오른쪽에 적었다. 그 자리에 기간을 적으면서 뺐다.(2026-12-18 사용자 결정, [work/](../work/README.md) 요구사항 6)
 - **맨 위의 댓글은 최근 것부터, 답글은 오래된 것부터 놓는다.**(요구사항 13)
 - 페이지를 나누지 않는다. 대상 하나의 공개한 댓글을 모두 그린다.
-- 댓글 영역은 본문과 따로 읽는다. 본문은 빌드할 때 미리 만든 그대로 두고, 댓글을 읽는 동안에는 영역 안에만 로더를 둔다.(`src/app/(site)/blog/[id]/page.tsx` 의 `generateStaticParams`)
+- 댓글 영역은 본문과 따로 읽는다. 본문은 빌드할 때 미리 만든 그대로 두고, 댓글을 읽는 동안에는 영역 안에만 로더를 둔다.(`src/app/[lang]/(site)/blog/[id]/page.tsx` 의 `generateStaticParams`)
 - 글의 댓글과 작업의 댓글은 따로 보인다. 대상마다 그 대상의 댓글만 보여 준다.
 
 ### 입력
@@ -129,7 +129,7 @@
 - IP 해시에 섞는 비밀 값은 방명록과 같다.(요구사항 12)
 - 금칙어 목록과 링크 · 전화번호 · 메일 주소의 검사는 방명록의 것을 그대로 쓴다.(요구사항 4, `src/shared/util/moderation.ts` 의 `BANNED_WORDS` · `findBlockedContent`)
 - 받지 않은 이유는 방명록처럼 이유마다 문구를 나눠 알린다.([P-02](./wireframe.html#p02))
-- 금칙어에 걸려 댓글을 받지 않았으면 걸린 낱말을 문구에 함께 적는다. 방문자가 적은 글자가 아니라 목록의 낱말이다. 방명록도 같다.(2026-12-29 사용자 결정, `src/shared/util/moderation.ts` 의 `findBannedWord`, `src/features/commentThread/model/commentThread.constants.ts` 의 `toBannedWordMessage`)
+- 금칙어에 걸려 댓글을 받지 않았으면 걸린 낱말을 문구에 함께 적는다. 방문자가 적은 글자가 아니라 목록의 낱말이다. 방명록도 같다.(2026-12-29 사용자 결정, `src/shared/util/moderation.ts` 의 `findBannedWord`, `src/features/commentThread/model/commentThread.messages.ts` 의 `bannedWord`)
 - **보류로 저장할 때는 보류한 이유를 함께 저장한다.**(요구사항 16) AI 검수가 이유를 내는 방식과 이유를 받지 못했을 때의 문구는 방명록과 같다.([방명록 기획](../guestbook/README.md) 「AI 검수」, `src/shared/util/aiModeration.ts` 의 `toModerationOutcome`)
 - 보류한 이유는 관리자에게만 보여 준다. 방문자가 보는 보류 문구([P-03](./wireframe.html#p03))는 그대로다. 관리자가 보는 곳은 [댓글 관리](#댓글-관리)와 [알림 기획](../admin/notifications/README.md) 「목록」 · 「휴대폰 알림」 에 있다.
 

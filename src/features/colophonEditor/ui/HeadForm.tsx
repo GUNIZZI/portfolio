@@ -38,6 +38,7 @@ export default function HeadForm({ data }: OwnProps) {
         <SectionShell
             section={COLOPHON_SECTION.HEAD}
             updatedAtText={data.updatedAtText}
+            translations={data.translations}
             isBlocked={isBlocked}
             isPending={isPending}
             onSubmit={hndlSubmit}

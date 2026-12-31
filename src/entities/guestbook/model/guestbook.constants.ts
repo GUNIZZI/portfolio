@@ -52,17 +52,6 @@ export const GUESTBOOK_RATE = {
     REMEMBERED_MESSAGES: 5,
 } as const;
 
-/**
- * 항목이 규칙에 맞지 않을 때의 오류 문구. GuestbookInputSchema 가 낸다. 폼은 이 문구를 그대로 그린다.
- * 공개 화면이라 해요체로 적는다.(docs/plan/guestbook/README.md 「화면 문구」)
- */
-export const GUESTBOOK_FIELD_ERROR = {
-    NAME_REQUIRED: '이름을 적어 주세요',
-    NAME_MAX: `이름은 ${GUESTBOOK_LIMIT.NAME_MAX}자까지 적을 수 있어요`,
-    MESSAGE_REQUIRED: '남길 말을 적어 주세요',
-    MESSAGE_MAX: `남길 말은 ${GUESTBOOK_LIMIT.MESSAGE_MAX}자까지 적을 수 있어요`,
-} as const;
-
 /** AI 검수에 쓰는 모델과 기다리는 시간. 응답이 늦으면 판정하지 못한 것으로 보고 보류한다 */
 export const GUESTBOOK_MODERATION = {
     MODEL: 'claude-haiku-5-5',

@@ -3,12 +3,15 @@ import userEvent from '@testing-library/user-event';
 
 import type { PostData } from '@/entities/post/model/post.types';
 
-import { POST_EXPLORER_TEXT } from '../../model/postExplorer.constants';
+import { POST_EXPLORER_MESSAGES } from '../../model/postExplorer.messages';
 import type { PostFilterItem } from '../../model/postExplorer.types';
 import PostFilterListView from '../PostFilterListView';
 import PostRow from '../PostRow';
 
-function toItem(post: Pick<PostData, 'id' | 'title' | 'source' | 'tags'>): PostFilterItem {
+// 글 줄은 서버 컴포넌트라 직접 불러 결과를 넘긴다
+async function toItem(
+    post: Pick<PostData, 'id' | 'title' | 'source' | 'tags'>,
+): Promise<PostFilterItem> {
     const data: PostData = {
         ...post,
         summary: `${post.title} 요약`,
@@ -20,14 +23,14 @@ function toItem(post: Pick<PostData, 'id' | 'title' | 'source' | 'tags'>): PostF
         id: post.id,
         source: post.source,
         tags: post.tags,
-        row: <PostRow post={data} no={1} likeCount={0} commentCount={0} />,
+        row: await PostRow({ post: data, no: 1, likeCount: 0, commentCount: 0 }),
     };
 }
 
-const ITEMS = [
+const ITEMS = await Promise.all([
     toItem({ id: 'a', title: '빌드 오류', source: 'portfolio', tags: ['Next.js'] }),
     toItem({ id: 'b', title: '색인 오류', source: 'Kozipsa', tags: ['Firestore'] }),
-];
+]);
 const SOURCES = ['portfolio', 'Kozipsa'];
 const TAGS = ['Next.js', 'Firestore'];
 
@@ -101,7 +104,7 @@ describe('PostFilterListView', () => {
                 tag="Firestore"
             />,
         );
-        expect(screen.getByText(POST_EXPLORER_TEXT.NO_MATCH)).toBeInTheDocument();
+        expect(screen.getByText(POST_EXPLORER_MESSAGES.ko.noMatch)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Kozipsa' })).toBeDisabled();
     });
 });

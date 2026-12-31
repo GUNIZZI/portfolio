@@ -1,9 +1,13 @@
-import Link from 'next/link';
+'use client';
 
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import Logo from '@/shared/ui/logo/Logo';
+import { useMessages } from '@/shared/util/useLocale';
 import { FOOTER_NAV_ITEMS } from '@/config/nav';
 import { SITE, SOCIAL_LINKS } from '@/config/site';
+
+import { FOOTER_MESSAGES } from './model/footer.messages';
 
 interface OwnProps {
     /** 홈인가. 홈에서는 로고와 Home 이 페이지 맨 위로 간다 */
@@ -13,6 +17,8 @@ interface OwnProps {
 const LINK_CLASS = 'py-2';
 
 export default function Footer({ isHome = false }: OwnProps) {
+    const messages = useMessages(FOOTER_MESSAGES);
+
     return (
         <footer className="border-t border-line">
             <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-5 px-gutter py-7">
@@ -21,11 +27,12 @@ export default function Footer({ isHome = false }: OwnProps) {
                     {SOCIAL_LINKS.map((link) => {
                         // 외부 프로필은 새 탭에서 연다. mailto 는 해당하지 않는다
                         const isExternal = link.href.startsWith('http');
+                        const label = messages.social[link.icon];
                         return (
                             <a
-                                key={link.label}
+                                key={link.icon}
                                 href={link.href}
-                                aria-label={isExternal ? `${link.label} (새 탭)` : link.label}
+                                aria-label={isExternal ? messages.newTab(label) : label}
                                 target={isExternal ? '_blank' : undefined}
                                 rel={isExternal ? 'noopener noreferrer' : undefined}
                                 className="flex size-11 items-center justify-center"
@@ -36,7 +43,7 @@ export default function Footer({ isHome = false }: OwnProps) {
                     })}
                 </div>
                 <nav
-                    aria-label="하단 메뉴"
+                    aria-label={messages.nav}
                     className="flex flex-wrap gap-x-[clamp(16px,3vw,40px)] gap-y-1 text-sm"
                 >
                     {FOOTER_NAV_ITEMS.map((item) =>
@@ -46,9 +53,9 @@ export default function Footer({ isHome = false }: OwnProps) {
                                 {item.label}
                             </a>
                         ) : (
-                            <Link key={item.href} href={item.href} className={LINK_CLASS}>
+                            <LocaleLink key={item.href} href={item.href} className={LINK_CLASS}>
                                 {item.label}
-                            </Link>
+                            </LocaleLink>
                         ),
                     )}
                     {/* 연락 섹션은 404 · 에러 화면을 뺀 모든 페이지에 있다(widgets/contact) */}

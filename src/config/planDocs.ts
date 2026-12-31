@@ -56,7 +56,7 @@ export const PLAN_DOCS = [
         /** 기획 폴더의 경로. 뷰어의 주소 해시이고, 조회를 모으는 주소의 끝부분이다 */
         key: 'not-found',
         name: '공통 > 찾을 수 없음',
-        route: '없는 모든 주소 (app/not-found.tsx)',
+        route: '없는 모든 주소 (app/global-not-found.tsx)',
     },
     {
         /** 기획 폴더의 경로. 뷰어의 주소 해시이고, 조회를 모으는 주소의 끝부분이다 */

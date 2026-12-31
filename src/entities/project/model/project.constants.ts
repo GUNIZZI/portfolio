@@ -1,3 +1,6 @@
+import { DEFAULT_LOCALE } from '@/config/locale';
+
+import { PROJECT_MESSAGES } from './project.messages';
 import type { ProjectScopeArea, ProjectScopeLevel } from './project.schemas';
 
 /** 프로젝트를 두는 Firestore 컬렉션. 프로젝트 1건이 문서 1개다 */
@@ -48,17 +51,10 @@ export const PROJECT_FIELD_ERROR = {
     LINK_HREF: 'https:// 로 시작하는 주소를 입력해 주세요.',
 } as const;
 
-/** 맡은 범위의 영역 이름. 적힌 순서가 화면의 순서다. 일이 흘러가는 순서다 */
-export const PROJECT_SCOPE_AREA_LABEL: Record<ProjectScopeArea, string> = {
-    planning: '기획',
-    design: '디자인',
-    publishing: '퍼블리싱',
-    development: '개발',
-};
+/** 관리 화면이 쓰는 맡은 범위의 영역 이름. 공개 화면은 사전에서 언어에 맞춰 고른다 (project.messages.ts) */
+export const PROJECT_SCOPE_AREA_LABEL: Record<ProjectScopeArea, string> =
+    PROJECT_MESSAGES[DEFAULT_LOCALE].scopeArea;
 
-/** 맡은 범위의 단계 이름 */
-export const PROJECT_SCOPE_LEVEL_LABEL: Record<ProjectScopeLevel, string> = {
-    sole: '전담',
-    lead: '주도',
-    part: '참여',
-};
+/** 관리 화면이 쓰는 맡은 범위의 단계 이름 */
+export const PROJECT_SCOPE_LEVEL_LABEL: Record<ProjectScopeLevel, string> =
+    PROJECT_MESSAGES[DEFAULT_LOCALE].scopeLevel;

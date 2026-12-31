@@ -26,6 +26,6 @@
 - 맡은 범위의 영역 · 단계 이름은 `model/project.constants.ts` 에 있다. 상세 화면과 관리 화면의 폼이 함께 쓴다.
 - 분류는 정해 둔 목록(`PROJECT_CATEGORIES`)의 값만 저장한다. 읽을 때는 글자이기만 하면 받는다. 목록에서 뺀 분류의 프로젝트도 화면에 그려야 한다.(`model/project.constants.ts`, `model/project.schemas.ts`, `docs/plan/admin/README.md` 요구사항 33)
 - 썸네일은 이미지 저장소의 주소만 받는다.(`model/project.schemas.ts` 의 `ProjectImageSchema`)
-- `src/app/(site)/` 의 홈 · 작업 페이지가 읽어 `features/featuredProjects` · `projectExplorer` · `projectDetail` 에, 관리 화면의 페이지가 읽어 `features/projectEditor` 에 넘긴다. 경력 화면은 프로젝트 연결을 위해 id 와 제목을 읽는다.
+- `src/app/[lang]/(site)/` 의 홈 · 작업 페이지가 읽어 `features/featuredProjects` · `projectExplorer` · `projectDetail` 에, 관리 화면의 페이지가 읽어 `features/projectEditor` 에 넘긴다. 경력 화면은 프로젝트 연결을 위해 id 와 제목을 읽는다.
 
 처음 내용은 `content/projects.ts` 의 4건이다. `scripts/migrate-projects.mjs` 로 한 번 옮긴다.(`docs/plan/admin/README.md` 「기존 프로젝트 이전」)

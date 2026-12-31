@@ -1,5 +1,8 @@
+import { DEFAULT_LOCALE } from '@/config/locale';
 import { PLAN_VIEWER_HREF } from '@/config/nav';
 import { REPOSITORY_URL } from '@/config/site';
+
+import { COLOPHON_ENTITY_MESSAGES } from './colophon.messages';
 
 /** 「제작 과정」 의 내용을 나눈 섹션. 값은 Firestore 의 colophon 컬렉션에 있는 문서 이름이다 */
 export const COLOPHON_SECTION = {
@@ -23,12 +26,9 @@ export const COLOPHON_CACHE_TAG = 'colophon';
 export const COLOPHON_ROLE = { ME: 'ME', GPT: 'GPT', CLAUDE: 'CLAUDE' } as const;
 export type ColophonRole = (typeof COLOPHON_ROLE)[keyof typeof COLOPHON_ROLE];
 
-/** 역할의 이름. 공개 화면의 표시와 관리 화면의 선택 상자가 함께 쓴다 */
-export const COLOPHON_ROLE_NAME = {
-    ME: '나',
-    GPT: 'GPT',
-    CLAUDE: 'Claude',
-} as const satisfies Record<ColophonRole, string>;
+/** 관리 화면의 선택 상자가 쓰는 역할의 이름. 공개 화면은 사전에서 언어에 맞춰 고른다 (colophon.messages.ts) */
+export const COLOPHON_ROLE_NAME: Record<ColophonRole, string> =
+    COLOPHON_ENTITY_MESSAGES[DEFAULT_LOCALE].roleName;
 
 /**
  * 과정의 단계를 눌렀을 때 내려갈 수 있는 섹션. 페이지에서 과정 아래에 있는 섹션이다.
@@ -347,4 +347,32 @@ export const COLOPHON_DEFAULT_CONTENT = {
             },
         ],
     },
+};
+
+/**
+ * 섹션마다 번역하는 항목의 경로. 여기에 없는 값은 번역본에서도 원문 그대로다.
+ * 숫자를 센 날 · 역할 · 이어지는 섹션 · 링크의 주소 · 기술 이름 · 폰트의 이름과 견본 글꼴은 옮기지 않는다.
+ * (2026-12-31 사용자 결정, src/shared/util/translation.ts)
+ */
+export const COLOPHON_TRANSLATION_PATHS: Record<ColophonSection, readonly string[]> = {
+    head: ['summary', 'stats.label', 'stats.value'],
+    process: ['items.title'],
+    design: ['items.title', 'items.description'],
+    develop: ['items.title', 'items.work', 'items.example', 'items.links.label'],
+    guards: ['items.name', 'items.count', 'items.prevents', 'items.example'],
+    human: ['items.title', 'items.description'],
+    stack: ['fonts.usage', 'fonts.license'],
+};
+
+/** 번역하는 AI 에 알리는 설명. 그 섹션의 글이 화면의 어디에 보이는지 적는다 */
+export const COLOPHON_TRANSLATION_CONTEXT: Record<ColophonSection, string> = {
+    head: 'The head of the "How this site was made" page. "summary" is a short paragraph on how the developer built the site with AI coding tools, and "stats" are small label and value pairs such as the number of commits. A value keeps its number and takes the unit the target language uses.',
+    process:
+        'The process diagram of the "How this site was made" page. Each title is the short name of one step (planning, design, development and so on).',
+    design: 'The design process section of the "How this site was made" page. Each item has a short title and a description of what was done at that step.',
+    develop:
+        'The development process section of the "How this site was made" page, shown as a table. "work" says what was done at a step, "example" gives a concrete case, and "links.label" is the text of a link.',
+    guards: 'The section on project rules and automated checks, shown as a table. "name" is the name of a check, "count" is how many there are (a number with a unit), "prevents" says what the check catches and "example" gives a case.',
+    human: 'The section on what the developer did by hand rather than leaving to AI. Each item has a short title and a description.',
+    stack: 'The font table of the tech stack section. "usage" says where a font is used on the site and "license" names its license.',
 };

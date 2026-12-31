@@ -1,11 +1,14 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import type { ProjectDetailData } from '@/entities/project/model/project.types';
 import Icon from '@/shared/ui/icon/Icon';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
 import Panel from '@/shared/ui/panel/Panel';
 import TiptapViewer from '@/shared/ui/tiptapViewer/TiptapViewer';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
 
+import { PROJECT_DETAIL_MESSAGES } from '../model/projectDetail.messages';
 import ProjectMeta from './ProjectMeta';
 import ProjectPager from './ProjectPager';
 
@@ -17,26 +20,32 @@ interface OwnProps {
  * 작업 상세. 머리(분류 · 제목 · 한 줄 설명 · 이미지), 메타, 케이스 스터디 본문, 앞뒤 작업.
  * 넓은 화면에서는 메타가 본문 오른쪽 옆에 붙어 따라오고, 좁은 화면에서는 본문 위로 올라간다.
  */
-export default function ProjectDetail({ project }: OwnProps) {
+export default async function ProjectDetail({ project }: OwnProps) {
+    const messages = await getMessages(PROJECT_DETAIL_MESSAGES);
     return (
         <article className="mx-auto flex max-w-page flex-col gap-10 px-gutter pt-6 pb-16">
-            <Link
+            <LocaleLink
                 href="/project"
                 className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary"
             >
                 <Icon name="arrowRight" size={16} strokeWidth={2} className="rotate-180" />
                 All Projects
-            </Link>
+            </LocaleLink>
 
             <header className="flex flex-wrap items-center gap-x-10 gap-y-8">
                 <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4">
                     <span className="self-start rounded-md bg-badge px-2 py-0.75 text-2xs font-semibold">
                         {project.category}
                     </span>
-                    <h1 className="text-contact leading-tight font-bold text-strong">
+                    <h1
+                        lang={CONTENT_LANG}
+                        className="text-contact leading-tight font-bold text-strong"
+                    >
                         {project.title}
                     </h1>
-                    <p className="text-lead text-foreground">{project.summary}</p>
+                    <p lang={CONTENT_LANG} className="text-lead text-foreground">
+                        {project.summary}
+                    </p>
                 </div>
                 <div className="min-w-0 flex-[1_1_360px]">
                     {project.image ? (
@@ -52,10 +61,10 @@ export default function ProjectDetail({ project }: OwnProps) {
                     ) : (
                         <div
                             role="img"
-                            aria-label="대표 이미지 없음"
+                            aria-label={messages.noImage}
                             className="flex aspect-[2/1] w-full items-center justify-center rounded-card bg-linear-135 from-doodle-indigo to-brand text-caption text-brand-foreground"
                         >
-                            대표 이미지가 없습니다.
+                            {messages.noImageText}
                         </div>
                     )}
                 </div>
@@ -65,11 +74,11 @@ export default function ProjectDetail({ project }: OwnProps) {
             <div className="flex flex-wrap-reverse items-end gap-6">
                 <Panel className="flex-[3_1_480px] self-stretch p-[clamp(20px,5vw,48px)]">
                     {project.body ? (
-                        <TiptapViewer content={project.body} />
+                        <div lang={CONTENT_LANG}>
+                            <TiptapViewer content={project.body} />
+                        </div>
                     ) : (
-                        <p className="text-body text-muted-foreground">
-                            아직 프로젝트 상세 내용이 없습니다.
-                        </p>
+                        <p className="text-body text-muted-foreground">{messages.noBody}</p>
                     )}
                 </Panel>
                 <ProjectMeta project={project} />

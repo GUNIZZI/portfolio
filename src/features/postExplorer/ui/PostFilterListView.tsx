@@ -1,8 +1,9 @@
 'use client';
 
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { POST_EXPLORER_TEXT } from '../model/postExplorer.constants';
+import { POST_EXPLORER_MESSAGES } from '../model/postExplorer.messages';
 import type { PostFilterItem } from '../model/postExplorer.types';
 import { filterPostList } from '../model/postExplorer.utils';
 
@@ -17,8 +18,9 @@ interface FilterGroupProps {
 
 /** 필터 한 줄. `전체` 와 글에 있는 값의 버튼 묶음이다. 넘치면 아래 줄로 내려간다 */
 function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
+    const messages = useMessages(POST_EXPLORER_MESSAGES);
     const buttons: { label: string; value: string | null }[] = [
-        { label: '전체', value: null },
+        { label: messages.all, value: null },
         ...options.map((option) => ({ label: option, value: option })),
     ];
 
@@ -31,7 +33,11 @@ function FilterGroup({ label, options, selected, onSelect }: FilterGroupProps) {
             >
                 {label}
             </span>
-            <div role="group" aria-label={`${label} 선택`} className="flex min-w-0 flex-wrap gap-1">
+            <div
+                role="group"
+                aria-label={messages.select(label)}
+                className="flex min-w-0 flex-wrap gap-1"
+            >
                 {buttons.map((button) => {
                     const isSelected = button.value === selected;
                     return (
@@ -91,13 +97,14 @@ export default function PostFilterListView({
     onSelectSource,
     onSelectTag,
 }: OwnProps) {
+    const messages = useMessages(POST_EXPLORER_MESSAGES);
     const visible = filterPostList(items, source, tag);
 
     return (
         <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-1.5">
                 <FilterGroup
-                    label="출처"
+                    label={messages.source}
                     options={sources}
                     selected={source}
                     onSelect={onSelectSource}
@@ -105,7 +112,7 @@ export default function PostFilterListView({
                 {/* 태그를 붙인 글이 없으면 고를 것이 없어 줄을 그리지 않는다 */}
                 {tags.length > 0 ? (
                     <FilterGroup
-                        label="태그"
+                        label={messages.tag}
                         options={tags}
                         selected={tag}
                         onSelect={onSelectTag}
@@ -121,7 +128,7 @@ export default function PostFilterListView({
                 </ul>
             ) : (
                 <p role="status" className="py-10 text-center text-body text-muted-foreground">
-                    {POST_EXPLORER_TEXT.NO_MATCH}
+                    {messages.noMatch}
                 </p>
             )}
         </div>

@@ -1,3 +1,5 @@
+import { stripLocale } from './locale';
+
 /**
  * 헤더 메뉴. 메뉴 하나가 페이지 하나다.(2026-11-16 사용자 결정)
  * 기술(Skills)은 전용 페이지가 없어 메뉴에 두지 않는다. 연락은 헤더의 Contact 버튼이 맡는다.
@@ -18,9 +20,11 @@ export type NavHref = (typeof NAV_ITEMS)[number]['href'];
 
 /**
  * 주소가 속한 메뉴를 찾는다. 작업 상세(/project/<id>)는 Projects, 글 상세(/blog/<id>)는 Blog 다.
+ * 주소에 언어가 있으면 떼고 찾는다. `/en/about` 도 About 이다
  * @returns 어느 메뉴에도 속하지 않으면 null
  */
-export function findNavHref(pathname: string): NavHref | null {
+export function findNavHref(localePathname: string): NavHref | null {
+    const pathname = stripLocale(localePathname);
     const current = NAV_ITEMS.find((item) =>
         // 홈의 주소는 모든 주소의 앞부분이라 똑같을 때만 고른다
         item.href === '/'

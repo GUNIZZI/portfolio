@@ -30,35 +30,30 @@ export const COLOPHON_SECTION_ID = {
     STACK: COLOPHON_SECTION.STACK,
 } as const;
 
-/** 계층. 위 계층이 아래 계층을 가져온다. 순서가 의존 방향이다 */
+/** 계층. 위 계층이 아래 계층을 가져온다. 순서가 의존 방향이다. 설명은 사전에 있다 (colophon.messages.ts) */
 export const COLOPHON_LAYERS = [
     {
         name: 'app',
-        description: 'URL에 연결되는 페이지와 레이아웃',
         examples: ['page', 'layout'],
         arrowClass: 'stroke-doodle-sky',
     },
     {
         name: 'widgets',
-        description: '공통 영역이나 여러 기능을 조합한 UI',
         examples: ['header', 'footer', 'contact'],
         arrowClass: 'stroke-doodle-violet',
     },
     {
         name: 'features',
-        description: '화면의 주요 섹션과 개별 기능',
         examples: ['hero', 'dashboard', 'colophon'],
         arrowClass: 'stroke-doodle-yellow',
     },
     {
         name: 'entities',
-        description: '프로젝트, 경력, 방문 통계 등 사이트에서 다루는 데이터',
         examples: ['project', 'experience', 'analytics'],
         arrowClass: 'stroke-primary',
     },
     {
         name: 'shared',
-        description: '여러 곳에서 공통으로 쓰는 UI와 유틸리티',
         examples: ['ui', 'util'],
         // 맨 아래 계층이라 아래로 가는 화살표가 없다
         arrowClass: '',

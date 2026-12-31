@@ -3,6 +3,10 @@ import type { ProjectDetailData } from '@/entities/project/model/project.types';
 import Icon from '@/shared/ui/icon/Icon';
 import Panel from '@/shared/ui/panel/Panel';
 import { cn } from '@/shared/util/cn';
+import { getMessages } from '@/shared/util/getMessages';
+import { CONTENT_LANG } from '@/config/locale';
+
+import { PROJECT_DETAIL_MESSAGES } from '../model/projectDetail.messages';
 
 interface OwnProps {
     project: ProjectDetailData;
@@ -25,7 +29,8 @@ const SCOPE_LEVEL_CLASS: Record<ProjectScopeLevel, string> = {
  * 채용하는 사람이 먼저 찾는 것(팀에서 했는지, 어떤 자리였는지, 어디까지 직접 했는지)을 앞에 둔다.
  * 하나도 없으면 칸 자체를 그리지 않는다.
  */
-export default function ProjectMeta({ project }: OwnProps) {
+export default async function ProjectMeta({ project }: OwnProps) {
+    const messages = await getMessages(PROJECT_DETAIL_MESSAGES);
     const hasStack = project.stack.length > 0;
     const hasLinks = project.links.length > 0;
     const hasScope = project.scope.length > 0;
@@ -43,19 +48,23 @@ export default function ProjectMeta({ project }: OwnProps) {
             <dl className="flex flex-col gap-5">
                 {project.teamText ? (
                     <div className="flex flex-col gap-1">
-                        <dt className={TERM_CLASS}>팀</dt>
-                        <dd className="text-body font-medium">{project.teamText}</dd>
+                        <dt className={TERM_CLASS}>{messages.team}</dt>
+                        <dd lang={CONTENT_LANG} className="text-body font-medium">
+                            {project.teamText}
+                        </dd>
                     </div>
                 ) : null}
                 {project.role ? (
                     <div className="flex flex-col gap-1">
-                        <dt className={TERM_CLASS}>역할</dt>
-                        <dd className="text-body font-medium">{project.role}</dd>
+                        <dt className={TERM_CLASS}>{messages.role}</dt>
+                        <dd lang={CONTENT_LANG} className="text-body font-medium">
+                            {project.role}
+                        </dd>
                     </div>
                 ) : null}
                 {hasScope ? (
                     <div className="flex flex-col gap-2">
-                        <dt className={TERM_CLASS}>담당 범위</dt>
+                        <dt className={TERM_CLASS}>{messages.scope}</dt>
                         <dd>
                             <ul className="flex flex-col gap-1.5">
                                 {project.scope.map((item) => (
@@ -80,13 +89,13 @@ export default function ProjectMeta({ project }: OwnProps) {
                 ) : null}
                 {project.periodText ? (
                     <div className="flex flex-col gap-1">
-                        <dt className={TERM_CLASS}>기간</dt>
+                        <dt className={TERM_CLASS}>{messages.period}</dt>
                         <dd className="text-body font-medium tabular-nums">{project.periodText}</dd>
                     </div>
                 ) : null}
                 {hasStack ? (
                     <div className="flex flex-col gap-2">
-                        <dt className={TERM_CLASS}>기술</dt>
+                        <dt className={TERM_CLASS}>{messages.stack}</dt>
                         <dd>
                             <ul className="flex flex-wrap gap-1.5">
                                 {project.stack.map((name) => (
@@ -103,7 +112,7 @@ export default function ProjectMeta({ project }: OwnProps) {
                 ) : null}
                 {hasLinks ? (
                     <div className="flex flex-col gap-1">
-                        <dt className={TERM_CLASS}>링크</dt>
+                        <dt className={TERM_CLASS}>{messages.links}</dt>
                         <dd>
                             <ul className="flex flex-col">
                                 {project.links.map((link) => (
@@ -112,7 +121,7 @@ export default function ProjectMeta({ project }: OwnProps) {
                                             href={link.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            aria-label={`${link.label} (새 탭)`}
+                                            aria-label={messages.newTab(link.label)}
                                             className="inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-primary"
                                         >
                                             {link.label}

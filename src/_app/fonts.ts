@@ -1,4 +1,11 @@
-import { Caveat, East_Sea_Dokdo, Noto_Sans_KR, Permanent_Marker } from 'next/font/google';
+import {
+    Caveat,
+    East_Sea_Dokdo,
+    Noto_Sans_JP,
+    Noto_Sans_KR,
+    Noto_Sans_SC,
+    Permanent_Marker,
+} from 'next/font/google';
 
 import { cn } from '@/shared/util/cn';
 
@@ -7,6 +14,18 @@ const notoSansKr = Noto_Sans_KR({
     variable: '--font-noto-sans-kr',
     subsets: ['latin'],
     display: 'swap',
+});
+// 일본어 · 중국어 화면의 본문 서체. 글자 묶음이 잘게 나뉘어 있어, 그 글자가 화면에 있을 때만 파일을 받는다.
+// 한국어 화면에서 미리 받지 않게 preload 를 끈다.(2027-01-01 사용자 결정, src/style/tokens/typography.css)
+const notoSansJp = Noto_Sans_JP({
+    variable: '--font-noto-sans-jp',
+    display: 'swap',
+    preload: false,
+});
+const notoSansSc = Noto_Sans_SC({
+    variable: '--font-noto-sans-sc',
+    display: 'swap',
+    preload: false,
 });
 const permanentMarker = Permanent_Marker({
     variable: '--font-permanent-marker',
@@ -35,6 +54,8 @@ const eastSeaDokdo = East_Sea_Dokdo({
  */
 export const FONT_CLASS = cn(
     notoSansKr.variable,
+    notoSansJp.variable,
+    notoSansSc.variable,
     permanentMarker.variable,
     caveat.variable,
     eastSeaDokdo.variable,

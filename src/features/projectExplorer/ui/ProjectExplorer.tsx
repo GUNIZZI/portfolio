@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
+import { getMessages } from '@/shared/util/getMessages';
 
-import { PROJECT_INTRO_LINES } from '../model/projectExplorer.constants';
+import { PROJECT_EXPLORER_MESSAGES } from '../model/projectExplorer.messages';
 import type { ProjectFilterItem } from '../model/projectExplorer.types';
 import { toCategoryList } from '../model/projectExplorer.utils';
 import ProjectFilterGrid from './ProjectFilterGrid';
@@ -17,7 +18,8 @@ interface OwnProps {
  * 작업 목록 페이지의 본문. 페이지 제목과, 분류로 거를 수 있는 작업 격자.
  * 머리는 소개 페이지의 첫 화면과 좌우가 반대인 짜임이다. 왼쪽에 제목과 소개 문단, 오른쪽에 색 면을 깐 캐릭터
  */
-export default function ProjectExplorer({ items }: OwnProps) {
+export default async function ProjectExplorer({ items }: OwnProps) {
+    const messages = await getMessages(PROJECT_EXPLORER_MESSAGES);
     return (
         <section className="mx-auto flex max-w-page flex-col gap-8 px-gutter pt-6 pb-16">
             <div className="flex flex-wrap items-center gap-x-10 gap-y-8">
@@ -32,7 +34,7 @@ export default function ProjectExplorer({ items }: OwnProps) {
                         ALL PROJECTS
                     </MarkerHeading>
                     <div className="flex max-w-140 flex-col gap-3 text-lead leading-relaxed text-foreground">
-                        {PROJECT_INTRO_LINES.map((line) => (
+                        {messages.introLines.map((line) => (
                             <p key={line}>{line}</p>
                         ))}
                     </div>
@@ -47,7 +49,7 @@ export default function ProjectExplorer({ items }: OwnProps) {
                         />
                         <Image
                             src="/images/characters/project_new.png"
-                            alt="윙크하며 엄지를 들고 노트북을 든 개발자 캐릭터 일러스트"
+                            alt={messages.characterAlt}
                             fill
                             sizes="(max-width: 920px) 100vw, 440px"
                             loading="eager"

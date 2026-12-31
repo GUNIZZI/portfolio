@@ -5,8 +5,9 @@ import type { CommentThreadData } from '@/entities/comment/model/comment.types';
 import { getCommentThread } from '@/entities/comment/services/comment.services';
 import { ConfirmDialogProvider } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { ToastProvider } from '@/shared/ui/toast/ToastProvider';
+import { getMessages } from '@/shared/util/getMessages';
 
-import { THREAD_MESSAGE } from '../model/commentThread.constants';
+import { COMMENT_THREAD_MESSAGES } from '../model/commentThread.messages';
 import CommentBoard from './CommentBoard';
 import CommentLoadError from './CommentLoadError';
 
@@ -44,6 +45,7 @@ async function loadThread(
  * 토스트와 확인 창은 이 영역만 써서 여기에 둔다
  */
 export default async function CommentThread({ targetType, targetId }: OwnProps) {
+    const messages = await getMessages(COMMENT_THREAD_MESSAGES);
     const thread = await loadThread(targetType, targetId);
 
     return (
@@ -52,7 +54,7 @@ export default async function CommentThread({ targetType, targetId }: OwnProps) 
             className="mx-auto flex max-w-page flex-col gap-6 px-gutter pb-16"
         >
             <h2 id={TITLE_ID} className="flex gap-1 text-lead font-bold text-strong">
-                {THREAD_MESSAGE.TITLE}
+                {messages.title}
                 {thread ? (
                     <span className="font-normal text-muted-foreground">({thread.count})</span>
                 ) : null}

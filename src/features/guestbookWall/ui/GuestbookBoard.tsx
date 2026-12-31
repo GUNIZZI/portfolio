@@ -7,8 +7,10 @@ import type {
     GuestbookPageData,
 } from '@/entities/guestbook/model/guestbook.types';
 import { Button } from '@/shared/ui/button/button';
+import LocaleLink from '@/shared/ui/localeLink/LocaleLink';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { WALL_MESSAGE } from '../model/guestbookWall.constants';
+import { GUESTBOOK_WALL_MESSAGES } from '../model/guestbookWall.messages';
 import GuestbookWall from './GuestbookWall';
 import GuestbookWriter from './GuestbookWriter';
 
@@ -22,6 +24,7 @@ interface OwnProps {
  * 목록을 읽지 못해도 낙서는 남길 수 있다. 오류는 낙서 벽의 자리에만 적는다(S-04).
  */
 export default function GuestbookBoard({ page }: OwnProps) {
+    const messages = useMessages(GUESTBOOK_WALL_MESSAGES);
     const [notes, setNotes] = useState(page?.notes ?? []);
     const [nextCursor, setNextCursor] = useState(page?.nextCursor ?? null);
     const [freshId, setFreshId] = useState<string | null>(null);
@@ -56,9 +59,11 @@ export default function GuestbookBoard({ page }: OwnProps) {
                 />
             ) : (
                 <div role="alert" className="flex flex-col items-center gap-4 py-16">
-                    <p className="text-lead font-bold text-strong">{WALL_MESSAGE.LOAD_FAILED}</p>
+                    <p className="text-lead font-bold text-strong">{messages.loadFailed}</p>
                     <Button asChild variant="outline" size="sm" className="items-center">
-                        <a href="/guestbook">다시 시도</a>
+                        <LocaleLink href="/guestbook" isDocument>
+                            {messages.retry}
+                        </LocaleLink>
                     </Button>
                 </div>
             )}

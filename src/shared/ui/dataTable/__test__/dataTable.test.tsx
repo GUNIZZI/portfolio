@@ -81,7 +81,7 @@ describe('DataTable 그리기', () => {
     });
 
     it('머리줄의 오른쪽 끝에 넘긴 것을 그린다', () => {
-        render(<DataTable columns={COLUMNS} data={PAGE} rightSlot={<a href="/new">등록</a>} />);
+        render(<DataTable columns={COLUMNS} data={PAGE} rightSlot={<a href="#new">등록</a>} />);
         expect(screen.getByRole('link', { name: '등록' })).toBeInTheDocument();
     });
 });

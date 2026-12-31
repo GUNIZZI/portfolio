@@ -79,11 +79,11 @@ const CONTENT = {
 
 describe('toProjectData', () => {
     it('상세 주소가 없으면 작업 상세를 가리킨다', () => {
-        expect(toProjectData(BASE).href).toBe('/project/a');
+        expect(toProjectData(BASE, 'ko').href).toBe('/project/a');
     });
 
     it('상세 주소가 있으면 그대로 쓴다', () => {
-        expect(toProjectData({ ...BASE, href: 'https://example.com' }).href).toBe(
+        expect(toProjectData({ ...BASE, href: 'https://example.com' }, 'ko').href).toBe(
             'https://example.com',
         );
     });
@@ -132,12 +132,12 @@ describe('공개 화면의 목록', () => {
     });
 
     it('작업 목록은 공개한 프로젝트만 순서대로 낸다', async () => {
-        const list = await getProjectList();
+        const list = await getProjectList('ko');
         expect(list.map((project) => project.id)).toEqual(['first', 'second']);
     });
 
     it('홈은 공개한 것 가운데 홈 노출을 켠 프로젝트만 낸다', async () => {
-        const list = await getFeaturedProjectList();
+        const list = await getFeaturedProjectList('ko');
         expect(list.map((project) => project.id)).toEqual(['second']);
     });
 
@@ -146,10 +146,10 @@ describe('공개 화면의 목록', () => {
     });
 
     it('상세는 공개한 프로젝트만 찾고, 앞뒤 작업도 공개한 것끼리 잇는다', async () => {
-        expect(await getProject('hidden')).toBeNull();
-        expect(await getProject('none')).toBeNull();
+        expect(await getProject('hidden', 'ko')).toBeNull();
+        expect(await getProject('none', 'ko')).toBeNull();
 
-        const first = await getProject('first');
+        const first = await getProject('first', 'ko');
         expect(first?.prev).toBeNull();
         expect(first?.next).toEqual({ title: 'A', href: '/project/second' });
     });
@@ -201,26 +201,26 @@ describe('toProjectDetailData', () => {
     ];
 
     it('앞뒤 작업은 목록의 순서를 따른다', () => {
-        const data = toProjectDetailData(list, 1);
+        const data = toProjectDetailData(list, 1, 'ko');
         expect(data?.prev).toEqual({ title: 'A', href: '/project/a' });
         expect(data?.next).toEqual({ title: 'C', href: '/project/c' });
     });
 
     it('첫 작업에는 이전이, 마지막 작업에는 다음이 없다', () => {
-        expect(toProjectDetailData(list, 0)?.prev).toBeNull();
-        expect(toProjectDetailData(list, 2)?.next).toBeNull();
+        expect(toProjectDetailData(list, 0, 'ko')?.prev).toBeNull();
+        expect(toProjectDetailData(list, 2, 'ko')?.next).toBeNull();
     });
 
     it('기간은 두 시기로 적고, 끝이 없으면 진행 중으로 적는다', () => {
-        expect(toProjectDetailData(list, 1)?.periodText).toBe('2025.03 – 2026.01');
-        expect(toProjectDetailData(list, 2)?.periodText).toBe('2025.06 – 진행 중');
-        expect(toProjectDetailData(list, 0)?.periodText).toBeNull();
+        expect(toProjectDetailData(list, 1, 'ko')?.periodText).toBe('2025.03 – 2026.01');
+        expect(toProjectDetailData(list, 2, 'ko')?.periodText).toBe('2025.06 – 진행 중');
+        expect(toProjectDetailData(list, 0, 'ko')?.periodText).toBeNull();
     });
 
     it('본문은 앞뒤 공백을 떼고, 비어 있으면 null 로 낸다', () => {
-        expect(toProjectDetailData(list, 1)?.body).toBe('<p>본문</p>');
-        expect(toProjectDetailData(list, 2)?.body).toBeNull();
-        expect(toProjectDetailData(list, 0)?.body).toBeNull();
+        expect(toProjectDetailData(list, 1, 'ko')?.body).toBe('<p>본문</p>');
+        expect(toProjectDetailData(list, 2, 'ko')?.body).toBeNull();
+        expect(toProjectDetailData(list, 0, 'ko')?.body).toBeNull();
     });
 
     it('팀 구성을 파트와 인원으로 한 줄에 적고, 없으면 null 로 낸다', () => {
@@ -233,8 +233,10 @@ describe('toProjectDetailData', () => {
                 ],
             },
         ];
-        expect(toProjectDetailData(withTeam, 0)?.teamText).toBe('프론트엔드 2명 · 디자이너 1명');
-        expect(toProjectDetailData(list, 0)?.teamText).toBeNull();
+        expect(toProjectDetailData(withTeam, 0, 'ko')?.teamText).toBe(
+            '프론트엔드 2명 · 디자이너 1명',
+        );
+        expect(toProjectDetailData(list, 0, 'ko')?.teamText).toBeNull();
     });
 
     it('맡은 범위는 적은 순서와 상관없이 기획 · 디자인 · 퍼블리싱 · 개발 순서로 놓는다', () => {
@@ -248,16 +250,16 @@ describe('toProjectDetailData', () => {
                 ],
             },
         ];
-        expect(toProjectDetailData(withScope, 0)?.scope).toEqual([
+        expect(toProjectDetailData(withScope, 0, 'ko')?.scope).toEqual([
             { areaLabel: '디자인', level: 'part', levelLabel: '참여' },
             { areaLabel: '퍼블리싱', level: 'sole', levelLabel: '전담' },
             { areaLabel: '개발', level: 'lead', levelLabel: '주도' },
         ]);
-        expect(toProjectDetailData(list, 0)?.scope).toEqual([]);
+        expect(toProjectDetailData(list, 0, 'ko')?.scope).toEqual([]);
     });
 
     it('없는 자리면 null 을 낸다', () => {
-        expect(toProjectDetailData(list, 9)).toBeNull();
+        expect(toProjectDetailData(list, 9, 'ko')).toBeNull();
     });
 });
 

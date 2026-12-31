@@ -9,8 +9,9 @@ import type { CommentTarget } from '@/entities/comment/model/comment.constants';
 import type { CommentNodeData } from '@/entities/comment/model/comment.types';
 import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { THREAD_MESSAGE } from '../model/commentThread.constants';
+import { COMMENT_THREAD_MESSAGES } from '../model/commentThread.messages';
 import CommentDeleteDialog from './CommentDeleteDialog';
 import CommentForm from './CommentForm';
 import CommentItem from './CommentItem';
@@ -28,6 +29,7 @@ interface OwnProps {
  * 답글 입력 폼은 한 번에 하나만 연다.(docs/plan/comment/README.md 「답글」)
  */
 export default function CommentBoard({ targetType, targetId, comments }: OwnProps) {
+    const messages = useMessages(COMMENT_THREAD_MESSAGES);
     const [replyingId, setReplyingId] = useState<string | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
     // 방문자가 페이지에 들어온 시각. 서버가 미리 그릴 때 재면 방문한 시각이 아니게 되어 브라우저에서 잰다
@@ -42,19 +44,19 @@ export default function CommentBoard({ targetType, targetId, comments }: OwnProp
     async function report(id: string) {
         const result = await reportCommentAction(id);
         if (result.isSent) {
-            toast.success(THREAD_MESSAGE.REPORTED);
+            toast.success(messages.reported);
         } else {
-            toast.error(THREAD_MESSAGE.REPORT_FAILED);
+            toast.error(messages.reportFailed);
         }
     }
 
     function hndlAskReport(id: string) {
         addConfirmDialog({
             variant: 'delete',
-            title: THREAD_MESSAGE.REPORT_TITLE,
-            description: THREAD_MESSAGE.REPORT_DESCRIPTION,
-            confirmText: THREAD_MESSAGE.REPORT,
-            cancelText: THREAD_MESSAGE.CANCEL,
+            title: messages.reportTitle,
+            description: messages.reportDescription,
+            confirmText: messages.report,
+            cancelText: messages.cancel,
             onConfirm: () => {
                 void report(id);
             },
@@ -98,7 +100,7 @@ export default function CommentBoard({ targetType, targetId, comments }: OwnProp
             ) : (
                 <p className="flex items-center justify-center gap-2 py-8 text-body text-muted-foreground">
                     <Info className="size-5" />
-                    {THREAD_MESSAGE.EMPTY}
+                    {messages.empty}
                 </p>
             )}
             <CommentDeleteDialog

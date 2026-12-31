@@ -1,16 +1,17 @@
 'use client';
 
-import { type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { submitCommentAction } from '@/entities/comment/actions/comment.actions';
 import { COMMENT_LIMIT, type CommentTarget } from '@/entities/comment/model/comment.constants';
+import { COMMENT_MESSAGES } from '@/entities/comment/model/comment.messages';
 import {
     type CommentFormType,
-    CommentInputSchema,
     type CommentInputType,
+    createCommentInputSchema,
 } from '@/entities/comment/model/comment.schemas';
 import { COMMENT_SUBMIT_STATUS } from '@/entities/comment/model/comment.types';
 import { Button } from '@/shared/ui/button/button';
@@ -18,13 +19,9 @@ import { Field, FieldError } from '@/shared/ui/field/field';
 import { Input } from '@/shared/ui/input/input';
 import { Textarea } from '@/shared/ui/textarea/textarea';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
+import { useMessages } from '@/shared/util/useLocale';
 
-import {
-    REJECT_MESSAGE,
-    REJECT_REASON_MESSAGE,
-    THREAD_MESSAGE,
-    toBannedWordMessage,
-} from '../model/commentThread.constants';
+import { COMMENT_THREAD_MESSAGES } from '../model/commentThread.messages';
 
 interface OwnProps {
     targetType: CommentTarget;
@@ -50,6 +47,10 @@ export default function CommentForm({
     visitedAtRef,
     hndlClose,
 }: OwnProps) {
+    const messages = useMessages(COMMENT_THREAD_MESSAGES);
+    const { fieldError } = useMessages(COMMENT_MESSAGES);
+    // 오류 문구를 화면의 언어로 내는 스키마. 규칙은 서버가 쓰는 스키마와 같다
+    const schema = useMemo(() => createCommentInputSchema(fieldError), [fieldError]);
     const nameId = useId();
     const passwordId = useId();
     const messageId = useId();
@@ -67,7 +68,7 @@ export default function CommentForm({
         control,
         formState: { errors, isSubmitting },
     } = useForm<CommentFormType, unknown, CommentInputType>({
-        resolver: zodResolver(CommentInputSchema),
+        resolver: zodResolver(schema),
         defaultValues: { name: '', password: '', message: '' },
         mode: 'onChange',
     });
@@ -97,9 +98,9 @@ export default function CommentForm({
             case COMMENT_SUBMIT_STATUS.PUBLISHED:
             case COMMENT_SUBMIT_STATUS.HELD:
                 if (result.status === COMMENT_SUBMIT_STATUS.PUBLISHED) {
-                    toast.success(THREAD_MESSAGE.PUBLISHED);
+                    toast.success(messages.published);
                 } else {
-                    toast.info(THREAD_MESSAGE.HELD);
+                    toast.info(messages.held);
                 }
                 // 이름과 비밀번호는 남겨 이어서 적을 수 있게 한다
                 resetField('message');
@@ -117,13 +118,13 @@ export default function CommentForm({
             case COMMENT_SUBMIT_STATUS.REJECTED:
             case COMMENT_SUBMIT_STATUS.FAILED:
                 if (result.bannedWord) {
-                    setRejectMessage(toBannedWordMessage(result.bannedWord));
+                    setRejectMessage(messages.bannedWord(result.bannedWord));
                     break;
                 }
                 setRejectMessage(
                     result.reason
-                        ? REJECT_REASON_MESSAGE[result.reason](result.waitMinutes ?? 1)
-                        : REJECT_MESSAGE[result.status],
+                        ? messages.rejectReason[result.reason](result.waitMinutes ?? 1)
+                        : messages.reject[result.status],
                 );
                 break;
         }
@@ -144,9 +145,9 @@ export default function CommentForm({
                     <Input
                         id={nameId}
                         size="md"
-                        aria-label={THREAD_MESSAGE.NAME_PLACEHOLDER}
+                        aria-label={messages.namePlaceholder}
                         aria-invalid={errors.name ? true : undefined}
-                        placeholder={THREAD_MESSAGE.NAME_PLACEHOLDER}
+                        placeholder={messages.namePlaceholder}
                         autoComplete="nickname"
                         disabled={isSubmitting}
                         afterLabel={`${name.length}/${COMMENT_LIMIT.NAME_MAX}`}
@@ -159,9 +160,9 @@ export default function CommentForm({
                         id={passwordId}
                         type="password"
                         size="md"
-                        aria-label={THREAD_MESSAGE.PASSWORD_PLACEHOLDER}
+                        aria-label={messages.passwordPlaceholder}
                         aria-invalid={errors.password ? true : undefined}
-                        placeholder={THREAD_MESSAGE.PASSWORD_PLACEHOLDER}
+                        placeholder={messages.passwordPlaceholder}
                         // 사이트의 로그인 비밀번호가 아니다. 저장해 둔 비밀번호를 채우지 않게 한다
                         autoComplete="new-password"
                         maxLength={COMMENT_LIMIT.PASSWORD_MAX}
@@ -176,9 +177,9 @@ export default function CommentForm({
                     id={messageId}
                     size="md"
                     rows={3}
-                    aria-label={THREAD_MESSAGE.MESSAGE_PLACEHOLDER}
+                    aria-label={messages.messagePlaceholder}
                     aria-invalid={errors.message ? true : undefined}
-                    placeholder={THREAD_MESSAGE.MESSAGE_PLACEHOLDER}
+                    placeholder={messages.messagePlaceholder}
                     autoComplete="off"
                     disabled={isSubmitting}
                     {...register('message')}
@@ -205,7 +206,7 @@ export default function CommentForm({
                     <span className="mr-2 text-foreground">
                         {message.length}/{COMMENT_LIMIT.MESSAGE_MAX}
                     </span>
-                    {THREAD_MESSAGE.NOTICE}
+                    {messages.notice}
                 </p>
                 <div className="flex shrink-0 items-center justify-end gap-2">
                     {hndlClose ? (
@@ -217,7 +218,7 @@ export default function CommentForm({
                             className="items-center"
                             onClick={hndlClose}
                         >
-                            {THREAD_MESSAGE.CANCEL}
+                            {messages.cancel}
                         </Button>
                     ) : null}
                     <Button
@@ -227,7 +228,7 @@ export default function CommentForm({
                         isLoading={isSubmitting}
                         className="items-center"
                     >
-                        {THREAD_MESSAGE.SUBMIT}
+                        {messages.submit}
                     </Button>
                 </div>
             </div>

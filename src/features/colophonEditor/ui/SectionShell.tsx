@@ -5,13 +5,18 @@ import { Save } from 'lucide-react';
 import type { ColophonSection } from '@/entities/colophon/model/colophon.constants';
 import { Button } from '@/shared/ui/button/button';
 import Panel from '@/shared/ui/panel/Panel';
+import TranslationStatus from '@/shared/ui/translationStatus/TranslationStatus';
+import type { TranslationStateData } from '@/shared/util/translation';
 
 import { SECTION_LABEL, SECTION_PLACE } from '../model/colophonEditor.constants';
+import { useRetranslate } from '../model/useRetranslate';
 
 interface OwnProps {
     section: ColophonSection;
     /** 수정 일시 문구. 저장한 적이 없으면 null */
     updatedAtText: string | null;
+    /** 언어마다의 번역 상태 */
+    translations: TranslationStateData[];
     /** 저장 버튼을 누를 수 없는가 */
     isBlocked: boolean;
     isPending: boolean;
@@ -27,12 +32,14 @@ interface OwnProps {
 export default function SectionShell({
     section,
     updatedAtText,
+    translations,
     isBlocked,
     isPending,
     onSubmit,
     children,
 }: OwnProps) {
     const label = SECTION_LABEL[section];
+    const { isRetranslating, hndlRetranslate } = useRetranslate(section);
     const headingId = `colophon-section-${section}`;
 
     return (
@@ -53,6 +60,12 @@ export default function SectionShell({
                     <p className="mt-1 text-caption text-muted-foreground">
                         {SECTION_PLACE[section]}
                     </p>
+                    <TranslationStatus
+                        items={translations}
+                        isRetranslating={isRetranslating}
+                        onRetranslate={hndlRetranslate}
+                        className="mt-4 border-t border-border pt-4"
+                    />
                 </div>
                 {children}
                 <div className="flex flex-wrap items-center justify-end gap-4 rounded-b-xl py-5">

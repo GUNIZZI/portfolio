@@ -21,13 +21,14 @@ addConfirmDialog({
 
 **컴포넌트를 그리지 않는다. 함수를 부른다.**(Kozipsa `alertDialog.md` 에서 가져옴)
 
-## 폴더에 파일이 3개다
+## 폴더에 파일이 4개다
 
 | 파일                        | 내용                                          | 화면에서 쓰는가           |
 | --------------------------- | --------------------------------------------- | ------------------------- |
 | `alertDialog.tsx`           | shadcn 의 AlertDialog 를 바탕으로 한 조각들   | 아니오                    |
 | `ConfirmDialog.tsx`         | 조각을 조립한 완성품. 종류별 아이콘·제목·버튼 | 아니오                    |
 | `ConfirmDialogProvider.tsx` | 확인 창을 그리는 곳과 `useConfirmDialog`      | **`addConfirmDialog` 만** |
+| `confirmDialog.messages.ts` | 언어별 기본 제목과 실행 버튼의 글자           | 아니오                    |
 
 - 소문자가 shadcn 을 바탕으로 한 것, PascalCase 가 조립한 것이다.(Kozipsa `alertDialog.md` 2절에서 가져옴)
 - `ConfirmDialogProvider` 는 관리 화면의 레이아웃에 하나만 둔다.(`src/app/admin/(panel)/layout.tsx`)
@@ -46,17 +47,17 @@ addConfirmDialog({
 
 `addConfirmDialog` 에 넘기는 값이다.
 
-| 값            | 내용                                                             | 기본   |
-| ------------- | ---------------------------------------------------------------- | ------ |
-| `variant`     | 묻는 내용의 종류. 아이콘 · 기본 제목 · 실행 버튼의 모양을 정한다 | `info` |
-| `title`       | 제목. 없으면 종류의 기본 제목                                    |        |
-| `description` | 설명                                                             |        |
-| `confirmText` | 실행 버튼의 글자                                                 | `확인` |
-| `cancelText`  | 취소 버튼의 글자. 없으면 취소 버튼을 그리지 않는다               |        |
-| `onConfirm`   | 실행 버튼을 눌렀을 때                                            |        |
-| `onCancel`    | 취소 버튼을 누르거나 Esc 로 닫았을 때                            |        |
-| `children`    | 설명과 버튼 사이에 더 그릴 내용                                  |        |
-| `id`          | 같은 `id` 는 한 번만 뜬다. 없으면 만들어 붙인다                  |        |
+| 값            | 내용                                                             | 기본                                                                   |
+| ------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `variant`     | 묻는 내용의 종류. 아이콘 · 기본 제목 · 실행 버튼의 모양을 정한다 | `info`                                                                 |
+| `title`       | 제목. 없으면 종류의 기본 제목                                    |                                                                        |
+| `description` | 설명                                                             |                                                                        |
+| `confirmText` | 실행 버튼의 글자                                                 | 화면의 언어에 맞는 확인 문구(`confirmDialog.messages.ts` 의 `confirm`) |
+| `cancelText`  | 취소 버튼의 글자. 없으면 취소 버튼을 그리지 않는다               |                                                                        |
+| `onConfirm`   | 실행 버튼을 눌렀을 때                                            |                                                                        |
+| `onCancel`    | 취소 버튼을 누르거나 Esc 로 닫았을 때                            |                                                                        |
+| `children`    | 설명과 버튼 사이에 더 그릴 내용                                  |                                                                        |
+| `id`          | 같은 `id` 는 한 번만 뜬다. 없으면 만들어 붙인다                  |                                                                        |
 
 색이 아니라 묻는 내용으로 고른다.(Kozipsa `alertDialog.md` 3절에서 가져옴)
 
@@ -69,6 +70,7 @@ addConfirmDialog({
 | `success`  | 결과 알림                   | 체크(`success`)                 | 성공               | `default`     |
 | `error`    | 결과 알림                   | 금지(`destructive`)             | 오류               | `destructive` |
 
+- 기본 제목은 한국어 화면의 값이다. 다른 언어의 값은 `confirmDialog.messages.ts` 에 있다.(`ConfirmDialog.tsx`)
 - 취소는 `ghost`, 버튼 크기는 `sm` 이다.(`ConfirmDialog.tsx`, `alertDialog.tsx`)
 - 열면 처음 포커스가 취소에 간다. Esc 로 닫히고, 바깥을 눌러서는 닫히지 않는다. Radix 가 한다.(`alertDialog.tsx`)
 - 닫으면 포커스를 띄울 때 포커스가 있던 요소로 돌려준다.(`ConfirmDialogProvider.tsx`)

@@ -4,6 +4,8 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { Ban, CircleCheck, HelpCircle, Info, Trash2, TriangleAlert } from 'lucide-react';
 
+import { useMessages } from '@/shared/util/useLocale';
+
 import type { Button } from '../button/button';
 import {
     AlertDialog,
@@ -15,13 +17,12 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from './alertDialog';
+import { CONFIRM_DIALOG_MESSAGES } from './confirmDialog.messages';
 
 export type ConfirmVariant = 'success' | 'error' | 'warning' | 'info' | 'delete' | 'question';
 
 interface VariantData {
     icon: ReactNode;
-    /** title 을 주지 않았을 때의 제목 */
-    title: string;
     buttonVariant: ComponentProps<typeof Button>['variant'];
 }
 
@@ -29,7 +30,7 @@ const ICON_CLASS = 'size-16 shrink-0';
 const ICON_STROKE_WIDTH = 1.2;
 
 /**
- * 종류마다의 아이콘 · 기본 제목 · 실행 버튼. 아이콘과 문구는 Kozipsa 의 ConfirmDialog 그대로다.
+ * 종류마다의 아이콘 · 실행 버튼. 아이콘은 Kozipsa 의 ConfirmDialog 그대로다. 기본 제목은 confirmDialog.messages.ts 에 있다.
  * 실행 버튼은 이 사이트의 Button 에 있는 변형으로 옮겼다. success · warning 버튼이 없어 주 버튼을 쓴다
  */
 const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
@@ -41,7 +42,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 aria-hidden="true"
             />
         ),
-        title: '성공',
         buttonVariant: 'default',
     },
     error: {
@@ -52,7 +52,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 aria-hidden="true"
             />
         ),
-        title: '오류',
         buttonVariant: 'destructive',
     },
     warning: {
@@ -63,7 +62,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 aria-hidden="true"
             />
         ),
-        title: '경고',
         buttonVariant: 'default',
     },
     info: {
@@ -74,7 +72,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 aria-hidden="true"
             />
         ),
-        title: '안내',
         buttonVariant: 'secondary',
     },
     delete: {
@@ -83,7 +80,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 <Trash2 className="size-8" strokeWidth={1.7} aria-hidden="true" />
             </span>
         ),
-        title: '삭제 하시겠습니까?',
         buttonVariant: 'destructive',
     },
     question: {
@@ -94,7 +90,6 @@ const CONFIRM_VARIANTS: Record<ConfirmVariant, VariantData> = {
                 aria-hidden="true"
             />
         ),
-        title: '질문',
         buttonVariant: 'default',
     },
 };
@@ -132,7 +127,7 @@ export default function ConfirmDialog({
     variant = 'info',
     title,
     description,
-    confirmText = '확인',
+    confirmText,
     cancelText,
     onConfirm,
     onCancel,
@@ -140,6 +135,7 @@ export default function ConfirmDialog({
     onExitComplete,
     onCloseAutoFocus,
 }: OwnProps) {
+    const messages = useMessages(CONFIRM_DIALOG_MESSAGES);
     const config = CONFIRM_VARIANTS[variant];
 
     return (
@@ -153,11 +149,9 @@ export default function ConfirmDialog({
                 <AlertDialogHeader className="flex-row items-center gap-5">
                     {config.icon}
                     <div className="flex-1">
-                        <AlertDialogTitle className="break-keep">
-                            {title ?? config.title}
-                        </AlertDialogTitle>
+                        <AlertDialogTitle>{title ?? messages.title[variant]}</AlertDialogTitle>
                         {description ? (
-                            <AlertDialogDescription className="mt-2 break-keep">
+                            <AlertDialogDescription className="mt-2">
                                 {description}
                             </AlertDialogDescription>
                         ) : null}
@@ -173,7 +167,7 @@ export default function ConfirmDialog({
                         </AlertDialogCancel>
                     ) : null}
                     <AlertDialogAction variant={config.buttonVariant} onClick={onConfirm}>
-                        {confirmText}
+                        {confirmText ?? messages.confirm}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

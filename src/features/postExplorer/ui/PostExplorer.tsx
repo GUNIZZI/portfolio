@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 
 import type { PostData } from '@/entities/post/model/post.types';
 import MarkerHeading from '@/shared/ui/markerHeading/MarkerHeading';
+import { getMessages } from '@/shared/util/getMessages';
 
-import { POST_EXPLORER_TEXT } from '../model/postExplorer.constants';
+import { POST_EXPLORER_MESSAGES } from '../model/postExplorer.messages';
 import type { PostFilterItem } from '../model/postExplorer.types';
 import { toSourceList, toTagList } from '../model/postExplorer.utils';
 import PostFilterList from './PostFilterList';
@@ -23,7 +24,8 @@ interface OwnProps {
  * 블로그 목록 페이지의 본문. 페이지 제목과, 출처 · 태그로 거를 수 있는 글 목록.
  * 공개한 글이 없으면 필터를 그리지 않고 글이 없다는 문구만 둔다.(docs/plan/blog/README.md 「상태」)
  */
-export default function PostExplorer({ posts, commentCounts, likeCounts }: OwnProps) {
+export default async function PostExplorer({ posts, commentCounts, likeCounts }: OwnProps) {
+    const messages = await getMessages(POST_EXPLORER_MESSAGES);
     // 줄은 서버에서 그려 넘긴다. 목록은 거르는 일만 한다
     const items: PostFilterItem[] = posts.map((post, index) => ({
         id: post.id,
@@ -62,7 +64,7 @@ export default function PostExplorer({ posts, commentCounts, likeCounts }: OwnPr
                 </Suspense>
             ) : (
                 <p className="py-10 text-center text-body text-muted-foreground">
-                    {POST_EXPLORER_TEXT.EMPTY}
+                    {messages.empty}
                 </p>
             )}
         </section>

@@ -7,9 +7,11 @@ import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 import { DURATION, EASE } from '@/style/tokens/motion';
 
 import { Button } from '../button/button';
+import { DIALOG_MESSAGES } from './dialog.messages';
 
 /*
  * 화면 가운데에 뜨는 모달. radix-ui 의 Dialog 를 감쌌다.
@@ -18,9 +20,6 @@ import { Button } from '../button/button';
  * (../alertDialog/alertDialog.tsx, docs/plan/blog/README.md 검토 필요 사항 44번)
  * 확인 창과 다른 점은 3가지다. 바깥의 배경을 눌러도 닫히고, 닫기 버튼이 있고, 설명 문장이 없다.
  */
-
-/** 닫기 버튼의 이름. 아이콘만 있어 aria-label 과 title 로 적는다 */
-const CLOSE_LABEL = '닫기';
 
 /** 딤. 옅어지며 나타나고 사라진다. 확인 창의 OVERLAY_VARIANTS 와 같다 */
 const OVERLAY_VARIANTS = {
@@ -54,6 +53,7 @@ interface OwnProps {
  * 트리거의 aria-expanded · aria-haspopup · aria-controls 도 Radix 가 붙인다.
  */
 function Dialog({ trigger, title, children, open, onOpenChange }: OwnProps) {
+    const messages = useMessages(DIALOG_MESSAGES);
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
@@ -101,8 +101,8 @@ function Dialog({ trigger, title, children, open, onOpenChange }: OwnProps) {
                                         <Button
                                             variant="ghost"
                                             size="md"
-                                            aria-label={CLOSE_LABEL}
-                                            title={CLOSE_LABEL}
+                                            aria-label={messages.close}
+                                            title={messages.close}
                                             className="-my-2 -mr-2 size-11 shrink-0 items-center justify-center px-0"
                                         >
                                             <X aria-hidden="true" />

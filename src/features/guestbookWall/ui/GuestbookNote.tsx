@@ -6,14 +6,15 @@ import { motion } from 'framer-motion';
 
 import type { GuestbookNoteData } from '@/entities/guestbook/model/guestbook.types';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
 import {
     NOTE_BRUSH_CLASS,
     NOTE_DOODLE_LAYOUT_CLASS,
     NOTE_SIZE_CLASS,
     NOTE_WIDTH_CLASS,
-    WALL_MESSAGE,
 } from '../model/guestbookWall.constants';
+import { GUESTBOOK_WALL_MESSAGES } from '../model/guestbookWall.messages';
 import { noteFlashVariants, noteInkVariants } from '../model/guestbookWall.motions';
 import { type NoteSpot, toNoteLook } from '../model/guestbookWall.utils';
 import NoteDoodle from './NoteDoodle';
@@ -73,6 +74,7 @@ export default function GuestbookNote({
     hndlClose,
     hndlReport,
 }: OwnProps) {
+    const messages = useMessages(GUESTBOOK_WALL_MESSAGES);
     const rootRef = useRef<HTMLLIElement>(null);
     const [side, setSide] = useState<DetailSide>('center');
     const look = toNoteLook(note.id, note.message, seed);
@@ -184,7 +186,10 @@ export default function GuestbookNote({
                                 className={look.doodle.className}
                             />
                         ) : null}
-                        <span className="block min-w-0">{note.message}</span>
+                        {/* 방문자가 쓴 글이라 언어를 알 수 없다. 화면의 언어로 읽히지 않게 비워 둔다 */}
+                        <span lang="" className="block min-w-0">
+                            {note.message}
+                        </span>
                     </motion.span>
                 </motion.span>
                 <span className="sr-only">
@@ -228,14 +233,16 @@ export default function GuestbookNote({
                         >
                             {note.name}
                         </p>
-                        <p className="text-body wrap-anywhere text-strong">{note.message}</p>
+                        <p lang="" className="text-body wrap-anywhere text-strong">
+                            {note.message}
+                        </p>
                         <div className="flex w-full items-center gap-4">
                             <time className="text-caption text-muted-foreground tabular-nums">
                                 {note.dateText}
                             </time>
                             <button
                                 type="button"
-                                aria-label={`${note.name}의 낙서 신고`}
+                                aria-label={messages.reportOf(note.name)}
                                 onClick={() => {
                                     hndlReport(note);
                                 }}
@@ -252,7 +259,7 @@ export default function GuestbookNote({
                                     'transition-colors duration-fast ease-enter',
                                 )}
                             >
-                                {WALL_MESSAGE.REPORT}
+                                {messages.report}
                             </button>
                         </div>
                     </div>

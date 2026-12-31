@@ -3,8 +3,9 @@
 import { Button } from '@/shared/ui/button/button';
 import Icon from '@/shared/ui/icon/Icon';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { POST_ACTION_TEXT } from '../model/postDetail.constants';
+import { POST_DETAIL_MESSAGES } from '../model/postDetail.messages';
 
 interface OwnProps {
     /** 좋아요의 수. 아직 읽지 못했으면 null 이고 수를 적지 않는다 */
@@ -30,14 +31,13 @@ export default function PostLikeButtonView({
     isLoading = false,
     onClick,
 }: OwnProps) {
+    const messages = useMessages(POST_DETAIL_MESSAGES);
     return (
         <Button
             variant="outlineSlim"
             size="md"
             aria-pressed={isLiked}
-            aria-label={
-                count === null ? POST_ACTION_TEXT.LIKE : `${POST_ACTION_TEXT.LIKE} ${count}`
-            }
+            aria-label={count === null ? messages.like : messages.likeWithCount(count)}
             disabled={isDisabled}
             isLoading={isLoading}
             className="items-center tabular-nums"

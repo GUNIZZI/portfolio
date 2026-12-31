@@ -21,8 +21,10 @@ import { useConfirmDialog } from '@/shared/ui/alertDialog/ConfirmDialogProvider'
 import Loader from '@/shared/ui/loader/Loader';
 import { useToast } from '@/shared/ui/toast/ToastProvider';
 import { cn } from '@/shared/util/cn';
+import { useMessages } from '@/shared/util/useLocale';
 
-import { NOTE_BRUSH_CLASS, WALL_LAYOUT, WALL_MESSAGE } from '../model/guestbookWall.constants';
+import { NOTE_BRUSH_CLASS, WALL_LAYOUT } from '../model/guestbookWall.constants';
+import { GUESTBOOK_WALL_MESSAGES } from '../model/guestbookWall.messages';
 import { moreArrowVariants, moreRockVariants } from '../model/guestbookWall.motions';
 import { toWallLayout, type WallLayout } from '../model/guestbookWall.utils';
 import GuestbookNote from './GuestbookNote';
@@ -64,6 +66,7 @@ export default function GuestbookWall({
     hndlLoaded,
     hndlHidden,
 }: OwnProps) {
+    const messages = useMessages(GUESTBOOK_WALL_MESSAGES);
     const [openId, setOpenId] = useState<string | null>(null);
     const [isLoading, startLoading] = useTransition();
     const [hasMoreError, setHasMoreError] = useState(false);
@@ -169,11 +172,11 @@ export default function GuestbookWall({
     async function report(note: GuestbookNoteData) {
         const result = await reportGuestbookAction(note.id);
         if (!result.isSent) {
-            toast.error(WALL_MESSAGE.REPORT_FAILED);
+            toast.error(messages.reportFailed);
             return;
         }
         // 신고를 세었는지와 관계없이 같은 문구다. 2번째 신고인지 알리지 않는다
-        toast.success(WALL_MESSAGE.REPORTED);
+        toast.success(messages.reported);
         setOpenId(null);
         if (result.isHidden) {
             hndlHidden(note.id);
@@ -183,10 +186,10 @@ export default function GuestbookWall({
     function hndlReport(note: GuestbookNoteData) {
         addConfirmDialog({
             variant: 'delete',
-            title: WALL_MESSAGE.REPORT_TITLE,
-            description: WALL_MESSAGE.REPORT_DESCRIPTION,
-            confirmText: WALL_MESSAGE.REPORT,
-            cancelText: '취소',
+            title: messages.reportTitle,
+            description: messages.reportDescription,
+            confirmText: messages.report,
+            cancelText: messages.cancel,
             onConfirm: () => {
                 void report(note);
             },
@@ -198,9 +201,7 @@ export default function GuestbookWall({
 
     if (notes.length === 0) {
         return (
-            <p className="py-16 text-center text-body text-muted-foreground">
-                {WALL_MESSAGE.EMPTY}
-            </p>
+            <p className="py-16 text-center text-body text-muted-foreground">{messages.empty}</p>
         );
     }
 
@@ -208,7 +209,7 @@ export default function GuestbookWall({
         <div className="flex flex-col items-center gap-10">
             <ul
                 ref={wallRef}
-                aria-label="낙서 벽"
+                aria-label={messages.wall}
                 // 낙서가 자리를 직접 잡아 벽의 높이가 저절로 생기지 않는다. 배치에서 나온 높이를 쓰고, 재기 전에는 건수로 짐작한다
                 style={
                     {
@@ -245,7 +246,7 @@ export default function GuestbookWall({
                 <div className="flex flex-col items-center gap-3">
                     {hasMoreError ? (
                         <p role="alert" className="text-caption text-destructive">
-                            {WALL_MESSAGE.MORE_FAILED}
+                            {messages.moreFailed}
                         </p>
                     ) : null}
                     {/* 벽에 휘갈겨 쓴 글처럼 그린다. 테두리 버튼은 낙서 벽 아래에서 겉돌았다.(2026-12-04 사용자 결정) */}
@@ -273,7 +274,7 @@ export default function GuestbookWall({
                             animate="rock"
                             className={cn('flex items-center gap-3', NOTE_BRUSH_CLASS)}
                         >
-                            {WALL_MESSAGE.MORE}
+                            {messages.more}
                             {isLoading ? null : (
                                 <motion.span variants={moreArrowVariants} className="block">
                                     {/* 아래를 가리키게 돌린다 */}
