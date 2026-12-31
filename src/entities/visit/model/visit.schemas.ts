@@ -42,9 +42,10 @@ export const VisitPayloadSchema = z.object({
      */
     device: z.enum([VISIT_DEVICE.MOBILE, VISIT_DEVICE.DESKTOP]).optional().catch(undefined),
     /**
-     * 입력 표시. 사람의 입력을 받은 뒤의 전송에만 `true` 로 싣는다.
-     * 값이 없거나 `true` 가 아니어도 요청을 버리지 않고 표시 없이 쌓는다
+     * 입력 표시. 수집기는 사람의 입력을 받은 뒤에만 보내고 언제나 `true` 로 싣는다.
+     * 값이 없거나 `true` 가 아니면 요청을 버린다. 화면만 열고 떠나는 로봇의 방문을 쌓지 않는다.
+     * 저장소에는 적지 않는다.(2026-12-31 사용자 결정)
      */
-    hasInput: z.literal(true).optional().catch(undefined),
+    hasInput: z.literal(true),
 });
 export type VisitPayloadType = z.infer<typeof VisitPayloadSchema>;

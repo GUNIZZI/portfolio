@@ -191,7 +191,7 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 문서가 없을 수 있는 섹션은 `repositories` 가 null 로 내고, `services` 가 코드의 처음 값으로 채운다. 저장소에 옮기는 단계 없이 화면이 열린다.(`src/entities/colophon/repositories/colophon.repositories.ts` · `src/entities/colophon/services/colophon.services.ts`)
 - 여러 건을 두는 컬렉션은 문서 1개가 1건이고, 문서의 id 는 저장소가 발급한다. 순서는 `services` 가 정한다.(`src/entities/experience/repositories/experience.repositories.ts` · `src/entities/experience/services/experience.services.ts`)
 - 빌드할 때도 저장소를 읽는다. 빌드하는 곳에 환경 변수 5개가 있어야 한다.(`src/shared/util/serverEnv.ts`)
-- 걸러서 정렬하는 조회에는 복합 색인이 있어야 한다. 지금은 컬렉션 3곳이다. 공개된 낙서를 최근 것부터 읽는 조회는 컬렉션 `guestbook` 의 `status` 오름차순 · `createdAt` 내림차순을 쓴다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` 의 `getPublicList`) 사용자 1명의 방문 기록을 읽고 세는 조회는 컬렉션 `visitLogs` 의 색인 2개를 쓴다. 입력 표시가 있는 사용자를 읽고 세는 조회는 컬렉션 `visitors` 의 색인 1개를 쓴다.(4.9절)
+- 걸러서 정렬하는 조회에는 복합 색인이 있어야 한다. 지금은 컬렉션 2곳이다. 공개된 낙서를 최근 것부터 읽는 조회는 컬렉션 `guestbook` 의 `status` 오름차순 · `createdAt` 내림차순을 쓴다.(`src/entities/guestbook/repositories/guestbook.repositories.ts` 의 `getPublicList`) 사용자 1명의 방문 기록을 읽고 세는 조회는 컬렉션 `visitLogs` 의 색인 2개를 쓴다.(4.9절)
 - 순서를 정해 두는 컬렉션은 문서에 `order` 를 두고, `services` 가 그 값으로 놓는다.(`src/entities/project/services/project.services.ts` 의 `sortProjectList`)
 - 폼이 다루지 않는 항목(순서 · 등록 시각)이 있는 문서는 통째로 바꾸지 않고 폼의 항목만 바꾼다. 비운 선택 항목은 항목째로 지운다.(`src/entities/project/repositories/project.repositories.ts` 의 `updateProject`)
 - 에디터로 받은 HTML 은 `services` 가 저장하기 전에 정제한다. 읽는 화면은 정제하지 않는다.(`src/entities/project/services/project.services.ts` 의 `sanitizeProjectBody`, `src/shared/ui/tiptapViewer/TiptapViewer.md`)
@@ -403,7 +403,6 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 | 자동화 브라우저인지 가린다                   | `src/features/visitTracker/model/visitTracker.utils.ts` 의 `isAutomatedBrowser` |
 | 받은 값을 검증하고 무엇을 쓸지 판정한다      | `src/entities/visit/services/visit.services.ts`                                 |
 | 방문 기록 1건을 트랜잭션으로 쓴다. 읽고 센다 | `src/entities/visit/repositories/`                                              |
-| 사용자 목록을 탭으로 나눠 읽는다             | `src/entities/visit/services/visit.services.ts` 의 `getVisitorPage`             |
 | 사용자 목록과 사용자가 본 화면을 그린다      | `src/features/visitLog/`                                                        |
 | 경로에 화면의 이름을 붙인다                  | `src/features/visitLog/model/visitLog.utils.ts`                                 |
 
@@ -414,11 +413,10 @@ Firestore 를 부르는 곳은 `repositories` 다. 서버만 읽고 쓴다.(`src
 - 방문 ID 1개에 방문 기록을 1번만 만들고 머문 시간은 큰 값만 남긴다. 요청의 순서가 바뀌거나 겹쳐도 결과가 같다. 판정은 `services` 의 순수 함수가 하고 `repositories` 는 트랜잭션으로 읽고 쓰기만 한다.(`toVisitChange`, `src/entities/visit/repositories/visit.repositories.ts` 의 `updateVisit`)
 - **IP 와 사용자 에이전트 문자열은 쌓지 않는다.** 위치는 Vercel 이 요청에 붙이는 헤더 3개(국가 · 시도 · 도시)에서 읽고, 기기는 수집기가 브라우저에서 판정한 `mobile` · `desktop` 한 단어만 받는다.(2026-12-29 사용자 결정, `src/entities/visit/model/visit.constants.ts` 의 `VISIT_LOCATION_HEADER` · `VISIT_DEVICE`)
 - 위치와 기기는 사용자의 문서(`visitors`)에만 둔다. 사용자를 만들 때와 최근 방문이 더 늦어질 때만 적어, 최근 방문 1건의 값이 남는다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `updateVisit`)
-- **로봇은 2가지 조건으로 걸러낸다.** 수집기는 `navigator.webdriver` 가 참인 브라우저에서 전송하지 않는다. 사람의 입력을 한 번이라도 받으면 그 뒤의 전송에 입력 표시를 싣는다. 사용자 에이전트는 기준으로 삼지 않는다.(2026-12-31 사용자 결정, `docs/plan/admin/logs/README.md` 「입력 표시」)
-- 입력 표시는 사용자의 문서(`visitors`)에만 둔다. 문서에 표시가 없을 때만 적고, 한 번 적으면 되돌리지 않는다. 사용자 목록의 처음 탭은 입력 표시가 있는 사용자만 보여 준다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `updateVisit`, `src/entities/visit/services/visit.services.ts` 의 `getVisitorPage`)
+- **로봇은 2가지 조건으로 걸러낸다.** 수집기는 `navigator.webdriver` 가 참인 브라우저에서 전송하지 않는다. 사람의 입력을 한 번이라도 받기 전에도 전송하지 않는다. 사용자 에이전트는 기준으로 삼지 않는다.(2026-12-31 사용자 결정, `docs/plan/admin/logs/README.md` 「입력 표시」)
+- 수집기는 모든 전송에 입력 표시를 싣고, 서버는 입력 표시가 없는 요청을 버린다. 입력 표시는 저장소에 적지 않는다.(`src/entities/visit/model/visit.schemas.ts` 의 `VisitPayloadSchema`)
 - 방문 기록과 사용자의 문서는 60일 뒤의 만료 시각(`expireAt`)을 갖는다. 지우는 것은 Firebase 콘솔에서 건 TTL 정책이 하고, 읽을 때도 60일 하한을 건다.(`src/entities/visit/README.md`)
 - 컬렉션 `visitLogs` 에 복합 색인 2개가 있어야 한다. `visitorId` · `enteredAt` 오름차순과 `visitorId` · `enteredAt` · `visibleMs` 오름차순이다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `getLogList` · `getSummary`)
-- 컬렉션 `visitors` 에 복합 색인 1개가 있어야 한다. `hasInput` 오름차순 · `lastSeenAt` 내림차순이다. 입력 표시가 있는 사용자의 목록과 수가 함께 쓴다.(`src/entities/visit/repositories/visit.repositories.ts` 의 `getVisitorQuery`)
 - 수집기는 스키마를 값으로 가져오지 않는다. zod 가 공개 화면의 번들에 들지 않게 익명 ID 의 모양과 경로 판정을 feature 에 다시 적었다. 함께 고친다.(`src/features/visitTracker/model/visitTracker.utils.ts`, `src/entities/visit/model/visit.schemas.ts`)
 - 관리 화면은 캐시하지 않고 열 때마다 읽는다.(`src/entities/visit/services/visit.services.ts` 의 `getVisitorPage` · `getVisitLogPage`)
 

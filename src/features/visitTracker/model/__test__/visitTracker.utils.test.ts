@@ -26,13 +26,13 @@ const VIEW_ID = '11111111-1111-4111-8111-111111111111';
 const VISITOR_ID = '22222222-2222-4222-9222-222222222222';
 const MAX_MS = VISIT_LIMIT.VISIBLE_MAX_MS;
 
-function createView(now: number, isVisible = true, hasInput = false): VisitView {
+function createView(now: number, isVisible = true, isOpened = false): VisitView {
     return createVisitView(
         { viewId: VIEW_ID, visitorId: VISITOR_ID, device: VISIT_DEVICE.MOBILE },
         '/project',
         now,
         isVisible,
-        hasInput,
+        isOpened,
     );
 }
 
@@ -154,6 +154,7 @@ describe('isVisitPath', () => {
                 viewId: VIEW_ID,
                 visitorId: VISITOR_ID,
                 path,
+                hasInput: true,
             });
             expect(isVisitPath(path)).toBe(parsed.success);
         }
@@ -161,21 +162,23 @@ describe('isVisitPath', () => {
 });
 
 describe('보내는 값', () => {
-    it('화면을 열 때는 머문 시간을 넣지 않는다. 기기는 넣는다', () => {
-        expect(toOpenPayload(createView(0), false)).toEqual({
+    it('화면을 열 때는 머문 시간을 넣지 않는다. 기기와 입력 표시는 넣는다', () => {
+        expect(toOpenPayload(createView(0))).toEqual({
             viewId: VIEW_ID,
             visitorId: VISITOR_ID,
             path: '/project',
             device: VISIT_DEVICE.MOBILE,
+            hasInput: true,
         });
     });
 
-    it('숨겨질 때는 그때까지의 합과 방문 기록을 만드는 값을 함께 넣는다. 기기도 넣는다', () => {
-        expect(toDurationPayload(createView(0), 65_000, false)).toEqual({
+    it('숨겨질 때는 그때까지의 합과 방문 기록을 만드는 값을 함께 넣는다. 기기와 입력 표시도 넣는다', () => {
+        expect(toDurationPayload(createView(0), 65_000)).toEqual({
             viewId: VIEW_ID,
             visitorId: VISITOR_ID,
             path: '/project',
             device: VISIT_DEVICE.MOBILE,
+            hasInput: true,
             visibleMs: 65_000,
         });
     });
@@ -183,69 +186,35 @@ describe('보내는 값', () => {
     it('마지막으로 보낸 합과 같으면 다시 보내지 않는다', () => {
         const view = createView(0);
         const hidden = { ...view, clock: pauseClock(view.clock, 3000), sentMs: 3000 };
-        expect(toDurationPayload(hidden, 8000, false)).toBeNull();
+        expect(toDurationPayload(hidden, 8000)).toBeNull();
     });
 
     it('다시 보인 뒤에 숨겨지면 늘어난 합을 보낸다', () => {
         const view = createView(0);
         const hidden = { ...view, clock: pauseClock(view.clock, 3000), sentMs: 3000 };
         const shown = { ...hidden, clock: resumeClock(hidden.clock, 10_000) };
-        expect(toDurationPayload(shown, 12_000, false)?.visibleMs).toBe(5000);
+        expect(toDurationPayload(shown, 12_000)?.visibleMs).toBe(5000);
     });
 
     it('한 번도 보이지 않은 화면도 처음에는 0 을 보낸다', () => {
-        expect(toDurationPayload(createView(0, false), 5000, false)?.visibleMs).toBe(0);
+        expect(toDurationPayload(createView(0, false), 5000)?.visibleMs).toBe(0);
+    });
+
+    it('30분 상한에 닿은 뒤에 처음 보내는 합도 보낸다. 입력을 받기 전에는 보낸 적이 없다', () => {
+        const view = createView(0);
+        const capped = { ...view, clock: pauseClock(view.clock, MAX_MS + 5000) };
+        expect(toDurationPayload(capped, MAX_MS + 9000)?.visibleMs).toBe(MAX_MS);
     });
 
     it('서버의 스키마를 통과한다', () => {
         const view = createView(0.5);
-        expect(VisitPayloadSchema.safeParse(toOpenPayload(view, true)).success).toBe(true);
-        expect(VisitPayloadSchema.safeParse(toDurationPayload(view, 1234.7, true)).success).toBe(
-            true,
-        );
+        expect(VisitPayloadSchema.safeParse(toOpenPayload(view)).success).toBe(true);
+        expect(VisitPayloadSchema.safeParse(toDurationPayload(view, 1234.7)).success).toBe(true);
     });
 
-    it('입력을 받기 전에는 입력 표시를 넣지 않는다', () => {
-        expect(toOpenPayload(createView(0), false)).not.toHaveProperty('hasInput');
-        expect(toDurationPayload(createView(0), 1000, false)).not.toHaveProperty('hasInput');
-    });
-
-    it('입력을 받은 뒤에는 두 전송에 모두 입력 표시를 넣는다', () => {
-        expect(toOpenPayload(createView(0), true)).toMatchObject({ hasInput: true });
-        expect(toDurationPayload(createView(0), 1000, true)).toMatchObject({
-            hasInput: true,
-            visibleMs: 1000,
-        });
-    });
-});
-
-describe('머문 시간이 그대로일 때의 입력 표시', () => {
-    it('합이 같아도 입력 표시를 아직 싣지 못했으면 한 번 보낸다. 30분 상한에 닿은 뒤의 첫 입력이다', () => {
-        const view = createView(0);
-        const capped = { ...view, clock: pauseClock(view.clock, MAX_MS), sentMs: MAX_MS };
-
-        expect(toDurationPayload(capped, MAX_MS + 5000, false)).toBeNull();
-        expect(toDurationPayload(capped, MAX_MS + 5000, true)).toMatchObject({
-            visibleMs: MAX_MS,
-            hasInput: true,
-        });
-    });
-
-    it('입력 표시를 이미 실었으면 합이 같을 때 다시 보내지 않는다', () => {
-        const view = createView(0);
-        const sent = {
-            ...view,
-            clock: pauseClock(view.clock, 3000),
-            sentMs: 3000,
-            sentInput: true,
-        };
-
-        expect(toDurationPayload(sent, 8000, true)).toBeNull();
-    });
-
-    it('화면을 열 때 입력 표시를 실었으면 실은 것으로 기억한다', () => {
-        expect(createView(0, true, true).sentInput).toBe(true);
-        expect(createView(0).sentInput).toBe(false);
+    it('입력을 받기 전에 만든 방문 기록은 보낸 적이 없는 것으로 둔다', () => {
+        expect(createView(0).isOpened).toBe(false);
+        expect(createView(0, true, true).isOpened).toBe(true);
     });
 });
 
@@ -279,7 +248,12 @@ describe('익명 ID 와 관리자 표시', () => {
         expect(id).not.toBeNull();
         expect(window.localStorage.getItem(VISITOR_ID_STORAGE_KEY)).toBe(id);
         expect(
-            VisitPayloadSchema.safeParse({ viewId: createId(), visitorId: id, path: '/' }).success,
+            VisitPayloadSchema.safeParse({
+                viewId: createId(),
+                visitorId: id,
+                path: '/',
+                hasInput: true,
+            }).success,
         ).toBe(true);
     });
 
@@ -340,7 +314,13 @@ describe('익명 ID 와 관리자 표시', () => {
 });
 
 describe('sendVisit', () => {
-    const payload = { viewId: VIEW_ID, visitorId: VISITOR_ID, path: '/project', visibleMs: 1200 };
+    const payload = {
+        viewId: VIEW_ID,
+        visitorId: VISITOR_ID,
+        path: '/project',
+        visibleMs: 1200,
+        hasInput: true as const,
+    };
 
     afterEach(() => {
         vi.unstubAllGlobals();

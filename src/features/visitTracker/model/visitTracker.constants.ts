@@ -14,7 +14,7 @@ export const ADMIN_MARK_STORAGE_KEY = 'portfolio:adminMark';
 export const ADMIN_MARK_VALUE = '1';
 
 /**
- * 사람의 입력으로 보는 이벤트. 하나라도 받으면 그 뒤의 전송에 입력 표시를 싣는다.
+ * 사람의 입력으로 보는 이벤트. 하나라도 받기 전에는 방문을 서버로 보내지 않는다.
  * scroll 은 넣지 않는다. 스크립트가 화면을 내려도 생긴다.(docs/plan/admin/logs/README.md 「입력 표시」)
  */
 export const INPUT_EVENTS = [
